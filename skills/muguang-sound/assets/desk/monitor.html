@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>沐光 · 制作监看</title>
+<style>
+:root{color-scheme:dark;--g:#c1f67c;--m:#97a4b3;--line:#303640;--s:#191d23;--a:#ffbb70}*{box-sizing:border-box}body{margin:0;background:#101216;color:#edf1f5;font:14px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif}main{max-width:1540px;margin:auto;padding:20px clamp(14px,3vw,55px)}header,.bar,footer,.split{display:flex;align-items:center;gap:12px;justify-content:space-between}b{font-weight:620}h1{font-size:19px;margin:0;display:flex;align-items:center;gap:13px}small,.code,time,#meta{font:12px/1.6 Consolas,monospace;color:var(--m)}h1 i{color:var(--g);font-size:26px;font-style:normal}button,input,a{font:inherit;border:1px solid var(--line);border-radius:7px;background:#242a32;color:inherit;padding:7px 13px;text-decoration:none;cursor:pointer}button:hover,a:hover{border-color:#8cb95a}button:disabled{opacity:.45;pointer-events:none}input{min-width:0;cursor:text;width:45%;accent-color:var(--g)}.cta{color:#182410;background:var(--g);font-weight:650}nav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0}nav div{border-top:3px solid var(--line);padding-top:8px;color:var(--m)}nav .past{border-color:#698450;color:#ccdabd}nav .now{border-color:var(--g);color:var(--g)}.grid{display:grid;grid-template-columns:1.32fr 1fr;gap:16px;align-items:start}section{background:var(--s);border-radius:13px;border:1px solid var(--line);min-width:0;overflow:hidden}.bar,footer{padding:13px 17px;flex-wrap:wrap}#status{font-size:15px;color:var(--g)}#notice{color:var(--a);white-space:pre-line}video{display:block;width:100%;height:clamp(240px,43vh,600px);background:#07080a}#strip{position:relative;margin:12px 16px;height:88px;border-radius:5px;background:#0e1115;overflow:hidden;cursor:crosshair}#frames{height:52px;background-size:100% 100%}#strip i{position:absolute;top:0;height:52px;border-left:2px solid #12151a}#strip .hit{top:60px;height:19px;background:var(--a);border:0;border-radius:3px;width:4px}#pin{position:absolute;top:0;bottom:0;border-left:2px solid var(--g);pointer-events:none}#rows{max-height:55vh;min-height:145px;overflow:auto;scrollbar-color:#4b555f transparent}.entry{display:flex;align-items:center;gap:9px;padding:10px 15px;border-top:1px solid var(--line)}.entry input{cursor:pointer;width:17px;height:17px;flex:none}.entry .name{color:#e1e7ef;background:none;border:0;flex:1;min-width:0;text-align:left;padding:0;overflow-wrap:anywhere}.name small{display:block;color:var(--m)}.entry time{color:var(--a);font-size:13px}.picked{background:#263127}.off{opacity:.52}.aud{font-size:12px;flex:none}#log{padding:0 17px 12px;max-height:20vh;overflow-y:auto;color:#bac5d0}#log time{margin-right:14px}#hint{padding:0 17px 12px;font-size:12px;color:var(--m)}#msg{color:var(--m);padding:12px 0}details{margin-top:15px;background:var(--s);border:1px solid var(--line);border-radius:10px}summary{cursor:pointer;padding:12px 17px}footer{border-top:1px solid var(--line)}[hidden]{display:none!important}@media(max-width:840px){.grid{display:block}section{margin-bottom:12px}#rows{max-height:46vh}nav{font-size:12px}h1{font-size:16px}h1 small{display:none}video{height:34vh}.bar,footer,.entry{padding:10px}nav small{display:block}}
+</style>
+<main>
+<header><h1><i>ı▎▍▎ı</i>沐光剪辑台 <small>MULIGHT / 04</small></h1><a class="cta" id="desk" href="沐光剪辑台.html" hidden>打开多轨剪辑台 ↗</a></header>
+<nav id="stages"></nav>
+<div class="grid"><section>
+<div class="bar"><b id="status">等待制作状态</b><span id="meta"></span></div>
+<video controls playsinline id="v" preload="metadata"></video>
+<div class="bar"><b id="type">画面监看</b><time id="clock">0.000 s</time></div>
+<div id="strip" title="点击时间线定位"><div id="frames"></div><div id="points"></div><div id="pin"></div></div>
+<div class="bar"><span id="stats"></span><small id="qc">橙色标记为声音落点</small></div></section>
+<section><div class="bar"><b id="total">声音落点</b><input id="filter" type="search" aria-label="搜索音效" placeholder="搜编号、声音、动作"></div>
+<div id="rows"></div><footer id="review" hidden><button id="all">全选</button><button id="save">导出复核方案</button><button id="commit" class="cta" hidden></button></footer><div id="hint"></div></section></div>
+<div id="notice" role="alert"></div><div id="msg"></div><details open><summary>制作记录</summary><div id="log"></div></details>
+</main>
+<script>
+'use strict';
+const $=k=>document.getElementById(k),movie=$('v'),live=location.protocol==='http:'&&location.hostname==='127.0.0.1'&&location.pathname.startsWith('/studio/');
+let d={seq:0},omitted=new Set(),sound=new Audio(),which=-1,locked=false;
+const el=(tag,par,txt,cls)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;par.append(e);return e};
+function locate(t){movie.pause();movie.currentTime=Math.max(0,t);cursor()}
+function cursor(){let t=movie.currentTime||0;$('clock').textContent=t.toFixed(3)+' / '+(d.duration||0).toFixed(3)+' s';$('pin').style.left=(t/(d.duration||1))*100+'%'}
+movie.ontimeupdate=cursor;movie.onplay=()=>sound.pause();
+$('strip').onclick=e=>{let r=$('strip').getBoundingClientRect();if(d.duration)locate((e.clientX-r.left)/r.width*d.duration)};
+function count(){
+ const cues=d.cues||[],review=d.phase==='review';$('total').textContent='声音落点 · '+(review?(cues.length-omitted.size)+' / ':'')+cues.length;
+ let p=$('points');p.replaceChildren();
+ const tick=(t,cls)=>{let a=el('i',p,null,cls);a.style.left=Math.min(99.8,Math.max(0,t/d.duration*100))+'%'};
+ (d.shots||[]).forEach(t=>tick(t,''));cues.forEach((c,i)=>{if(!omitted.has(i)&&!c.mute)tick(c.at,'hit')});
+}
+function list(){
+ const area=$('rows'),q=$('filter').value.trim().toLowerCase(),review=d.phase==='review';
+ const scroll=area.scrollTop;area.replaceChildren();
+ (d.cues||[]).forEach((c,i)=>{
+ if(![c.lab,c.role,c.why,c.name].join(' ').toLowerCase().includes(q))return;
+ let row=el('div',area,null,'entry'+(omitted.has(i)?' off':'')+(i===which?' picked':''));
+ if(review){let cb=el('input',row);cb.type='checkbox';cb.checked=!omitted.has(i);cb.setAttribute('aria-label','保留 '+c.name);cb.onchange=()=>{if(cb.checked)omitted.delete(i);else omitted.add(i);row.classList.toggle('off',!cb.checked);count()}}
+ el('time',row,c.at.toFixed(3)+'s');let n=el('button',row,c.name+(c.mute?' · 静音':''),'name');el('small',n,[c.lab,c.role,c.why].filter(Boolean).join('  ·  '));
+ n.onclick=()=>{locate(c.at);which=i;area.querySelectorAll('.picked').forEach(a=>a.classList.remove('picked'));row.classList.add('picked')};
+ let a=el('button',row,'▷ 试听','aud');a.title='单独试听处理后的音源';a.onclick=()=>{n.click();sound.pause();if(!/^[a-f0-9]{24}\.wav$/.test(c.wav))return;sound.src='media/'+c.wav;sound.play().catch(()=>{$('notice').textContent='试听失败，请检查项目内的音源文件'})};
+ });
+ if(!area.childElementCount)el('div',area,q?'没有匹配的落点':d.phase==='running'?'正在处理画面与声音…':'此方案没有附加音效','bar');
+ area.scrollTop=scroll;count()
+}
+$('filter').oninput=list;$('all').onclick=()=>{omitted.clear();list()};
+const keep=()=>d.cues.map((_,i)=>i).filter(i=>!omitted.has(i));
+$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(keep().map(i=>d.plan[i]),null,2)],{type:'application/json'}));a.download='复核音效.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('commit').onclick=async()=>{
+ if(locked||d.phase!=='review'||!live)return;
+ const msg='保留 '+keep().length+' 条音效，'+(d.linked?'写入新的剪映本地草稿':'生成本地预览与分轨工程')+'？';
+ if(!confirm(msg))return;
+ locked=true;$('commit').disabled=true;
+ try{const r=await fetch('review',{method:'POST',headers:{'Content-Type':'application/json','X-ML-Project':d.project},body:JSON.stringify({id:d.project,signature:d.signature,keep:keep(),confirm:d.linked?'publish':'local'})});let o=await r.json();if(!r.ok)throw Error(o.error);$('notice').textContent='';poll()}
+ catch(e){$('notice').textContent=e.message}
+ finally{locked=false;$('commit').disabled=false}
+};
+window.mlUpdate=x=>{
+ if(x.seq<=d.seq)return;
+ if(x.signature!==d.signature)omitted.clear();d=x;
+ let done=d.phase==='done',review=d.phase==='review';
+ $('stages').replaceChildren();['整理素材','检测镜头','复核拟音','混音校验','分轨交付'].forEach((t,i)=>{const r=el('div',$('stages'),null,i+1===d.stage?'now':i+1<d.stage?'past':'');el('small',r,'0'+(i+1)+'   ');el('b',r,t)});
+ $('desk').hidden=!done;$('status').textContent=d.message;
+ if(d.picture){
+  let path=done?'revisions/v'+String(d.rev).padStart(3,'0')+'/预览.mp4':'media/picture.mp4';
+  if(movie.getAttribute('src')!==path)movie.src=path
+ }
+ if(d.size){$('meta').textContent=d.size.join(' × ')+'   '+(+d.fps.toFixed(3))+' fps';$('frames').style.backgroundImage='url("media/strip.jpg")'}
+ $('type').textContent=done?'混音预览 · R'+d.rev:'独立画面轨 · 无声';
+ $('stats').textContent=d.shots?d.shots.length+' 个镜头  /  '+new Set((d.cues||[]).map(c=>c.lab)).size+' 款音效':'';
+ if(done&&d.stats)$('qc').textContent=d.stats.tracks+' 条音轨  ·  峰值 '+d.stats.peakDB+' dBFS';
+ $('review').hidden=!review;$('commit').hidden=!live;$('commit').textContent=d.linked?'写入剪映草稿':'生成本地稿';
+ $('hint').textContent=review?'取消勾选即可跳过。'+(live?'提交前会核对工程和方案版本。':'离线模式可导出方案，打开「启动沐光联动」可直接提交。'):'点名称定位画面，点试听单听音源。';
+ $('msg').textContent=done?(d.linked?'剪映的写回与冲突状态请在联动剪辑台查看。':'本地草稿，尚未导入剪映。'):'';
+ $('log').replaceChildren();d.history.slice().reverse().forEach(([t,v])=>{let line=el('div',$('log'));el('time',line,t);el('span',line,v)});
+ list();cursor()
+};
+function poll(){const s=el('script',document.head);s.onload=()=>s.remove();s.onerror=()=>s.remove();s.src='制作进度.js?t='+Date.now()}
+poll();setInterval(()=>{if(!document.hidden)poll()},1100);
+</script></html>

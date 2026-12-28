@@ -1,0 +1,45 @@
+# 沐光剪辑台 · Mulight Editor
+
+**把一段文案或一条视频交给 Codex，拿到可预览的成片和能继续精剪的剪映专业版草稿。**
+
+[安装 Skill](#安装) · [制作流程](skills/muguang-sound/references/production.md) · [同一草稿怎么改](skills/muguang-sound/references/revisions.md) · [音效库](https://github.com/HeyMulight/50-sfx-studio)
+
+## 先试一条
+
+> 用 $muguang-sound 剪这条视频。只保留配乐和音效，音乐按原速播放。先给我看镜头和声音落点，等我确认后再分轨导入剪映专业版。
+
+也可以只给文案，让 Codex 准备分镜、旁白、画面、配乐和拟音。语音与音乐生成需要可用的 Sound 或你有权使用的本地音频。单个混合音轨里的对白和配乐未必能无损拆开。
+
+| 阶段 | 可以看到什么 | 可以做什么 |
+| --- | --- | --- |
+| 制作监看 | 真实的处理步骤、画面、镜头边界、音效编号和选择理由 | 跳到画面、单听音源、取消不合适的落点 |
+| 沐光剪辑台 | 画面、波形、片段起止、增益和淡入淡出 | 拖动、独听、撤销、导出，选中片段后用中文微调 |
+| 剪映专业版 | 按镜头切开的画面、分句人声、独立配乐和逐条音效 | 继续精剪。重叠音效会分轨，原画文字仍属于画面 |
+
+**试试指令微调**　选中一条音效，点击「指令微调」，输入「往后移 0.2 秒，降低 3 dB」。检查调整前后的数值，应用后可撤销。这类指令在本地解析。其他要求可连同片段编号和时间码一起复制给 Codex。
+
+## 安装
+
+把下面这段话发给 Codex 即可。
+
+> 请安装 https://github.com/HeyMulight/mulight-editor 里的 skills/muguang-sound。先备份已有同名 Skill，再运行该技能的 scripts/bank.py 校验本机音效库。缺少时运行 scripts/bank.py --fetch，从作者的 50-sfx-studio 下载 62 条音效及说明。检查 Python、NumPy、Pillow、FFmpeg 和剪映草稿目录。不要覆盖我的项目。
+
+手动安装时，解压[仓库 ZIP](https://github.com/HeyMulight/mulight-editor/archive/refs/heads/main.zip)，把 `skills/muguang-sound` 放在 `%USERPROFILE%\.codex\skills\` 下。自定义 `CODEX_HOME` 时使用其 `skills` 子目录。旧版保留相同的调用名和工程启动入口。已有同名目录请先备份，再把原有的 `assets/sounds` 留给新版使用。
+
+在技能目录执行以下命令，随后新开 Codex 会话。
+
+~~~powershell
+python -B -X utf8 scripts/bank.py --fetch
+python -B -X utf8 scripts/bank.py
+~~~
+
+- 使用 Windows、Python 3.10+、NumPy、Pillow 和支持 H.264 / AAC 的 FFmpeg。导入剪映需 Windows 版剪映专业版。直接生成本地草稿无需 MCP。
+- 音效由 [50 SFX](https://github.com/HeyMulight/50-sfx-studio) 独立维护，网站提供最初的 50 条，编辑器使用 01–62。安装脚本按固定版本和 SHA-256 清单校验，只补缺项。已有音效目录也可用 `--from-dir` 离线导入，或用 `MULIGHT_SOUND_BANK` 指向已有库。
+- 生成后双击项目里的 **启动沐光联动.cmd** 进入本机联动页面。直接打开 HTML 适合离线预览和导出参数。网页只监听本机，素材留在工程目录。
+
+## 关于同一草稿
+
+首次交付可以写入剪映草稿目录。对后续修改，可读且结构兼容的草稿支持核对已保存的部分音频调整。剪映运行时不强行覆盖正在编辑的草稿，写回可能要等剪映完全退出。遇到冲突或无法读取的格式会暂停。**两个编辑器同时打开时不保证实时双向同步。** 剪映助手为可选功能，核对范围和可能的积分消耗后再发送。
+
+本工具独立开发。剪映模板来源见[说明](skills/muguang-sound/assets/来源.txt)和[原许可](skills/muguang-sound/assets/pyJianYingDraft-LICENSE.txt)。音效适用[单独的使用说明](https://github.com/HeyMulight/50-sfx-studio/blob/main/skills/muguang-sound/assets/sounds/来源与使用说明.txt)。项目音视频、客户资料、录屏及个人声线均不随仓库发布。
+
