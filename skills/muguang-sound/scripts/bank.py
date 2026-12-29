@@ -54,7 +54,10 @@ def missing(root,files,upgrade=False):
             else:raise ValueError('已保留本地不同版本，请改用单独的 MULIGHT_SOUND_BANK 目录。'+n)
     return result
 def install(root,files,get):
-    todo=missing(root,files)
+    idx=filename(root,'pro/index.json')
+    if 'pro/index.json' not in files and idx.is_file() and soundlib.digest(idx)!=edition['files']['pro/index.json']:
+        raise ValueError('已有扩展库，请使用完整包升级，以免索引版本不一致。')
+    todo=missing(root,files,upgrade=True)
     if not todo:return
     root.mkdir(exist_ok=True,parents=True)
     with tempfile.TemporaryDirectory(dir=root,prefix='.bank-') as tmp:
