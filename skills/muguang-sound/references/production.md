@@ -15,7 +15,7 @@ $ML = Join-Path $skill 'scripts/muguang.py'
 
 ## 安装与监看
 
-首次使用前运行下列校验。使用已安装的音效库时，可通过 MULIGHT_SOUND_BANK 指向含 index.json 与 01.wav 至 62.wav 的配套目录。无需重复下载。缺失时任选一个补齐方式。--fetch 只从作者固定版本取回索引、说明和 WAV，校验文件散列，已存在的不同内容会被保留并提示。
+首次使用前运行下列校验。使用已安装的音效库时，可通过 MULIGHT_SOUND_BANK 指向基础库或完整库根目录，完整库需含 pro/index.json。无需重复下载。缺失时任选一个补齐方式。--fetch 从作者维护的版本分支取回压缩包，按内置清单核对索引、说明和 WAV，校验文件散列，已存在的不同内容会被保留并提示。
 
 ~~~powershell
 $bank = Join-Path $skill 'scripts/bank.py'
@@ -25,6 +25,34 @@ $bank = Join-Path $skill 'scripts/bank.py'
 # 或联网补齐
 & $py -B -X utf8 $bank --fetch
 ~~~
+
+## 检索与分层
+
+运行 `scripts/bank.py --fetch` 安装或升级到 600 条音效。已有库会先校验完整性，遇到同名但内容不同的文件会停止并保留原件。已完整安装时无需联网。
+
+已下载[离线素材包](https://github.com/HeyMulight/50-sfx-studio/archive/refs/heads/sfx-600-v1.zip)时，可直接从压缩包导入。以下示例中把 `$zip` 换成实际文件。
+
+~~~powershell
+$zip = 'D:/Sounds/50-sfx-studio-sfx-600-v1.zip'
+& $py -B -X utf8 $bank --from-zip $zip
+& $py -B -X utf8 (Join-Path $skill 'scripts/soundlib.py') "金属 产品落台" --at 3.10 --limit 4
+~~~
+
+原 01–62 和项目补充编号 101–999 的含义不变。新增编号从 1001 到 1538。只需要基础库时加 `--fetch --base-only`。本工具的安装目录只储存声音、索引与许可，离线试听页保留在原 ZIP 中。
+
+- 先查动作，再查材质和声音长度。可搜 `数字递增`、`湿地脚步`、`机械运转`、`UIData`，加 `--max-sec 1.2` 限制素材时长。
+- 自动分析识别切镜、明暗突变、加速、局部弹出和停稳，根据风格及可用时长轮换声音。镜头内容和具体材质由 Codex 复核，单凭像素变化无法识别所有物体。文字入口会按关键词推荐短声。
+- `at` 表示动作在画面中的时间。1047 号爬升的同步点在素材内 1.994 秒，若标题在 3.10 秒落定，素材从 1.106 秒开始。编辑器默认保留扩展音效完整前后段，画面边界会裁切。波形估算点要复听。
+- 例如在 3.10 秒用两个独立片段叠出标题出现。将下列数组存为 UTF-8 的 `cues.json`，作为 `--cues` 输入。其他落点也应保留在同一数组中。示例要求视频长于 3.4 秒。
+
+~~~json
+[
+  {"at": 3.1, "sfx": 1047, "db": -19, "why": "片名出现前蓄力"},
+  {"at": 3.1, "sfx": 1075, "db": -15, "why": "片名落下的重音"}
+]
+~~~
+
+`db` 是建议峰值目标，最终混音会根据人声、重叠和峰值余量调整。声音库的来源、格式及使用范围见[说明](https://github.com/HeyMulight/50-sfx-studio/blob/main/sfx600/使用指南.txt)。
 
 如制作无旁白宣传片，使用独立配乐，完全移除源视频声音。保留原片已有画面文字，不新增字幕。下面的 --local 只生成本地草稿，要写入剪映时在准备阶段用 --link 替换。
 

@@ -3,6 +3,7 @@ import argparse, math, re
 from pathlib import Path
 import numpy as np
 import muguang as m
+import soundlib
 from picture import SR, run, pcm, savepcm, extract, info, sounds
 
 def audio(src):
@@ -157,7 +158,7 @@ def assemble(a,p,tmp):
         plan=[]
         for i,(s,line) in enumerate(zip(marks,lines)):
             pos=round((s+min(3,(marks[i+1]-s)//3))/fps,6)
-            hits=[k for k,item in sounds.items() if any(w in line for w in item.get('keywords',[]))]
+            hits=soundlib.text_ids(sounds,line,[ev['sfx'] for ev in plan[-4:]])
             if not hits and i%2 and a.style=='quiet':continue
             if n/SR-pos<.08 or (plan and pos-plan[-1]['at']<.48):continue
             plan.append(dict(at=pos,sfx=hits[0] if hits else [2,11,23,3,18,7][i%6],db={'normal':-18,'impact':-15,'quiet':-23}[a.style],why='字卡入场'))
@@ -207,4 +208,3 @@ def main():
     m.monitor.begin(p,a.watch)
     with m.monitor.watch(p),m.staging(p.parent) as tmp:assemble(a,p,tmp)
 if __name__=='__main__':main()
-

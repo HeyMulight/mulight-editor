@@ -1,52 +1,123 @@
-"""Install the versioned MuLight sound bank from a local copy or its public upstream."""
-import argparse, concurrent.futures, hashlib, json, os, time, urllib.request, urllib.parse, uuid, wave
+"""Verify MuLight's legacy bank or install the 600-file bank from a pinned, audited manifest."""
+import argparse, hashlib, json, os, tempfile, urllib.request, urllib.parse, uuid, zipfile, time, shutil
 from pathlib import Path
+import soundlib
 asset=Path(__file__).resolve().parents[1]/'assets'
-spec=json.loads((asset/'bank.lock.json').read_text('utf8'))
 target=Path(os.environ['MULIGHT_SOUND_BANK']).expanduser().resolve() if os.getenv('MULIGHT_SOUND_BANK') else asset/'sounds'
-expected={f'{i:02d}.wav' for i in range(1,63)}|{'index.json','来源与使用说明.txt'}
-if expected!=set(spec['files']):raise ValueError('音效清单不完整')
-url='https://raw.githubusercontent.com/HeyMulight/50-sfx-studio/7b6b6e97f85d8d10e14c8558fbb8aa707cf2cb9d/skills/muguang-sound/assets/sounds/'
-def same(data,name):return hashlib.sha256(data).hexdigest()==spec['files'][name]
-def install(name,where,online):
-    f=target/name
-    if f.is_symlink():raise ValueError('音效文件是符号链接 '+name)
-    if f.is_file():
-        if same(f.read_bytes(),name):return
-        raise ValueError('保留现有文件，不覆盖不同版本。请指定独立 MULIGHT_SOUND_BANK 目录 · '+name)
-    if where:data=(where/name).read_bytes()
-    elif online:
-        for i in range(3):
+base=json.loads((asset/'bank.lock.json').read_text('utf8'))['files']
+edition=json.loads((asset/'sfx600.lock.json').read_text('utf8'))
+legacy_url='https://raw.githubusercontent.com/HeyMulight/50-sfx-studio/7b6b6e97f85d8d10e14c8558fbb8aa707cf2cb9d/skills/muguang-sound/assets/sounds/'
+def digest(b):return hashlib.sha256(b).hexdigest()
+def manifest(data):
+    if digest(data)!=edition['files']['pro/index.json']:raise ValueError('扩展库索引校验失败')
+    rows=json.loads(data)
+    if len(rows)!=600 or {s['id'] for s in rows}!=set(range(1,63))|set(range(1001,1539)):raise ValueError('编号异常')
+    files=dict(base,**edition['files'])
+    for x in rows:
+        name=x['file']
+        if x['id']<63:
+            if name!=f"{x['id']:02d}.wav" or base[name]!=x['sha256']:raise ValueError('原版不匹配')
+        else:
+            if name in files or not name.startswith('pro/') or not name.endswith('.wav') or any(v in name for v in ('..',':','\\')):raise ValueError('非法文件名')
+            files[name]=x['sha256']
+    return files
+def read_url(url,path,cap):
+    for n in range(3):
+        try:
+            with urllib.request.urlopen(url,timeout=90) as r, path.open('wb') as f:
+                size=0
+                while b:=r.read(256*1024):
+                    size+=len(b)
+                    if size>cap:raise ValueError('下载文件过大')
+                    f.write(b)
+                if r.headers.get('Content-Length') and int(r.headers['Content-Length'])!=size:raise OSError('下载不完整')
+            return
+        except OSError:
+            if n==2:raise
+            time.sleep(2+n)
+def filename(root,name):
+    f=root/name
+    if not f.resolve().is_relative_to(root.resolve()) or f.is_symlink():raise ValueError('无效路径 '+name)
+    return f
+def missing(root,files):
+    result=[]
+    for n,sha in files.items():
+        f=filename(root,n)
+        if not f.is_file():result.append(n)
+        elif soundlib.digest(f)!=sha:raise ValueError('已保留本地不同版本，请改用单独的 MULIGHT_SOUND_BANK 目录。'+n)
+    return result
+def install(root,files,get):
+    todo=missing(root,files)
+    if not todo:return
+    root.mkdir(exist_ok=True,parents=True)
+    with tempfile.TemporaryDirectory(dir=root,prefix='.bank-') as tmp:
+        cache=Path(tmp)
+        for n in todo:
+            b=get(n)
+            if digest(b)!=files[n]:raise ValueError('来源文件校验失败 '+n)
+            q=cache/n
+            q.parent.mkdir(parents=True,exist_ok=True)
+            q.write_bytes(b)
+        for n in sorted(todo,key=lambda x:x=='pro/index.json'):
+            q=cache/n
+            f=filename(root,n)
+            f.parent.mkdir(exist_ok=True,parents=True)
             try:
-                with urllib.request.urlopen(url+urllib.parse.quote(name),timeout=25) as r:
-                    data=r.read(16*1024*1024)
-                break
-            except OSError:
-                if i==2:raise
-                time.sleep(1+i)
-    else:raise FileNotFoundError('缺少 '+name+'，请先使用 --fetch 或 --from-dir 安装')
-    if not same(data,name):raise ValueError('内容校验失败 '+name)
-    target.mkdir(parents=True,exist_ok=True)
-    tmp=target/('.bank-'+uuid.uuid4().hex)
-    try:
-        tmp.write_bytes(data)
-        if not f.exists():os.link(tmp,f)
-        if not same(f.read_bytes(),name):raise ValueError('检测到其他写入 '+name)
-    finally:tmp.unlink(missing_ok=True)
+                with f.open('xb') as dst, q.open('rb') as src:shutil.copyfileobj(src,dst)
+            except FileExistsError:
+                if soundlib.digest(f)!=files[n]:raise ValueError('检测到其他写入 '+n)
+def from_zip(root,path):
+    with zipfile.ZipFile(path) as z:
+        if len(z.infolist())>3000:raise ValueError('压缩包目录异常')
+        entries=[f for f in z.namelist() if f=='pro/index.json' or f.endswith('/pro/index.json')]
+        if len(entries)!=1:raise ValueError('请选择沐光 600 条音效包')
+        prefix=entries[0][:-len('pro/index.json')]
+        def get(n):
+            info=z.getinfo(prefix+n)
+            if info.file_size>8*1024*1024:raise ValueError('文件大小异常')
+            return z.read(info)
+        files=manifest(get('pro/index.json'))
+        install(root,files,get)
+def verify(root):
+    pro=root/'pro/index.json'
+    files=manifest(pro.read_bytes()) if pro.is_file() else base
+    todo=missing(root,files)
+    if todo:raise FileNotFoundError('缺少 '+todo[0]+'，用 --fetch 补齐，或指定 --from-dir / --from-zip')
+    b=soundlib.load(root)
+    count=soundlib.verify(root,b)
+    if count!=(600 if pro.is_file() else 62):raise ValueError('数量异常')
+    print('通过 ·',count,'条 WAV，48 kHz 双声道，文件、PCM 和同步点已校验')
+    return count
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     mode=parser.add_mutually_exclusive_group()
-    mode.add_argument('--fetch',action='store_true',help='仅下载缺少的公开音效和索引')
-    mode.add_argument('--from-dir',type=Path,help='从现有音效目录离线安装')
+    mode.add_argument('--fetch',action='store_true',help='从音效仓库下载 600 条版')
+    mode.add_argument('--from-dir',type=Path,help='从本地 62 条或 600 条目录安装')
+    mode.add_argument('--from-zip',type=Path,help='从 600 条压缩包离线安装')
+    parser.add_argument('--base-only',action='store_true',help='与 --fetch 或 --from-dir 合用，仅补齐 62 条基础库')
     a=parser.parse_args()
-    with concurrent.futures.ThreadPoolExecutor(4) as ex:
-        list(ex.map(lambda n:install(n,a.from_dir,a.fetch),sorted(expected)))
-    rows=json.loads((target/'index.json').read_text('utf8'))
-    if [s['id'] for s in rows]!=list(range(1,63)):raise ValueError('索引编号错误')
-    for s in rows:
-        with wave.open(str(target/('%02d.wav'%s['id']))) as w:
-            if (w.getframerate(),w.getnchannels(),w.getsampwidth())!=(48000,2,2) or not 0<=s['anchor']<w.getnframes()/48000:
-                raise ValueError('音效参数异常 '+s['name'])
-    print('通过 · 62 条 WAV，48 kHz 立体声，文件与锚点均已验证')
+    if a.base_only and not (a.fetch or a.from_dir):parser.error('--base-only 搭配 --fetch 或 --from-dir')
+    if a.from_dir:
+        src=a.from_dir.resolve()
+        idx=filename(src,'pro/index.json')
+        files=manifest(idx.read_bytes()) if not a.base_only and idx.is_file() else base
+        install(target,files,lambda n:filename(src,n).read_bytes())
+    elif a.from_zip:from_zip(target,a.from_zip)
+    elif a.fetch:
+        idx=filename(target,'pro/index.json')
+        if a.base_only:
+            with tempfile.TemporaryDirectory() as tmp:
+                f=Path(tmp)/'sound'
+                def get(n):
+                    read_url(legacy_url+urllib.parse.quote(n),f,8388608)
+                    return f.read_bytes()
+                install(target,base,get)
+        elif not idx.is_file() or missing(target,manifest(idx.read_bytes())):
+            print('正在下载沐光音效库，约 102 MB。',flush=True)
+            with tempfile.TemporaryDirectory() as tmp:
+                f=Path(tmp)/'sounds.zip'
+                read_url(edition['archive'],f,200*1024*1024)
+                from_zip(target,f)
+    count=verify(target)
+    if (a.from_zip or (a.fetch and not a.base_only)) and count!=600:raise ValueError('扩展包缺失')
 if __name__=='__main__':main()
-

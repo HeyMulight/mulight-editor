@@ -8,8 +8,9 @@ from draft import read_json,write_json,TEMPLATES
 SR=48000
 BANK=Path(os.environ['MULIGHT_SOUND_BANK']).expanduser().resolve() if os.getenv('MULIGHT_SOUND_BANK') else TEMPLATES/'sounds'
 if not (BANK/'index.json').is_file():
-    raise FileNotFoundError('未找到音效库。请运行 scripts/bank.py --fetch 或设置 MULIGHT_SOUND_BANK 指向已安装的 62 条音效目录。')
-sounds={s['id']:s for s in read_json(BANK/'index.json')}
+    raise FileNotFoundError('未找到音效库。请运行 scripts/bank.py --fetch 或设置 MULIGHT_SOUND_BANK 指向已安装的音效目录。')
+import soundlib
+sounds=soundlib.load(BANK)
 
 def ff(*args):
     app=shutil.which('ffmpeg') or 'C:/Program Files/ffmpeg/bin/ffmpeg.exe'
@@ -113,7 +114,7 @@ def analyze(p,cfg,style):
     plan=[];counts={}
     for score,i,k,pan in sorted(chosen,key=lambda v:v[1]):
         ids,db=rules[k];count=counts.get(k,0);counts[k]=count+1
-        plan.append(dict(at=round(i/fps,6),sfx=ids[count%len(ids)],db=db+{'quiet':-4,'impact':2}.get(style,0),pan=pan,why=k,frame=i))
+        plan.append(dict(at=round(i/fps,6),sfx=soundlib.pick(sounds,ids,k,style,count,i/fps,dur-i/fps),db=db+{'quiet':-4,'impact':2}.get(style,0),pan=pan,why=k,frame=i))
         if style=='impact' and k in ['切镜','亮暗突变'] and score>65 and i/fps+.05<dur:
             plan.append(dict(at=round(i/fps+.028,6),sfx=2 if k=='亮暗突变' else 14,db=-19,why='转场后重音'))
     write_json(p/'检测建议.json',plan)
@@ -147,6 +148,7 @@ def envelope(voice):
     return np.convolve(np.pad(env,(4,4)),np.ones(9)/9,'valid')
 
 def sound_role(idx):
+    if idx>=1001 and idx in sounds:return sounds[idx]['role']
     if idx in (4,6,14,20):return '冲击重音'
     if 11<=idx<=19:return '转场动势'
     if 21<=idx<=30 or idx in (51,52,53,54,55,62):return '界面与提示'
@@ -189,7 +191,7 @@ def design(p,state,plan,notify=False):
         if type(idx) is not int:raise ValueError('音效编号必须是整数')
         if idx in sounds:
             spec=sounds[idx]
-            src=BANK/f'{idx:02d}.wav'
+            src=soundlib.path_of(BANK,spec)
         elif 101<=idx<=999:
             src=p/'补充音效'/f'{idx}.wav'
             if not src.is_file() or not src.resolve().is_relative_to(p.resolve()) or 'anchor' not in event:
@@ -197,13 +199,13 @@ def design(p,state,plan,notify=False):
             spec={'name':str(event.get('name',f'补充音效{idx}'))[:48],'anchor':event['anchor']}
         else:raise ValueError('未知音效编号 '+str(idx))
         hit=round(float(event['at'])*SR);speed=float(event.get('speed',1))
-        pan=float(event.get('pan',0));peak=float(event.get('db',-17))
+        pan=float(event.get('pan',0));peak=float(event.get('db',spec.get('db',-17) if idx>=1001 else -17))
         if not (0<=hit<n and .35<=speed<=3 and -1<=pan<=1 and -60<=peak<=0):raise ValueError(event)
         raw=pcm(src)
         at=round(float(event.get('anchor',spec['anchor']))*SR)
         if not 0<=at<len(raw):raise ValueError('素材锚点越界')
-        before=round(float(event.get('before',.45))*SR)
-        after=round(float(event.get('after',.82))*SR)
+        before=round(float(event.get('before',len(raw)/speed/SR if idx>=1001 else .45))*SR)
+        after=round(float(event.get('after',len(raw)/speed/SR if idx>=1001 else .82))*SR)
         left=max(0,hit-before,hit-int(at/speed))
         right=min(n,hit+after,hit+math.ceil((len(raw)-at)/speed))
         if right-left<480 or not left<=hit<right:raise ValueError('音效裁剪范围不正确')
@@ -241,4 +243,3 @@ def legacy(p,state,html):
             c['e']=round(round(c['e']*fps/SR)*SR/fps)
     state['video'].update(labels=['普通话男声','电子配乐','音效'],legacy=True)
     if state['video']['n']!=40*SR:raise ValueError('旧版沐光时间线需要原 40 秒画面')
-
