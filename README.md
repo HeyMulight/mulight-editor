@@ -26,7 +26,9 @@
 
 ## 600 条音效怎么用
 
-[试听 22 个场景](https://heymulight.com/50-sfx-studio/sfx600/)　·　[下载纯音效包](https://github.com/HeyMulight/50-sfx-studio/archive/refs/heads/sfx-600-v1.zip)　·　[查看检索和分层示例](skills/muguang-sound/references/production.md#检索与分层)
+**音效库更新**　11 号已换成「贴耳掠风」B 版。时长 1.6 秒，建议对齐点 0.455 秒。更新 Skill 后运行 `scripts/bank.py --fetch`，已安装旧版会先备份，遇到自定义文件会停止。
+
+[试听 22 个场景](https://heymulight.com/50-sfx-studio/sfx600/)　·　[下载纯音效包](https://github.com/HeyMulight/50-sfx-studio/archive/refs/heads/sfx-600-v2.zip)　·　[查看检索和分层示例](skills/muguang-sound/references/production.md#检索与分层)
 
 > 用沐光给这个片头配音效。标题在 3.10 秒落定，让 1047 号爬升声在这一帧到顶，叠一层 1075 号重击。两条都留在剪映里，方便我单独改。
 
@@ -36,7 +38,7 @@
 
 把下面这段话发给 Codex 即可。
 
-> 请安装 https://github.com/HeyMulight/mulight-editor 里的 skills/muguang-sound。先备份已有同名 Skill，再运行该技能的 scripts/bank.py 校验本机音效库。运行 scripts/bank.py --fetch，从作者的 50-sfx-studio 安装或升级 600 条音效并校验。保留我的自定义文件。检查 Python、NumPy、Pillow、FFmpeg 和剪映草稿目录。不要覆盖我的项目。
+> 请安装 https://github.com/HeyMulight/mulight-editor 里的 skills/muguang-sound。先备份已有同名 Skill，再运行该技能的 scripts/bank.py 校验本机音效库。运行 scripts/bank.py --fetch，从作者的沐光音效库安装或升级 600 条音效并校验。保留我的自定义文件。检查 Python、NumPy、Pillow、FFmpeg 和剪映草稿目录。不要覆盖我的项目。
 
 手动安装时，解压[仓库 ZIP](https://github.com/HeyMulight/mulight-editor/archive/refs/heads/main.zip)，把 `skills/muguang-sound` 放在 `%USERPROFILE%\.codex\skills\` 下。自定义 `CODEX_HOME` 时使用其 `skills` 子目录。旧版保留相同的调用名和工程启动入口。已有同名目录请先备份，再把原有的 `assets/sounds` 留给新版使用。
 
@@ -48,7 +50,7 @@ python -B -X utf8 scripts/bank.py
 ~~~
 
 - 使用 Windows、Python 3.10+、NumPy、Pillow 和支持 H.264 / AAC 的 FFmpeg。导入剪映需 Windows 版剪映专业版。直接生成本地草稿无需 MCP。
-- 音效由 [50 SFX](https://github.com/HeyMulight/50-sfx-studio) 独立维护，完整库包括原 62 条和 538 条上游标注为 CC0 的扩展音效。安装脚本核对索引和每条 WAV 的 SHA-256，只补缺项。下载过音效包时可使用 `--from-zip 文件路径`。只装基础库使用 `--fetch --base-only`。已有音效目录也可用 `--from-dir` 离线导入，或用 `MULIGHT_SOUND_BANK` 指向已有库。
+- 音效由 [沐光音效库 · MuLight SFX](https://github.com/HeyMulight/50-sfx-studio) 独立维护，完整库包括原 62 条和 538 条上游标注为 CC0 的扩展音效。安装脚本核对索引和每条 WAV 的 SHA-256，补齐缺项并备份后升级上一版官方 11 号和对应索引，自定义同名音效会保留并提示。下载过音效包时可使用 `--from-zip 文件路径`。只装基础库使用 `--fetch --base-only`。已有音效目录也可用 `--from-dir` 离线导入，或用 `MULIGHT_SOUND_BANK` 指向已有库。
 - 生成后双击项目里的 **启动沐光联动.cmd** 进入本机联动页面。直接打开 HTML 适合离线预览和导出参数。网页只监听本机，素材留在工程目录。
 
 ### 怎么确认装好了

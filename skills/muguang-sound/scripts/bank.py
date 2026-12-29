@@ -6,7 +6,8 @@ asset=Path(__file__).resolve().parents[1]/'assets'
 target=Path(os.environ['MULIGHT_SOUND_BANK']).expanduser().resolve() if os.getenv('MULIGHT_SOUND_BANK') else asset/'sounds'
 base=json.loads((asset/'bank.lock.json').read_text('utf8'))['files']
 edition=json.loads((asset/'sfx600.lock.json').read_text('utf8'))
-legacy_url='https://raw.githubusercontent.com/HeyMulight/50-sfx-studio/7b6b6e97f85d8d10e14c8558fbb8aa707cf2cb9d/skills/muguang-sound/assets/sounds/'
+legacy_url='https://raw.githubusercontent.com/HeyMulight/50-sfx-studio/756ee0c33a34f52cae78bfad69c5f8a695f01efa/'
+previous=edition.get('previous',{})
 def digest(b):return hashlib.sha256(b).hexdigest()
 def manifest(data):
     if digest(data)!=edition['files']['pro/index.json']:raise ValueError('扩展库索引校验失败')
@@ -39,12 +40,18 @@ def filename(root,name):
     f=root/name
     if not f.resolve().is_relative_to(root.resolve()) or f.is_symlink():raise ValueError('无效路径 '+name)
     return f
-def missing(root,files):
+def missing(root,files,upgrade=False):
     result=[]
     for n,sha in files.items():
         f=filename(root,n)
         if not f.is_file():result.append(n)
-        elif soundlib.digest(f)!=sha:raise ValueError('已保留本地不同版本，请改用单独的 MULIGHT_SOUND_BANK 目录。'+n)
+        else:
+            actual=soundlib.digest(f)
+            if actual==sha:continue
+            if actual==previous.get(n):
+                if upgrade:result.append(n)
+                else:raise ValueError('检测到上一版音效库。运行 bank.py --fetch 或 --from-zip 更新。'+n)
+            else:raise ValueError('已保留本地不同版本，请改用单独的 MULIGHT_SOUND_BANK 目录。'+n)
     return result
 def install(root,files,get):
     todo=missing(root,files)
@@ -58,6 +65,7 @@ def install(root,files,get):
             q=cache/n
             q.parent.mkdir(parents=True,exist_ok=True)
             q.write_bytes(b)
+        backups=cache.parent/('.previous-'+uuid.uuid4().hex)
         for n in sorted(todo,key=lambda x:x=='pro/index.json'):
             q=cache/n
             f=filename(root,n)
@@ -65,7 +73,15 @@ def install(root,files,get):
             try:
                 with f.open('xb') as dst, q.open('rb') as src:shutil.copyfileobj(src,dst)
             except FileExistsError:
-                if soundlib.digest(f)!=files[n]:raise ValueError('检测到其他写入 '+n)
+                actual=soundlib.digest(f)
+                if actual==files[n]:continue
+                if actual!=previous.get(n):raise ValueError('检测到其他写入 '+n)
+                old=backups/(n+'.bak')
+                old.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copy2(f,old)
+                if soundlib.digest(old)!=actual or soundlib.digest(f)!=actual:raise ValueError('更新时文件发生变化 '+n)
+                q.replace(f)
+        if backups.is_dir():print('旧版备份已保存至',backups)
 def from_zip(root,path):
     with zipfile.ZipFile(path) as z:
         if len(z.infolist())>3000:raise ValueError('压缩包目录异常')
@@ -112,7 +128,7 @@ def main():
                     read_url(legacy_url+urllib.parse.quote(n),f,8388608)
                     return f.read_bytes()
                 install(target,base,get)
-        elif not idx.is_file() or missing(target,manifest(idx.read_bytes())):
+        elif not idx.is_file() or soundlib.digest(idx)==previous.get('pro/index.json') or missing(target,manifest(idx.read_bytes()),upgrade=True):
             print('正在下载沐光音效库，约 102 MB。',flush=True)
             with tempfile.TemporaryDirectory() as tmp:
                 f=Path(tmp)/'sounds.zip'

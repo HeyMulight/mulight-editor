@@ -7,6 +7,8 @@ def check():
     root=bank.target
     assert bank.verify(root)==600
     b=picture.sounds
+    assert b[11]['name']=='贴耳掠风' and b[11]['anchor']==0.455 and b[11]['duration']==1.6
+    assert 11 in soundlib.search(b,'贴耳甩镜')
     assert 1382 in soundlib.search(b,'金属 产品落台',1.2)
     assert 1168 in soundlib.text_ids(b,'数字递增')
     assert set(range(101,1000)).isdisjoint(b)
