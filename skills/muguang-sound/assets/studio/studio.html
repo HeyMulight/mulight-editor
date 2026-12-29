@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>沐光剪辑台 · 模板与代码视频</title>
+<style>
+:root{color-scheme:dark;--bg:#101215;--panel:#181b20;--bd:#30353c;--text:#eef1f4;--mut:#99a4b3;--mint:#bdf779;--cool:#87d6ce}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--bd);background:#23272e;border-radius:7px;min-width:0;outline-offset:2px}
+button,select{cursor:pointer}button{padding:7px 11px;white-space:nowrap;transition:.13s}button:hover{border-color:#667283;background:#323842}button:disabled{opacity:.42;cursor:default}button[aria-pressed=true],.sel{background:#28372a;border-color:#739c53;color:var(--mint)}button.lime{background:var(--mint);color:#14200c;font-weight:700;border-color:var(--mint)}button.accent{color:var(--mint);border-color:#607849;background:#223024}
+input,select,textarea{padding:7px;width:100%;background:#12151a}input[type=color]{padding:3px;min-height:36px}input[type=range]{padding:0;accent-color:var(--mint)}textarea{resize:vertical}h2,h3,p{margin:0}
+.muted,small{color:var(--mut)}.num{font:12px/1.4 Consolas,monospace;font-variant-numeric:tabular-nums}.row{display:flex;gap:7px;align-items:center}.wrap{flex-wrap:wrap}.spread{justify-content:space-between}.fill{flex:1;min-width:0}.clip{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.brand{font-size:17px;font-weight:700;letter-spacing:.4px}.brand svg{width:28px;height:28px;stroke:var(--mint);stroke-width:3;stroke-linecap:round}.pill{font:11px Consolas;color:var(--mint);border:1px solid #4d6642;border-radius:5px;padding:4px 6px}
+header{height:64px;border-bottom:1px solid var(--bd);padding:0 18px;background:#16191d}header .brand{margin-right:14px}header .gap{width:1px;height:20px;background:var(--bd);margin:0 8px}
+#name{font-size:14px;font-weight:600;padding:5px;border-color:transparent;max-width:220px;background:transparent}#name:hover{border-color:var(--bd)}
+main{display:grid;grid-template-columns:232px minmax(0,1fr) 316px;gap:12px;padding:12px;height:calc(100dvh - 102px);min-height:560px}
+.panel{background:var(--panel);border:1px solid var(--bd);border-radius:12px;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.bar{padding:13px 14px;min-height:52px;border-bottom:1px solid var(--bd)}.bar b{font-size:14px}.slim{font-size:12px;padding:5px 8px}.scroll{overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#404751 transparent}.pad{padding:12px}.stack{display:grid;gap:9px;align-content:start}.line{border-top:1px solid var(--bd)}#scenes{flex:1;padding:10px;gap:7px}.scene{display:flex;align-items:center;gap:9px;text-align:left;width:100%;padding:8px;border-radius:8px;white-space:normal}.scene canvas{width:71px;aspect-ratio:1.6;object-fit:contain;border-radius:4px;background:#101317}.scene b{display:block;font-size:13px;margin-bottom:3px}.scene small{font-family:Consolas,monospace;font-size:11.5px}.scene.sel small{color:#badfa1}
+#viewport{display:flex;justify-content:center;align-items:center;position:relative;flex:1;min-height:160px;background:radial-gradient(#23262c .8px,transparent .8px) 0 0/11px 11px,#0b0d10;padding:18px;overflow:hidden}
+#screen{max-height:100%;max-width:100%;width:auto;height:auto;box-shadow:0 8px 40px #0008;touch-action:none;cursor:crosshair;outline:1px solid #ffffff0d}
+#screen:fullscreen{object-fit:contain;background:black}
+.controls{padding:12px 16px;gap:12px}.controls button{width:32px;height:32px;border-radius:50%;padding:0}#play{color:#101414;background:var(--mint);border:none}.controls .num{white-space:nowrap}.ruler{padding:10px 14px 16px;border-top:1px solid var(--bd)}
+#lane{height:66px;position:relative;margin-top:10px;display:flex;overflow:hidden;border-radius:5px;cursor:pointer}#lane .segment{overflow:hidden;color:#dcf4f5;font:12px Consolas;background:#254343;border-right:2px solid var(--panel);padding:9px 4px;white-space:nowrap}#lane .segment:nth-child(even){background:#32384c}#lane .on{box-shadow:inset 0 0 0 1.5px var(--mint)}#lane i{position:absolute;bottom:0;width:1px;height:11px;background:#ffcc86;pointer-events:none}#needle{position:absolute;height:100%;width:2px;top:0;background:#f7be78;pointer-events:none}
+#needle:before{content:'';position:absolute;top:0;left:-4px;border:5px solid transparent;border-top-color:#f7be78}
+#layers{max-height:175px;overflow:auto}.layer{display:flex;width:100%;padding:7px 9px;gap:10px;align-items:center;text-align:left;margin-bottom:4px}.layer em{color:#97d2ce;font:12px "Microsoft YaHei"}.layer[aria-pressed=true] em{color:var(--mint)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}.wide{grid-column:1/-1}label{display:grid;gap:4px;font-size:12px;color:#b2bcc7}label input,label select,label textarea{font-size:13px;color:var(--text)}
+#codePanel{flex:1;display:flex;flex-direction:column}#source{resize:none;flex:1;tab-size:2;min-height:240px;white-space:pre;font:12.5px/1.65 Consolas,monospace;color:#ceeca9}
+#props{padding-top:10px}.key{width:100%;text-align:left;padding:5px 8px;font:12px Consolas}
+footer{padding:0 18px;height:38px;border-top:1px solid var(--bd);font-size:12px;background:#15181d}#status{color:#adbac5}#status.bad,.bad{color:#ffab94}
+dialog{background:var(--panel);color:white;border:1px solid #41484f;border-radius:14px;padding:20px;width:min(870px,96vw);max-height:93vh}dialog::backdrop{background:#05070acc;backdrop-filter:blur(4px)}
+#refList{max-height:36vh;overflow:auto}.ref{display:grid;align-items:center;grid-template-columns:55px 95px 1fr 1fr 1fr 38px;gap:10px;padding:7px;border-bottom:1px solid var(--bd)}.ref input,.ref select{padding:5px}
+#meter{display:flex;height:33px;gap:2px}#meter div{height:100%;border-radius:4px;background:#5a6a7b}#progress{width:380px}progress{accent-color:var(--mint);width:100%}
+[hidden]{display:none!important}#warn{color:#ffce8d}#notice{color:#ffad96;max-width:700px}
+@media(max-width:1150px){main{grid-template-columns:188px minmax(0,1fr) 274px;gap:7px;padding:7px}.scene canvas{width:52px}header{padding:0 10px}.optional,header .gap{display:none}.bar{padding:10px}.pad{padding:9px}}
+@media(max-width:900px){header{height:auto;padding:9px;flex-wrap:wrap}main{height:auto;grid-template-columns:1fr;min-height:0}#center{grid-row:1}#viewport{height:44vh;flex:none}#scenes{display:flex;overflow:auto}.scene{min-width:160px}#layers{max-height:230px}#source{min-height:380px}footer{height:auto;min-height:40px;padding:10px}#lane{height:44px}.ref{grid-template-columns:45px repeat(2,1fr);gap:6px}.controls{gap:6px;padding:8px}.brand{font-size:15px}.info{display:none}.num{font-size:11px}}
+</style></head><body>
+<header class="row"><div class="row brand"><svg viewBox="0 0 30 30"><path d="M3 12v6m6-11v16m6-21v26m6-21v16m6-11v6"/></svg>沐光剪辑台 <span class="pill">V6.0</span></div>
+<div class="fill"><input id="name" aria-label="工程名"></div>
+<button id="ref" class="accent">拆解参考片</button><button id="template">模板</button>
+<span class="gap"></span><button id="load">打开工程</button><button id="save">保存工程</button><button class="lime" id="export">导出 MP4</button>
+<button id="back" hidden>返回时间线</button></header>
+<main>
+<section class="panel"><div class="bar row spread"><b>分镜</b><span class="num muted" id="count"></span><button id="addScene" class="slim">＋ 添加</button></div>
+<div id="scenes" class="stack scroll"></div>
+<div class="pad line stack"><div class="row spread"><button class="slim" id="up">上移</button><button class="slim" id="down">下移</button><button class="slim" id="clone">复制</button><button class="slim" id="del">删除</button></div>
+<button id="fill">批量铺入新素材</button><button id="titles">批量换文案</button><small>素材按选择顺序铺入。为每个镜头保留独立图层。</small></div></section>
+<section class="panel" id="center">
+<div class="row bar"><b>画面</b><span class="num muted fill clip" id="meta"></span><button id="format" class="slim">画幅</button><button class="slim" id="undo" title="撤销 Ctrl+Z">撤销</button><button id="redo" class="slim">重做</button><button id="full" class="slim">全屏</button></div>
+<div id="viewport"><canvas width="1280" height="720" id="screen"></canvas></div>
+<div class="row controls"><button id="prev" title="上一帧">‹</button><button id="play" title="播放">▶</button><button id="next" title="下一帧">›</button><span class="num" id="now"></span><input type="range" class="fill" id="seek" min="0" step=".001" value="0" aria-label="预览时间"><span id="total" class="num muted"></span></div>
+<div class="ruler"><div class="row spread"><b>镜头节奏</b><span class="muted" id="beats"></span><button id="split" class="slim">在此切分</button></div><div id="lane"></div></div>
+</section>
+<section class="panel" id="right"><div class="bar row"><button class="fill" id="visual" aria-pressed="true">图层</button><button class="fill" id="code">源代码</button></div>
+<div class="scroll fill" id="ui"><div class="pad stack" id="shotSettings"></div>
+<div class="pad line stack"><div class="row spread"><b>画面图层</b><select id="kind" style="width:105px" aria-label="添加图层"><option value="">＋ 新增</option></select></div>
+<div id="layers" class="scroll"></div>
+<div class="row spread"><button class="slim" id="higher">上移</button><button class="slim" id="lower">下移</button><button class="slim" id="duplicate">复制</button><button class="slim" id="hide">隐藏</button><button class="slim" id="remove">删除</button></div></div>
+<div class="pad line stack" id="props"></div></div>
+<div class="pad stack" hidden id="codePanel"><div class="row spread"><b>场景源文件</b><button id="saveCode" class="slim">导出 JSON</button></div><small>修改后点应用。素材以编号引用，完整备份请点保存工程。</small><textarea id="source" spellcheck="false" aria-label="场景源文件"></textarea><div class="row"><button id="resetCode">重置</button><button class="lime fill" id="applyCode">应用代码</button></div><span id="codeError" class="bad"></span></div>
+</section></main>
+<footer class="row"><span id="status" class="fill"></span><span class="muted optional">画面轨 V1 · 原声音轨保持独立</span><button id="previewParent" class="slim" hidden>送到时间线试放</button></footer>
+<input type="file" hidden id="inRef" accept="video/mp4,video/webm"><input type="file" hidden multiple id="inMedia" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm">
+<input type="file" hidden id="inPack" accept=".json,.mu6"><input type="file" hidden id="inTemplate" accept=".json">
+<dialog id="analysis"><div class="stack">
+<div class="row spread"><h2>剪辑模板</h2><button id="xRef">关闭</button></div>
+<div class="row wrap"><button id="chooseRef" class="accent">选择参考视频</button><button id="openTpl">导入模板</button><button id="currentTpl">提取当前节奏</button><div class="fill"></div><button id="saveTpl">导出模板</button></div>
+<small>在设备上分析。模板保留节奏、色彩和构图建议，不包含参考片的画面、台词或音轨。</small>
+<div id="analysisData" class="stack"><div class="row wrap"><b class="fill" id="stats"></b><select style="width:auto" id="sensitivity"><option value="1">标准检测</option><option value=".72">密集快剪</option><option value="1.5">减少误切</option></select></div>
+<div id="meter"></div><div class="ref muted"><b>起点</b><b>时长 / 秒</b><b>入场</b><b>动势</b><b>文字区域</b><b>色调</b></div><div id="refList" class="scroll"></div>
+<span id="warn"></span><label>新文案，每行对应一个镜头<textarea id="tplTitles" rows="2" placeholder="可先留空，套用后再批量更换"></textarea></label>
+<div class="row wrap"><small class="fill">低置信切点建议复看。套用会替换当前场景，可撤销。</small><button id="useTpl" class="lime">套用到新场景</button></div></div></div></dialog>
+<dialog id="progress"><div class="stack"><b id="step"></b><progress id="progressBar" value="0" max="1"></progress><button id="cancel">取消</button></div></dialog>
+<dialog id="form"><div class="stack"><h3 id="formTitle"></h3><div id="formBody" class="stack"></div><div class="row"><button id="cancelForm">取消</button><button id="doForm" class="lime fill">应用</button></div></div></dialog>
+<script id="project" type="application/json">/*PROJECT6*/</script>
+<script>/*ENGINE6*/</script></body></html>

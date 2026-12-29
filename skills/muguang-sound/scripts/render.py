@@ -170,6 +170,8 @@ def desk(p,st,report,dst):
     seed=json.dumps(meta,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('<',r'\u003c')
     template=(a/'desk.html').read_text('utf8')
     js='\n'.join((a/(f+'.js')).read_text('utf8') for f in ('ui','timeline','output','direct','review'))
+    from studio import plugin
+    js+='\n'+plugin(p,st)
     js=js.replace('media/picture.mp4','media/'+visual(st))
     for fn in ('cover.jpg','strip.jpg'):js=js.replace('media/'+fn,'media/'+artwork(st,fn))
     if (p/'联动.json').is_file():

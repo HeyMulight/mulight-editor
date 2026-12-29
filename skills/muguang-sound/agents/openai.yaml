@@ -1,6 +1,6 @@
 interface:
-  display_name: "沐光剪辑台 · 5.0"
-  short_description: "自动成片与剪映分轨，读甲方截图逐条返修、验收并写回原草稿"
-  default_prompt: "用 $muguang-sound 处理这次剪辑。收到反馈截图时逐条修改已有工程、验收并同步原剪映草稿。收到新文案或视频时自动成片并分轨导入剪映。"
+  display_name: "沐光剪辑台 · 6.0"
+  short_description: "拆参考片、套模板、编辑代码视频，自动分轨导入剪映并逐条返修"
+  default_prompt: "用 $muguang-sound 处理这次剪辑。按参考片拆解可复用模板，用我的素材制作可编辑代码视频，保留独立图层与音轨。已有项目按反馈逐条修改并核验剪映同步。"
 policy:
   allow_implicit_invocation: true

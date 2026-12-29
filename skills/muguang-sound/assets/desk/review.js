@@ -14,7 +14,7 @@ style.textContent=[
 '@media(max-width:780px){#ml5 .body5{grid-template-columns:1fr;padding:12px;gap:15px}#ml5 .stack{max-height:31vh}#ml5 .top,#ml5 .bottom{padding:12px}#ml5 video{max-height:28vh}#ml5 .bar{gap:6px}}'
 ].join('');document.head.append(style);
 dlg.innerHTML=[
-'<div class="bar top"><span class="num">MU / 5.0</span><strong>返修对照</strong><span id="mlVer" class="mut"></span><div class="space"></div><button id="mlDown">导出验收单</button><button id="mlX" aria-label="关闭返修对照">✕</button></div>',
+'<div class="bar top"><span class="num">MU / 6.0</span><strong>返修对照</strong><span id="mlVer" class="mut"></span><div class="space"></div><button id="mlDown">导出验收单</button><button id="mlX" aria-label="关闭返修对照">✕</button></div>',
 '<div class="body5"><div><div class="bar"><button id="mlA">A　修改前</button><button id="mlB">B　修改后</button><button id="mlAB">连播 A → B</button><div class="space"></div><span id="mlAt" class="num"></span></div>',
 '<video id="mlPlayer" controls playsinline preload="metadata"></video><div class="bar"><button id="mlGo">定位时间线</button><span id="mlAnchor" class="mut"></span></div><div class="info mut" id="mlProof"></div><div id="mlState"></div><div class="warn" id="mlWarnings"></div></div>',
 '<div><div class="bar tabs"><button id="mlTickets">甲方意见</button><button id="mlChanges">版本差异</button><button id="mlHold">待确认</button><div class="space"></div><span id="mlCount" class="mut"></span></div><div class="stack" id="mlList"></div></div></div>',
