@@ -157,6 +157,10 @@ namespace Mulight {
     async Task Test(){
        Home();
        await Check("document.body.classList.contains('intro') && document.querySelector('#lens path') && document.querySelectorAll('#iris path').length==96");
+       await view.CoreWebView2.ExecuteScriptAsync("document.getElementById('newMulti').click()");
+       await Check("document.getElementById('mtApp').open && document.querySelector('#mtApp iframe').contentDocument.querySelectorAll('.lane').length==4");
+       await view.CoreWebView2.ExecuteScriptAsync("document.querySelector('#mtApp iframe').contentDocument.getElementById('back').click()");
+       await Check("!document.getElementById('mtApp').open");
        await view.CoreWebView2.ExecuteScriptAsync("document.querySelector('#startAuto').click();document.querySelector('#switchRecipe').click()");
        await Check("document.querySelector('#recipe').value.includes('$muguang-sound')");
        string dir=Path.Combine(root,"test-project");
@@ -168,7 +172,7 @@ namespace Mulight {
        await Check("document.querySelector('#mlReview') && document.querySelector('#vid').videoWidth==640");
        Home();
        await Check("document.body.classList.contains('intro')");
-       File.WriteAllText(Path.Combine(root,"smoke.txt"),"PASS WebView2 "+view.CoreWebView2.Environment.BrowserVersionString+" intro / guide / project / 2 versions / H264 / note / multitrack / home");
+       File.WriteAllText(Path.Combine(root,"smoke.txt"),"PASS WebView2 "+view.CoreWebView2.Environment.BrowserVersionString+" intro / blank timeline / guide / project / 2 versions / H264 / note / multitrack / home");
        Close();
     }
 #endif

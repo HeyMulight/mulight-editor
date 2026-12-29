@@ -12,7 +12,8 @@ def still(f,t,w):
     return jpg(run('-threads',3,'-ss',round(t,5),'-i',f,'-frames:v',1,'-vf',f'scale={w}:-2','-q:v',2,'-f','image2pipe','-vcodec','mjpeg','pipe:1'))
 def shell(data=None):
     payload=data or dict(project='local',versions=[],desk='')
-    s=(TEMPLATES/'screening.html').read_text('utf8')
+    from multi import mount
+    s=mount((TEMPLATES/'screening.html').read_text('utf8'))
     return s.replace('/*CANVAS*/',enc(page().encode('utf8'))).replace('/*DATA*/',json.dumps(payload,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('<',r'\u003c'))
 def edition(p,st,rel='',hero=None,names=None):
     v=st['video'];fps=v['fps'];duration=v['frames']/fps

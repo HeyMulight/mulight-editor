@@ -79,9 +79,21 @@ def filehash(path):
         for block in iter(lambda:f.read(1024*1024),b''):h.update(block)
         return h.hexdigest()
 
-def snapshot(d,st,expected=None):
+def mapped_name(st,b):
+    name=native_name(st)
+    mapping=b.get('layerMap')
+    if not mapping:return name
+    require(name==mapping['source'] and b['picture']==mapping['clean'],'画面源已改变，先重新映射图层，保留剪映中的字卡')
+    return b['picture']
+
+def snapshot(d,st,expected=None,layerMap=None):
     require(abs(d['duration']-st['video']['n']*1e6/SR)<2000 and abs(d.get('fps',30)-st['video']['fps'])<.01,'时长或帧率改变，请先重对画面')
-    video=[s for t in d['tracks'] if t['type']=='video' for s in t['segments']]
+    videoTracks=[t for t in d['tracks'] if t['type']=='video']
+    if layerMap:
+        require(expected==layerMap['clean'] and d['id']==layerMap['timeline'],'分层工程或底片不匹配')
+        require({t['id'] for t in videoTracks}=={layerMap['main'],layerMap['fx']} and len(videoTracks)==2,'视频轨发生变化，先人工核对。')
+        videoTracks=[t for t in videoTracks if t['id']==layerMap['main']]
+    video=[s for t in videoTracks for s in t['segments']]
     v=st['video']
     bounds=[round(f*1e6/v['fps']) for f in [0,*v.get('shots',[]),v['frames']]]
     require(len(video)==len(bounds)-1,'镜头数已改变，请先核对画面')
@@ -206,7 +218,7 @@ def native_patch(root,b,docs,st,p):
     base=read_json(revpath(p,b['base'])/'校验.json')
     if abs(read_json(rev/'校验.json')['gain']-base['gain'])>.000001:changed|=local.keys()
     was=b.get('picture','V1.mp4')
-    now=native_name(st)
+    now=mapped_name(st,b)
     if not changed and was==now:return
     backups=rev/'写回前'
     records={};copies={};allocated={}
@@ -311,7 +323,7 @@ def native_patch(root,b,docs,st,p):
                     doc['tracks'].append(lane)
                 else:keep.append(seg)
             t['segments']=sorted(keep,key=lambda s:s['target_timerange'].get('start',0))
-        final=snapshot(doc,st)
+        final=snapshot(doc,st,now,b.get('layerMap'))
         if primary:
             require(set(final)==set(ids),'片段标识冲突')
             for key,cid in ids.items():
@@ -342,7 +354,7 @@ def native_patch(root,b,docs,st,p):
             require(not app_running() and f.read_bytes()==raw,'剪映正在使用草稿，暂停写回')
             atomic(f,data);applied.append((f,raw,data))
         after,latest,_=documents(root,b)
-        require(snapshot(latest,st)==updated,'写回验证失败')
+        require(snapshot(latest,st,now,b.get('layerMap'))==updated,'写回验证失败')
         b.update(ids=ids,rows=updated,local=local,base=st['rev'],picture=now)
         put(p/BIND,b)
     except Exception:
@@ -354,7 +366,7 @@ def reconcile(p,home,commit,push=True):
     b=read_json(p/BIND);st=read_json(p/'工程.json')
     root=resolve(p,b,home)
     docs,d,meta=documents(root,b)
-    current=snapshot(d,st,b.get('picture','V1.mp4'))
+    current=snapshot(d,st,b.get('picture','V1.mp4'),b.get('layerMap'))
     if b.get('app_id')==b['timeline'] and meta.get('draft_id')!=b['timeline']:
         require(meta.get('draft_name')==b['title'] and isinstance(meta.get('draft_id'),str) and meta['draft_id'],'剪映重分配的草稿身份无法确认')
         b['app_id']=meta['draft_id']
@@ -370,7 +382,7 @@ def reconcile(p,home,commit,push=True):
         b['base']=st['rev']
         b['app_id']=meta['draft_id']
         put(p/BIND,b);pulled=True
-    if diff(b['local'],signature(st)) or b.get('picture','V1.mp4')!=native_name(st):
+    if diff(b['local'],signature(st)) or b.get('picture','V1.mp4')!=mapped_name(st,b):
         if not push or app_running():return status(p,'queue','待写回 · 完全退出剪映后自动提交')
         native_patch(root,b,docs,st,p)
         return status(p,'ok','已写回同一剪映草稿 · R'+str(st['rev']))

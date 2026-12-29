@@ -2,11 +2,20 @@
 
 # 沐光剪辑台 6.1 · Mulight Editor
 
-把视频拖进来审片，按 **C** 记下要改的那一帧。也可以把素材和要求交给 Codex，让它剪片、配声音，再把画面和独立音轨送进剪映。
+打开剪辑台，点 **新建多轨工程**，直接拖入视频、原声、配乐和音效。素材在本机处理。也可以把素材和要求交给 Codex，制作带独立音轨的剪映草稿。
 
-**[下载 Windows 桌面版 · x64](https://raw.githubusercontent.com/HeyMulight/mulight-editor/main/downloads/Mulight-6.1-Windows-x64.zip)**　·　[下载离线网页版](https://raw.githubusercontent.com/HeyMulight/mulight-editor/main/downloads/Mulight-6.1-Web.zip)　·　[安装 Codex Skill](#安装)　·　[校验值](downloads/SHA256SUMS.txt)
+**[在线新建多轨工程](https://heymulight.com/mulight-editor/#multitrack)**　·　**[下载 Windows 桌面版 · x64](https://raw.githubusercontent.com/HeyMulight/mulight-editor/main/downloads/Mulight-6.1-Windows-x64.zip)**　·　[下载离线网页版](https://raw.githubusercontent.com/HeyMulight/mulight-editor/main/downloads/Mulight-6.1-Web.zip)　·　[安装 Codex Skill](#安装)　·　[校验值](downloads/SHA256SUMS.txt)
 
 ![沐光剪辑台首页，选择本地视频、打开工程、拆解参考片或复制 Codex 安装指令](.github/home.jpg)
+
+## 从空白时间线开始
+
+1. 点 **新建多轨工程**。点轨道左侧的 **＋**，或把文件拖到对应的轨道。V1 放画面，A1 放原声或人声，A2 放配乐，A3 放音效。能解码的原声会跟随画面，解除关联后可单独调整。
+2. 选中片段，移动播放头，按 **S** 分割。拖动边缘裁剪，拖动中间调整位置。音量、淡入和淡出在右侧调整。点轨道锁可锁定或解锁。
+3. 点 **保存工程** 下载含素材的 `.mulight` 文件。换电脑后打开剪辑台，选 **打开沐光工程 → 打开多轨文件**。工程内含原始素材，分享前请核对文件内容。
+4. **导出视频** 按实际时长录制，导出时保持剪辑台在前台。优先 MP4，编码支持取决于浏览器，必要时使用 WebM。时间线按 30 帧编辑，画面长边最高 1920 像素。大文件按需播放，无预计算波形。
+
+手动多轨文件和 Codex 生成的工程目录分别保存。要继续审片、返修或交付剪映草稿，请选择对应的工程目录。手动工程没有自动写回剪映的功能。
 
 ## 先选一种用法
 
@@ -20,7 +29,7 @@
 
 **桌面版** 适用于 Windows 10/11 x64，建议 .NET Framework 4.8。请先完整解压，保留 EXE 同目录的 DLL 和 HTML。缺少 WebView2 时可从 [微软官网下载运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。便携版未做代码签名。可以核对 ZIP 的 [SHA-256](downloads/SHA256SUMS.txt)，也可以从 [桌面源码](desktop/) 自行构建。Ctrl + H 返回首页。
 
-**桌面版和网页版可独立使用**。初次拖入视频时，时间条按区间取样。拆参考片才会分析切点。批注保存在当前设备的本地配置里，请在换电脑、移动或更新程序前导出。普通视频没有沐光多轨工程，打开它只做预览和批注。网页版选择工程目录可预览成片，需要多轨时请打开对应工程中的多轨页面。
+**桌面版和网页版可独立使用**。初次拖入视频时，时间条按区间取样。拆参考片才会分析切点。批注保存在当前设备的本地配置里，请在换电脑、移动或更新程序前导出。普通视频没有沐光多轨工程，打开它只做预览和批注。网页版选择已有工程目录可预览成片，多轨操作可打开对应目录内的多轨页面。
 
 **AI 制作另需 Codex 和 Skill**。桌面版提供可复制的安装与试剪指令。600 条音效由 Skill 按需获取。音乐和语音需要可用的 Sound 或你有权使用的本地音频。
 
@@ -33,6 +42,10 @@
 新版本会生成审片台。用真实工程可以切换最近两版，逐帧标记后导出修改单发回 Codex。修改意见仍需核对和执行。剪映中打开的草稿不会自动实时写回。
 
 6.1 增加了[导演与验收流程](skills/muguang-sound/references/director.md)，包括选机位、动作和视线衔接、控制剪辑速度、原速音乐、声音分层，以及按源文件检查画质、重复镜头、暗帧和停帧。机器检查结果仍需人工复看。
+
+## 工程内的画面与声音
+
+对含分镜的 Codex 工程，可让 Skill 接入[参考片库、画面编辑、包装和字幕面板](skills/muguang-sound/references/packaging.md)。参考片库提供剪辑节奏和计时出处。包装和字幕面板支持文字、旁白稿以及参数导出。依赖及第三方声明见 [NOTICES](skills/muguang-sound/assets/packaging/NOTICES.md)。
 
 ## 模板与分层视频
 
@@ -94,7 +107,7 @@
 
 > 请安装 https://github.com/HeyMulight/mulight-editor 里的 skills/muguang-sound。先备份已有同名 Skill，再运行该技能的 scripts/bank.py 校验本机音效库。运行 scripts/bank.py --fetch，从作者的沐光音效库安装或升级 600 条音效并校验。保留我的自定义文件。检查 Python、NumPy、Pillow、FFmpeg 和剪映草稿目录。不要覆盖我的项目。
 
-手动安装时，解压[仓库 ZIP](https://github.com/HeyMulight/mulight-editor/archive/refs/heads/main.zip)，把 `skills/muguang-sound` 放在 `%USERPROFILE%\.codex\skills\` 下。自定义 `CODEX_HOME` 时使用其 `skills` 子目录。旧版保留相同的调用名和工程启动入口。已有同名目录请先备份，再把原有的 `assets/sounds` 留给新版使用。
+手动安装时，解压[仓库 ZIP](https://github.com/HeyMulight/mulight-editor/archive/refs/heads/main.zip)，把 `skills/muguang-sound` 放在 `%USERPROFILE%\.codex\skills` 下。自定义 `CODEX_HOME` 时使用其 `skills` 子目录。旧版保留相同的调用名和工程启动入口。已有同名目录请先备份，再把原有的 `assets/sounds` 留给新版使用。
 
 在技能目录执行以下命令，随后新开 Codex 会话。
 

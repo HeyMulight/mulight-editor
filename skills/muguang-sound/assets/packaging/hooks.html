@@ -1,0 +1,34 @@
+<style id="ml-pack-style">#ml-pack-tabs{display:flex;gap:5px;margin-left:12px}#ml-pack-tabs button{border-color:#40503c;color:#d3f79d;background:#242e24;white-space:nowrap;font-size:13px;padding:7px 12px}#ml-pack-tabs button:hover{background:#364a33}#ml-pack-overlay{border:0;width:100vw;height:100dvh;position:fixed;inset:0;background:#0d0f12;z-index:99999}@media(max-width:1270px){.identity .tag,.identity .pname{display:none}}@media(max-width:950px){.identity .sep,#help,.topright .sep{display:none}#ml-pack-tabs{margin-left:1px}#ml-pack-tabs button{padding:6px;font-size:12px}}@media(max-width:690px){header{flex-wrap:wrap;height:auto;gap:8px;padding:6px}}</style>
+<script>
+(()=>{const group=document.createElement('div')
+group.id='ml-pack-tabs'
+document.querySelector('header .identity').after(group)
+const add=(title,tab)=>{
+ const b=document.createElement('button')
+ b.textContent=title
+ b.addEventListener('click',()=>{
+  if(document.querySelector('#ml-pack-overlay'))return
+  let t=0
+  try{if(ready){pause();t=cur/hz}}catch{}
+  const f=document.createElement('iframe')
+  f.title='沐光 · 包装与台词'
+  f.id='ml-pack-overlay'
+  const u=new URL(tab==='refs'?'./包装/参考片.html':'./包装/编辑.html',location.href)
+  u.searchParams.set('tab',tab)
+  if(t>.04)u.searchParams.set('at',typeof mlCurrent==='function'?mlCurrent().at/mlF:t)
+  f.src=u.href
+  const finish=e=>{if(e.source===f.contentWindow&&e.data?.action==='ML_close_pack'){
+   window.removeEventListener('message',finish)
+   f.remove()
+   if(Number.isFinite(e.data.at))try{let fn=Math.round(e.data.at*mlF),x=mlItems.find(q=>q.c.from<=fn&&q.c.to>fn);if(x)jump(mlF2S(x.start+fn-x.c.from));else if(fn===mlBaseFrames)jump(N)}catch{}
+  }}
+  window.addEventListener('message',finish)
+  document.body.appendChild(f)
+ })
+ group.append(b)
+}
+add('找参考片','refs')
+add('包装','titles')
+add('字幕与旁白','lines')
+})()
+</script>

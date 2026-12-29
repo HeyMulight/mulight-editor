@@ -180,6 +180,14 @@ def desk(p,st,report,dst):
             spec=dict(title=binding['title'],fps=v['fps'],items={cid:binding['rows'][i] for i,cid in binding['ids'].items()})
             js+='\n'+(a/'jy.js').read_text('utf8').replace('/*JY_BIND*/',json.dumps(spec,ensure_ascii=False).replace('<',r'\u003c'))
     template=template.replace('/*CODE*/',js)
+    link=p/'包装/关联.json'
+    if link.is_file() and (p/'包装/seed.js').is_file():
+        project=json.loads(link.read_text('utf8'))
+        if project.get('project')==st['id'] and project.get('rev')==st['rev']:
+            from packdesk import hooks
+            template=hooks(template)
+    from multi import mount
+    template=mount(template)
     head,tail=template.split('/*PCM*/')
     with dst.open('wb') as fo:
         fo.write(head.replace('/*SEED*/',seed).encode('utf8'))
