@@ -106,6 +106,9 @@ def commit(p,st,force=False):
         scratch=Path(folder);tmp=scratch/'revision';tmp.mkdir()
         monitor.emit(p,4,'正在混音并校验分轨',cues=monitor.items(st),**monitor.describe(st))
         report=native(p,tmp,st,root,title)
+        if st.get('review',{}).get('target')==st['rev']:
+            from acceptance import verify
+            verify(p,tmp,st,report)
         monitor.emit(p,5,'分轨重建校验通过，正在生成剪辑台')
         if single:
             # This is a scratch render, not a second draft. Keep audio deltas and
@@ -141,7 +144,7 @@ def commit(p,st,force=False):
             desk(p,st,report,ui/'desk.html')
             os.replace(ui/'desk.html',p/'沐光剪辑台.html')
     monitor.finished(p,st,report)
-    print(json.dumps({k:v for k,v in report.items() if k!='lanes'},ensure_ascii=False))
+    print(json.dumps({k:v for k,v in report.items() if k not in ('lanes','review')},ensure_ascii=False))
     return report
 
 def apply(p,params,mode='edit',link=None,force=False):

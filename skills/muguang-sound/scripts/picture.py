@@ -6,6 +6,15 @@ from PIL import Image,ImageDraw
 import numpy as np
 from draft import read_json,write_json,TEMPLATES
 SR=48000
+def visual(st):
+    name=st['video'].get('picture','picture.mp4')
+    if not re.fullmatch(r'(picture|mu5-[0-9a-f]{24})\.mp4',name):raise ValueError('主画面文件名无效')
+    return name
+
+def artwork(st,name):
+    src=visual(st)
+    return name if src=='picture.mp4' else src[:-4]+'-'+name
+
 BANK=Path(os.environ['MULIGHT_SOUND_BANK']).expanduser().resolve() if os.getenv('MULIGHT_SOUND_BANK') else TEMPLATES/'sounds'
 if not (BANK/'index.json').is_file():
     raise FileNotFoundError('未找到音效库。请运行 scripts/bank.py --fetch 或设置 MULIGHT_SOUND_BANK 指向已安装的音效目录。')

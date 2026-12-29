@@ -67,7 +67,7 @@ window.mlUpdate=x=>{
   let path=done?'revisions/v'+String(d.rev).padStart(3,'0')+'/预览.mp4':'media/picture.mp4';
   if(movie.getAttribute('src')!==path)movie.src=path
  }
- if(d.size){$('meta').textContent=d.size.join(' × ')+'   '+(+d.fps.toFixed(3))+' fps';$('frames').style.backgroundImage='url("media/strip.jpg")'}
+ if(d.size){$('meta').textContent=d.size.join(' × ')+'   '+(+d.fps.toFixed(3))+' fps';$('frames').style.backgroundImage='url("media/'+(/^mu5-[a-f0-9]{24}-strip\.jpg$/.test(d.strip)?d.strip:'strip.jpg')+'")'}
  $('type').textContent=done?'混音预览 · R'+d.rev:'独立画面轨 · 无声';
  $('stats').textContent=d.shots?d.shots.length+' 个镜头  /  '+new Set((d.cues||[]).map(c=>c.lab)).size+' 款音效':'';
  if(done&&d.stats)$('qc').textContent=d.stats.tracks+' 条音轨  ·  峰值 '+d.stats.peakDB+' dBFS';

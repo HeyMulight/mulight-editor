@@ -83,8 +83,8 @@ def native(p,tmp,st,root,name):
     stage=tmp/name
     media=stage/'Media';media.mkdir(parents=True)
     v=st['video'];fps=v['fps']
-    shutil.copyfile(p/'media'/'picture.mp4',media/'V1.mp4')
-    shutil.copyfile(p/'media'/'cover.jpg',stage/'draft_cover.jpg')
+    shutil.copyfile(p/'media'/visual(st),media/'V1.mp4')
+    shutil.copyfile(p/'media'/artwork(st,'cover.jpg'),stage/'draft_cover.jpg')
     jy=Jianying(root,stage,v,v['frames'])
     jy.track('V1 画面','video')
     boundaries=[0,*v.get('shots',[]),v['frames']]
@@ -156,9 +156,22 @@ def desk(p,st,report,dst):
         x=pcm(p/'media'/name).tobytes()
         src.append([len(raw),len(x),2]);raw.extend(x)
     meta=dict(video=v,project=st['id'],rev=st['rev'],title=st['title'],data=st['data'],src=src,report=report,linked=st['linked'])
+    prev=p/'revisions'/('v%03d'%(st['rev']-1))/'工程.json'
+    if prev.is_file():
+        old=read_json(prev)
+        if old['id']==st['id']:meta['previous']={key:old[key] for key in ('id','rev','video','data','sources')}
+    meta['sources']=st['sources']
+    audit=p/'核对记录.json'
+    if audit.is_file():
+        record=read_json(audit)
+        if record.get('project')==st['id'] and record.get('rev')==st['rev']:
+            meta['audit']=record
+    meta['sync']=read_json(p/'联动状态.json') if (p/'联动状态.json').is_file() and (p/'工程.json').is_file() and read_json(p/'工程.json')['rev']==st['rev'] else None
     seed=json.dumps(meta,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('<',r'\u003c')
     template=(a/'desk.html').read_text('utf8')
-    js='\n'.join((a/(f+'.js')).read_text('utf8') for f in ('ui','timeline','output','direct'))
+    js='\n'.join((a/(f+'.js')).read_text('utf8') for f in ('ui','timeline','output','direct','review'))
+    js=js.replace('media/picture.mp4','media/'+visual(st))
+    for fn in ('cover.jpg','strip.jpg'):js=js.replace('media/'+fn,'media/'+artwork(st,fn))
     if (p/'联动.json').is_file():
         binding=json.loads((p/'联动.json').read_text('utf8'))
         if binding['base']==st['rev'] and binding['ml']==st['id']:

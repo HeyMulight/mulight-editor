@@ -52,9 +52,10 @@ def signature(st,plan):
     return hashlib.sha256(json.dumps([st,plan],ensure_ascii=False,sort_keys=True,allow_nan=False).encode()).hexdigest()
 
 def describe(st):
+    from picture import artwork
     v=st['video']
     return dict(project=st['id'],fps=v['fps'],duration=v['n']/48000,shots=[0]+[k/v['fps'] for k in v.get('shots',[])],
-                linked=st['linked'],size=[v['width'],v['height']],rev=st['rev'],picture=True)
+                linked=st['linked'],size=[v['width'],v['height']],rev=st['rev'],picture=True,strip=artwork(st,'strip.jpg'))
 
 def items(st):
     return [dict(at=round((c['s']+c['mark'])/48000,6),name=c['name'],lab=c['lab'],start=c['s']/48000,role=c.get('role','音效'),

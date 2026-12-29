@@ -1,9 +1,9 @@
-"""Cooperative, same-draft sync. Only normal JSON timelines, only bound audio clips.
+"""Cooperative sync for bound audio and constant-timing V1 on normal JSON timelines.
 Never writes an open Jianying project or changes the app's registry/lock files.
 """
 import copy,hashlib,json,math,os,re,shutil,subprocess,time,uuid
 from pathlib import Path
-from picture import SR,pcm,addsrc
+from picture import SR,pcm,addsrc,visual
 from draft import read_json,write_json
 BIND='联动.json'
 STATUS='联动状态.json'
@@ -40,9 +40,13 @@ def resolve(p,b,home):
     root=path_under(home,b['title'])
     require(root.resolve().parent==home.resolve(),'草稿目录不匹配')
     return root
+class UnsupportedDraft(ValueError):
+    """A non-JSON draft must stay intact. Local review can still continue."""
+
 def plain(f):
     raw=f.read_bytes()
-    require(raw[:256].decode('utf-8-sig',errors='replace').lstrip().startswith('{'),'剪映草稿格式已变化，无法直接同步。可用「剪映修改单」')
+    if not raw[:256].decode('utf-8-sig',errors='replace').lstrip().startswith('{'):
+        raise UnsupportedDraft('剪映草稿格式已变化，无法直接同步。可用「剪映修改单」')
     return raw,json.loads(raw.decode('utf-8-sig'))
 def documents(root,b):
     raw,main=plain(path_under(root,'draft_content.json'))
@@ -66,7 +70,16 @@ def documents(root,b):
 def clockval(x):return round(x*SR/1e6)
 def segments(d):
     return [(t,s) for t in d['tracks'] if t['type']=='audio' for s in t['segments']]
-def snapshot(d,st):
+def native_name(st):
+    return 'V1.mp4' if visual(st)=='picture.mp4' else visual(st)
+
+def filehash(path):
+    with path.open('rb') as f:
+        h=hashlib.sha256()
+        for block in iter(lambda:f.read(1024*1024),b''):h.update(block)
+        return h.hexdigest()
+
+def snapshot(d,st,expected=None):
     require(abs(d['duration']-st['video']['n']*1e6/SR)<2000 and abs(d.get('fps',30)-st['video']['fps'])<.01,'时长或帧率改变，请先重对画面')
     video=[s for t in d['tracks'] if t['type']=='video' for s in t['segments']]
     v=st['video']
@@ -74,10 +87,10 @@ def snapshot(d,st):
     require(len(video)==len(bounds)-1,'镜头数已改变，请先核对画面')
     pictures={m['id']:Path(m['path']).name for m in d['materials']['videos']}
     for s,a,b in zip(video,bounds,bounds[1:]):
-        require(pictures.get(s['material_id'])=='V1.mp4' and s.get('speed',1)==1 and not s.get('reverse'),'主视频已变化')
+        require(pictures.get(s['material_id'])==(expected or native_name(st)) and s.get('speed',1)==1 and not s.get('reverse'),'主视频已变化')
         for fld in ['target_timerange','source_timerange']:
             r=s[fld]
-            require(abs(r.get('start',0)-a)<2000 and abs(r['duration']-(b-a))<2000,'画面剪辑发生变化，暂只支持音频联动')
+            require(abs(r.get('start',0)-a)<2000 and abs(r['duration']-(b-a))<2000,'剪映镜头时间发生变化，请重新核对分镜')
     mats={m['id']:m for m in d['materials']['audios']}
     rows={}
     for t,s in segments(d):
@@ -103,7 +116,7 @@ def initial(p,st,title,home):
     rev=revpath(p,st['rev'])
     doc=read_json(rev/title/'draft_content.json')
     require(re.fullmatch('[a-fA-F0-9-]{36}',doc['id']),'时间线 ID 无效')
-    rows=snapshot(doc,st)
+    rows=snapshot(doc,st,'V1.mp4')
     ids={key:str(int(v['file'].split('-',1)[0])) for key,v in rows.items()}
     require(set(ids.values())==set(signature(st)) and len(ids)==len(st['data']['clips']),'草稿与工程不对应')
     b=dict(ml=st['id'],title=title,timeline=doc['id'],ids=ids,rows=rows,local=signature(st),base=st['rev'])
@@ -111,7 +124,7 @@ def initial(p,st,title,home):
     docs,d,meta=documents(root,b)
     b['app_id']=meta['draft_id']
     put(p/BIND,b)
-    status(p,'ok' if snapshot(d,st)==rows else 'pending','已绑定同一剪映草稿 · '+title)
+    status(p,'ok' if snapshot(d,st,'V1.mp4')==rows else 'pending','已绑定同一剪映草稿 · '+title)
     return b
 def attach(p,home):
     st=read_json(p/'工程.json')
@@ -192,11 +205,33 @@ def native_patch(root,b,docs,st,p):
     local=signature(st);changed=diff(local,b['local'])
     base=read_json(revpath(p,b['base'])/'校验.json')
     if abs(read_json(rev/'校验.json')['gain']-base['gain'])>.000001:changed|=local.keys()
-    if not changed:return
+    was=b.get('picture','V1.mp4')
+    now=native_name(st)
+    if not changed and was==now:return
     backups=rev/'写回前'
     records={};copies={};allocated={}
+    if was!=now:
+        require(re.fullmatch(r'(V1|mu5-[0-9a-f]{24})\.mp4',was),'原画面路径异常')
+        oldsrc=p/'media'/('picture.mp4' if was=='V1.mp4' else was)
+        require(filehash(path_under(root,'Media/'+was))==filehash(oldsrc),'剪映画面文件已另行替换，暂停写入')
+        copies[path_under(root,'Media/'+now)]=path_under(p,'media/'+visual(st))
     master={s['id']:copy.deepcopy(s) for _,s in segments(docs[next(reversed(docs))][1])}
     for rel,(raw,doc) in reversed(list(docs.items())):
+        if was!=now:
+            snapshot(doc,st,was)
+            used=set()
+            for t in doc['tracks']:
+                if t['type']!='video':continue
+                require(not t.get('attribute'),'画面轨已锁定')
+                for seg in t['segments']:used.add(seg['material_id'])
+            for mat in doc['materials']['videos']:
+                if mat['id'] not in used:continue
+                path=mat['path'].replace('\\','/')
+                require(Path(path).resolve()==(root/'Media'/was).resolve() or
+                        (path.startswith('##_') and path.endswith('/Media/'+was) and '..' not in path),'画面来源已改变')
+                mat['path']=path.rsplit('/',1)[0]+'/'+now
+                for field in ('material_name','name'):
+                    if mat.get(field)==was:mat[field]=now
         existing={s['id']:(t,s) for t,s in segments(doc)}
         bymat={m['id']:m for m in doc['materials']['audios']}
         # A root-level compatibility file may lag the active timeline. Never inject
@@ -279,13 +314,20 @@ def native_patch(root,b,docs,st,p):
         final=snapshot(doc,st)
         if primary:
             require(set(final)==set(ids),'片段标识冲突')
+            for key,cid in ids.items():
+                if cid not in changed:continue
+                _,expected,_=incoming_by_id[cid]
+                actual=final[key]
+                span=expected['target_timerange']
+                require(abs(actual['start']-span['start'])<=2 and abs(actual['length']-span['duration'])<=2 and
+                        abs(actual['volume']-expected['volume'])<.000001,'写回位置或音量和验收版本不一致')
             updated=final
         records[rel]=(raw,dump(doc))
     require(not app_running(),'剪映正在运行，修改留在队列中')
     for dst,src in copies.items():
-        if dst.exists():require(digest(dst.read_bytes())==digest(src.read_bytes()),'已有同名音源，暂停写回')
-        else:
-            with dst.open('xb') as f:f.write(src.read_bytes())
+        if not dst.exists():
+            with dst.open('xb') as f,src.open('rb') as inp:shutil.copyfileobj(inp,f,1024*1024)
+        require(filehash(dst)==filehash(src),'媒体校验失败，暂停写回')
     for rel,(raw,data) in records.items():
         dest=backups/rel
         dest.parent.mkdir(exist_ok=True,parents=True)
@@ -301,7 +343,7 @@ def native_patch(root,b,docs,st,p):
             atomic(f,data);applied.append((f,raw,data))
         after,latest,_=documents(root,b)
         require(snapshot(latest,st)==updated,'写回验证失败')
-        b.update(ids=ids,rows=updated,local=local,base=st['rev'])
+        b.update(ids=ids,rows=updated,local=local,base=st['rev'],picture=now)
         put(p/BIND,b)
     except Exception:
         for f,raw,data in reversed(applied):
@@ -312,7 +354,7 @@ def reconcile(p,home,commit,push=True):
     b=read_json(p/BIND);st=read_json(p/'工程.json')
     root=resolve(p,b,home)
     docs,d,meta=documents(root,b)
-    current=snapshot(d,st)
+    current=snapshot(d,st,b.get('picture','V1.mp4'))
     if b.get('app_id')==b['timeline'] and meta.get('draft_id')!=b['timeline']:
         require(meta.get('draft_name')==b['title'] and isinstance(meta.get('draft_id'),str) and meta['draft_id'],'剪映重分配的草稿身份无法确认')
         b['app_id']=meta['draft_id']
@@ -328,7 +370,7 @@ def reconcile(p,home,commit,push=True):
         b['base']=st['rev']
         b['app_id']=meta['draft_id']
         put(p/BIND,b);pulled=True
-    if diff(b['local'],signature(st)):
+    if diff(b['local'],signature(st)) or b.get('picture','V1.mp4')!=native_name(st):
         if not push or app_running():return status(p,'queue','待写回 · 完全退出剪映后自动提交')
         native_patch(root,b,docs,st,p)
         return status(p,'ok','已写回同一剪映草稿 · R'+str(st['rev']))

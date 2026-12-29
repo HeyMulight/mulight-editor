@@ -29,6 +29,11 @@ def serve(p,launch=False):
                 return self.reply(200,dict(code='local',message='本地工程'))
             allowed={'沐光剪辑台.html':'text/html; charset=utf-8','latest.js':'text/javascript','media/picture.mp4':'video/mp4','media/strip.jpg':'image/jpeg','media/cover.jpg':'image/jpeg'}
             allowed.update({'制作监看.html':'text/html;charset=utf-8','制作进度.js':'text/javascript'})
+            if re.fullmatch(r'media/mu5-[a-f0-9]{24}(\.mp4|-(strip|cover)\.jpg)',part):
+                from picture import visual,artwork
+                state=bridge.read_json(p/'工程.json')
+                if part[6:] in [visual(state),artwork(state,'cover.jpg'),artwork(state,'strip.jpg')]:
+                    allowed[part]='video/mp4' if part.endswith('.mp4') else 'image/jpeg'
             if re.fullmatch(r'media/[a-f0-9]{24}\.wav',part):
                 info=bridge.read_json(p/'制作状态.json')
                 if any('media/'+c['wav']==part for c in info.get('cues',[])):allowed[part]='audio/wav'
