@@ -83,7 +83,15 @@ def install(root,files,get):
                 old.parent.mkdir(parents=True,exist_ok=True)
                 shutil.copy2(f,old)
                 if soundlib.digest(old)!=actual or soundlib.digest(f)!=actual:raise ValueError('更新时文件发生变化 '+n)
-                q.replace(f)
+                # A file moved from TemporaryDirectory on Windows can retain its private ACL.
+                # Create the replacement beside the target so ordinary library readers can open it.
+                part=f.with_name('.'+f.name+'.'+uuid.uuid4().hex+'.part')
+                with part.open('xb') as dst, q.open('rb') as src:shutil.copyfileobj(src,dst)
+                try:
+                    if soundlib.digest(part)!=files[n] or soundlib.digest(f)!=actual:raise ValueError('写入前校验失败 '+n)
+                    part.replace(f)
+                finally:
+                    part.unlink(missing_ok=True)
         if backups.is_dir():print('旧版备份已保存至',backups)
 def from_zip(root,path):
     with zipfile.ZipFile(path) as z:
