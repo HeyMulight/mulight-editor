@@ -11,27 +11,8 @@ ROOT=TEMPLATES/'studio'
 def dump(x):
     return json.dumps(x,ensure_ascii=False,allow_nan=False,separators=(',',':')).replace('<',r'\u003c')
 def default():
-    def obj(kind,name,x,y,w,h,color,**kwargs):
-        return dict(type=kind,name=name,x=x,y=y,w=w,h=h,size=kwargs.pop('size',9),color=color,
-                    start=0,end=3.2,opacity=1,scale=1,rotation=0,motion=kwargs.pop('motion','rise'),keys=kwargs.pop('keys',[]),**kwargs)
-    mint='#bdf77a';paper='#f5f7fa';muted='#a4b5c4'
-    scenes=[]
-    for i,(title,sub) in enumerate([('每一帧，','都能修改。'),('换个数字。','图表也能动。'),('同一套节奏，','换一部片。')]):
-        layers=[
-         obj('text','主标题',7,37,52,18,paper,text=title,align='left',size=12),
-         obj('text','副标题',7,55,49,18,mint,text=sub,align='left',size=12),
-         obj('text','顶部标识',7,11,52,6,muted,text='M U L I G H T     /     M O T I O N    0'+str(i+1),align='left',size=2.4),
-         obj('shape','进度',50,85,86,.32,mint,motion='wipe'),
-         obj('text','下标',7,91,73,6,muted,text='可编辑场景    /    0'+str(i+1)+'      ·      选择图层，在画面上拖动',align='left',size=2.6)]
-        if i==0:
-            for j in range(12):
-                layers.append(obj('shape','节奏柱 '+str(j+1),62+j*2.65,48,1.6,13+j*3,mint if j%3 else paper,motion='none',
-                    keys=[dict(t=0,scale=.12,ease='smooth'),dict(t=round(.75+j*.11,3),scale=1,ease='out'),dict(t=3.2,scale=.7 if j%2 else .4,ease='smooth')]))
-        else:
-            layers.extend([obj('chart' if i==1 else 'line','数据图表',76,62,30,22,mint,motion='none',values=[15,25,12,45,36,65,55,94]),
-             obj('number','计数',76,32,30,23,paper,size=18,**{'from':0,'value':86 if i==1 else 120,'decimals':0,'suffix':'%' if i==1 else '','align':'center'})])
-        scenes.append(dict(name=title+sub,duration=3.2,bg=['#101e24','#17212e','#182327'][i],transition='cut' if i!=2 else 'mix',layers=layers))
-    return dict(format='MU6',width=1920,height=1080,fps=30,name='动态排版练习',scenes=scenes)
+    return dict(format='MU6',width=1920,height=1080,fps=30,name='新建工程',
+        scenes=[dict(name='新镜头',duration=4.0,bg='#101115',transition='cut',layers=[])])
 
 def page(project=None,batch=False):
     text=(ROOT/'studio.html').read_text('utf8')
@@ -249,6 +230,9 @@ def main():
         if a.op=='render':
             print(render(data,a.out,a.audio),'帧');return
         if a.op=='desk':
+            if a.input is None:
+                from screening import shell
+                atomic(a.out,shell().encode());return
             atomic(a.out,page(data).encode());return
         if a.op=='make':
             titles=a.titles.read_text('utf-8-sig').splitlines() if a.titles else []
@@ -256,3 +240,4 @@ def main():
     atomic(a.out,json.dumps(data,ensure_ascii=False,indent=2,allow_nan=False).encode())
 
 if __name__=='__main__':main()
+

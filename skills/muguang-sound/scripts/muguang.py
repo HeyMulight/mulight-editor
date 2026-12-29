@@ -143,6 +143,12 @@ def commit(p,st,force=False):
         with staging(p) as ui:
             desk(p,st,report,ui/'desk.html')
             os.replace(ui/'desk.html',p/'沐光剪辑台.html')
+    # A preview page is a derivative. A failed preview must not undo a committed edit.
+    try:
+        import screening
+        screening.write(p,st)
+    except Exception as e:
+        print('已保存分轨工程，生成审片页失败：',str(e)[:180],file=sys.stderr)
     monitor.finished(p,st,report)
     print(json.dumps({k:v for k,v in report.items() if k not in ('lanes','review')},ensure_ascii=False))
     return report

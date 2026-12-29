@@ -1,8 +1,8 @@
 ;(function(){
- const style=document.createElement('style');style.textContent='#ml6{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;background:#101215;padding:0;border-radius:0;overflow:hidden}#ml6 iframe{border:0;width:100%;height:100%;display:block}#mlOpen6{background:#243428;color:#c5fa8b;border-color:#506f47}.identity{min-width:0}.pname{max-width:20vw;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}.topright{flex-shrink:0}@media(max-width:1350px){.pname,.identity .tag,.identity>.sep{display:none}}@media(max-width:1060px){.topright{gap:3px}.topright button{padding:5px 7px}.topright button span{display:none}}@media(max-width:900px){header{height:auto;flex-wrap:wrap;gap:6px;padding:7px}.topright{flex-shrink:1;flex-wrap:wrap}}';
+ const style=document.createElement('style');style.textContent='#ml6{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;background:#101215;padding:0;border-radius:0;overflow:hidden}#ml6 iframe{border:0;width:100%;height:100%;display:block}#mlOpen6{background:#252629;color:#f2efec;border-color:#43444a}.identity{min-width:0}.pname{max-width:20vw;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}.topright{flex-shrink:0}@media(max-width:1350px){.pname,.identity .tag,.identity>.sep{display:none}}@media(max-width:1060px){.topright{gap:3px}.topright button{padding:5px 7px}.topright button span{display:none}}@media(max-width:900px){header{height:auto;flex-wrap:wrap;gap:6px;padding:7px}.topright{flex-shrink:1;flex-wrap:wrap}}';
  document.head.append(style);
  const button=document.createElement('button'),panel=document.createElement('dialog');
- button.id='mlOpen6';button.textContent='模板 · 代码视频';button.title='V6.0 参考片拆解和动态图层';
+ button.id='mlOpen6';button.textContent='分层工具';button.title='V6.0 参考片拆解和动态图层';
  $('mlReview').before(button);panel.id='ml6';document.body.append(panel);
  let child,activeURL;const original='media/picture.mp4';
  button.onclick=()=>{

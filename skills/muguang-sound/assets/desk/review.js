@@ -5,8 +5,8 @@ open.id='mlReview';open.textContent='返修对照';open.title='查看甲方意�
 $('save').before(open);document.body.append(dlg);dlg.id='ml5';dlg.onkeydown=e=>e.stopPropagation();
 const style=document.createElement('style');
 style.textContent=[
-'#mlReview{color:#c2f482;border-color:#567040}#ml5{width:min(1160px,96vw);max-height:94dvh;background:#15181d;padding:0;color:#f2f5f8;font-size:14px;line-height:1.55}',
-'#ml5 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}#ml5 .space{flex:1}#ml5 .top{padding:16px 22px;border-bottom:1px solid #353940}#ml5 strong{font-size:18px}#ml5 .num{color:#bbf574;font:600 13px monospace}',
+'#mlReview{color:#f3d2b9;border-color:#82523b}#ml5{width:min(1160px,96vw);max-height:94dvh;background:#15181d;padding:0;color:#f2f5f8;font-size:14px;line-height:1.55}',
+'#ml5 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}#ml5 .space{flex:1}#ml5 .top{padding:16px 22px;border-bottom:1px solid #353940}#ml5 strong{font-size:18px}#ml5 .num{color:#ffac84;font:600 13px monospace}',
 '#ml5 .body5{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:22px;padding:20px 22px}#ml5 .body5>*{min-width:0}#ml5 .mut{color:#abb5c3;font-size:12px;overflow-wrap:anywhere}#ml5 .pending{color:#ffc07b}#ml5 .pass{color:#9de3ce}',
 '#ml5 .tabs{margin:0 0 12px}#ml5 button{border-radius:7px;font-size:13px;height:auto;min-height:33px}#ml5 button[aria-pressed=true]{border-color:#97bf6d;color:#c7fa88;background:#293524}',
 '#ml5 .stack{display:grid;gap:8px;overflow:auto;max-height:52vh;padding-right:5px;scrollbar-width:thin}#ml5 .ticket{display:block;white-space:normal;text-align:left;padding:12px 14px;line-height:1.5;overflow-wrap:anywhere;width:100%;background:#20242b}#ml5 .ticket[aria-pressed=true]{background:#232c25}#ml5 .ticket b{font-weight:500;font-size:14px;color:white;display:block;margin:5px 0}#ml5 .ticket .mut{display:block;white-space:pre-line}',
@@ -126,6 +126,10 @@ function load(a,b,isExternal=false){
  tab(job?'mlTickets':'mlChanges');
 }
 open.onclick=()=>{pause();dlg.showModal();load(seed.previous,live)};
+if(location.hash==='#review')window.addEventListener('load',()=>open.click(),{once:true});
+const homeBtn=document.createElement('button');homeBtn.textContent='返回审片';homeBtn.title='返回成片与批注';
+homeBtn.onclick=()=>{if(history.length>1&&['#review','#desk'].includes(location.hash))history.back();else location.href='审片台.html'};
+document.querySelector('.identity').prepend(homeBtn);
 $('mlX').onclick=()=>dlg.close();dlg.onclose=()=>{stop();player.removeAttribute('src');player.load()};
 for(const id of ['mlTickets','mlHold','mlChanges'])$(id).onclick=()=>tab(id);
 $('mlA').onclick=()=>play(0,true);$('mlB').onclick=()=>play(1,true);$('mlAB').onclick=()=>play(0,true,true);

@@ -1,0 +1,2 @@
+fad30ee2e6de5e7e2c5b65fae94cfd74159440c4d05c8c14519900937cb5d7c5  Mulight-6.1-Windows-x64.zip
+2e4ffe48ebb91bb336dccc890b8228bd0e4ce6373707aaeb8f55905b66d2a098  Mulight-6.1-Web.zip

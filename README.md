@@ -1,10 +1,41 @@
-# 沐光剪辑台 6.0 · Mulight Editor
+# 沐光剪辑台 6.1 · Mulight Editor
 
-**把参考视频拆成剪辑模板，再用自己的素材和文案做出可编辑的新片。**
+把视频拖进来审片，按 **C** 记下要改的那一帧。也可以把素材和要求交给 Codex，让它剪片、配声音，再把画面和独立音轨送进剪映。
 
-[下载单文件剪辑台](https://raw.githubusercontent.com/HeyMulight/mulight-editor/main/studio.html) · [模板、代码视频与命令](skills/muguang-sound/references/studio6.md)
+**[下载 Windows 桌面版 · x64](https://raw.githubusercontent.com/HeyMulight/mulight-editor/main/downloads/Mulight-6.1-Windows-x64.zip)**　·　[下载离线网页版](https://raw.githubusercontent.com/HeyMulight/mulight-editor/main/downloads/Mulight-6.1-Web.zip)　·　[安装 Codex Skill](#安装)　·　[校验值](downloads/SHA256SUMS.txt)
 
-将根目录的 studio.html 存到本机，用桌面 Chrome 或 Edge 打开即可试用。单文件包含分镜、画布、源代码和本地画面导出。完整 Skill 另含声音时间线、剪映草稿与返修对照。
+![沐光剪辑台首页，选择本地视频、打开工程、拆解参考片或复制 Codex 安装指令](.github/home.jpg)
+
+## 先选一种用法
+
+| 想做的事 | 下载和使用 |
+| --- | --- |
+| 看视频、写带时间的修改意见 | 解压 Windows 包，双击 **Mulight.exe**，拖进 MP4。按 **C**，写意见，点 **添加批注**，最后 **导出修改单**。不需要 Codex。 |
+| 拆参考片、复用节奏 | 进 **拆解参考片**，选择视频，复核切点，保存模板。再换成自己的素材。 |
+| 在浏览器里试用 | 解压网页版，用桌面 Edge 或 Chrome 打开 **studio.html**。 |
+| 让 Codex 自动选镜头、配声音、出剪映草稿 | 选 **交给 Codex 自动剪辑**，复制安装指令给 Codex。安装后新开会话，发视频或文案，再发下方的试剪指令。 |
+| 继续改已有工程 | 桌面版按 **Ctrl + O**，选完整工程里的 **工程.json**。生成过的多轨工程带有独立页面，可打开 **审片台.html** 或 **沐光剪辑台.html**。 |
+
+**桌面版** 适用于 Windows 10/11 x64，建议 .NET Framework 4.8。请先完整解压，保留 EXE 同目录的 DLL 和 HTML。缺少 WebView2 时可从 [微软官网下载运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。便携版未做代码签名。可以核对 ZIP 的 [SHA-256](downloads/SHA256SUMS.txt)，也可以从 [桌面源码](desktop/) 自行构建。Ctrl + H 返回首页。
+
+**桌面版和网页版可独立使用**。初次拖入视频时，时间条按区间取样。拆参考片才会分析切点。批注保存在当前设备的本地配置里，请在换电脑、移动或更新程序前导出。普通视频没有沐光多轨工程，打开它只做预览和批注。网页版选择工程目录可预览成片，需要多轨时请打开对应工程中的多轨页面。
+
+**AI 制作另需 Codex 和 Skill**。桌面版提供可复制的安装与试剪指令。600 条音效由 Skill 按需获取。音乐和语音需要可用的 Sound 或你有权使用的本地音频。
+
+## 试剪一条
+
+把下面这段和你的视频一起发给已安装 Skill 的 Codex。
+
+> 用 $muguang-sound 给这条视频做一版 30 秒商业短片。先选镜头，避免重复构图，按动作配音效，保持音乐原速。交付审片台和剪映草稿，画面按镜头切开，配乐、人声、各条音效独立可调。
+
+新版本会生成审片台。用真实工程可以切换最近两版，逐帧标记后导出修改单发回 Codex。修改意见仍需核对和执行。剪映中打开的草稿不会自动实时写回。
+
+6.1 增加了[导演与验收流程](skills/muguang-sound/references/director.md)，包括选机位、动作和视线衔接、控制剪辑速度、原速音乐、声音分层，以及按源文件检查画质、重复镜头、暗帧和停帧。机器检查结果仍需人工复看。
+
+## 模板与分层视频
+
+[查看模板、代码视频与命令](skills/muguang-sound/references/studio6.md)
+
 
 1. 点 **拆解参考片**。检测切点、时长、声音重音、画面色调和运动趋势。检查镜头起止及转场建议后导出模板。模板不携带原视频和音轨。
 2. 点 **套用到新场景**，批量铺入自己的素材，批量替换文案。可以用同一节奏制作多套作品。
@@ -17,9 +48,9 @@
 
 ![沐光剪辑台时间线示意。下方选中的音效从 2.40 秒移到 2.60 秒，增益由 0 降至 −3 dB。](.github/timeline.png)
 
-**运行环境**　Windows 本机 · Codex · Python 3.10+ · FFmpeg。6.0 本地渲染还需要支持 H.264 WebCodecs 的桌面 Chrome 或 Edge。需要接着精剪时，再用剪映专业版打开草稿。
+**运行环境**　Windows 本机 · Codex · Python 3.11+ · FFmpeg。6.1 本地渲染还需要支持 H.264 WebCodecs 的桌面 Chrome 或 Edge。需要接着精剪时，再用剪映专业版打开草稿。
 
-## 先试一条
+## 更多试剪指令
 
 > 用 $muguang-sound 拆这条参考片的节奏，用我自己的六段素材和文案套版，数字和图表都留成可编辑图层。交付模板、可重新打开的工程和带独立音效轨的成片。
 
@@ -70,13 +101,13 @@ python -B -X utf8 scripts/bank.py --fetch
 python -B -X utf8 scripts/bank.py
 ~~~
 
-- 使用 Windows、Python 3.10+、NumPy、Pillow 和支持 H.264 / AAC 的 FFmpeg。导入剪映需 Windows 版剪映专业版。直接生成本地草稿无需 MCP。
+- 使用 Windows、Python 3.11+、NumPy、Pillow 和支持 H.264 / AAC 的 FFmpeg。导入剪映需 Windows 版剪映专业版。直接生成本地草稿无需 MCP。
 - 音效由 [沐光音效库 · MuLight SFX](https://github.com/HeyMulight/mulight-sfx) 独立维护，完整库包括原 62 条和 538 条上游标注为 CC0 的扩展音效。安装脚本核对索引和每条 WAV 的 SHA-256，补齐缺项并备份后升级旧版官方 11 号、来源说明与对应索引，自定义同名音效会保留并提示。下载过音效包时可使用 `--from-zip 文件路径`。只装基础库使用 `--fetch --base-only`。已有音效目录也可用 `--from-dir` 离线导入，或用 `MULIGHT_SOUND_BANK` 指向已有库。
 - 生成后双击项目里的 **启动沐光联动.cmd** 进入本机联动页面。直接打开 HTML 适合离线预览和导出参数。网页只监听本机，素材留在工程目录。
 
 ### 怎么确认装好了
 
-- 校验时看到 `通过 · 62 条 WAV`，说明音效库和索引已通过检查。新开 Codex 会话后，用上面的试剪指令测试一个素材副本。
+- 校验时看到 `通过 · 600 条 WAV`，说明完整库和索引已通过检查。仅安装基础库时为 62 条。新开 Codex 会话后，用上面的试剪指令测试一个素材副本。
 - 如果提示缺少文件，检查网络后重试 `--fetch`。如果提示版本不同，请保留原目录，给 `MULIGHT_SOUND_BANK` 指定一个独立目录再试。
 - 如果只能离线预览，请从生成的项目目录双击 **启动沐光联动.cmd**。直接打开 HTML 不会启动本机联动服务。
 
