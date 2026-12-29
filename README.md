@@ -2,7 +2,7 @@
 
 **把一段文案或一条视频交给 Codex，拿到可预览的成片和能继续精剪的剪映专业版草稿。**
 
-[安装 Skill](#安装) · [制作流程](skills/muguang-sound/references/production.md) · [同一草稿怎么改](skills/muguang-sound/references/revisions.md) · [音效库](https://github.com/HeyMulight/50-sfx-studio)
+[安装 Skill](#安装) · [制作流程](skills/muguang-sound/references/production.md) · [同一草稿怎么改](skills/muguang-sound/references/revisions.md) · [音效库](https://github.com/HeyMulight/mulight-sfx)
 
 ![沐光剪辑台时间线示意。下方选中的音效从 2.40 秒移到 2.60 秒，增益由 0 降至 −3 dB。](.github/timeline.png)
 
@@ -28,7 +28,7 @@
 
 **音效库更新**　11 号已换成「贴耳掠风」B 版。时长 1.6 秒，建议对齐点 0.455 秒。更新 Skill 后运行 `scripts/bank.py --fetch`，已安装旧版会先备份，遇到自定义文件会停止。
 
-[试听 22 个场景](https://heymulight.com/50-sfx-studio/sfx600/)　·　[下载纯音效包](https://github.com/HeyMulight/50-sfx-studio/archive/refs/heads/sfx-600-v2.zip)　·　[查看检索和分层示例](skills/muguang-sound/references/production.md#检索与分层)
+[试听 22 个场景](https://heymulight.com/mulight-sfx/sfx600/)　·　[下载纯音效包](https://github.com/HeyMulight/mulight-sfx/archive/refs/heads/sfx-600-v3.zip)　·　[查看检索和分层示例](skills/muguang-sound/references/production.md#检索与分层)
 
 > 用沐光给这个片头配音效。标题在 3.10 秒落定，让 1047 号爬升声在这一帧到顶，叠一层 1075 号重击。两条都留在剪映里，方便我单独改。
 
@@ -50,7 +50,7 @@ python -B -X utf8 scripts/bank.py
 ~~~
 
 - 使用 Windows、Python 3.10+、NumPy、Pillow 和支持 H.264 / AAC 的 FFmpeg。导入剪映需 Windows 版剪映专业版。直接生成本地草稿无需 MCP。
-- 音效由 [沐光音效库 · MuLight SFX](https://github.com/HeyMulight/50-sfx-studio) 独立维护，完整库包括原 62 条和 538 条上游标注为 CC0 的扩展音效。安装脚本核对索引和每条 WAV 的 SHA-256，补齐缺项并备份后升级上一版官方 11 号和对应索引，自定义同名音效会保留并提示。下载过音效包时可使用 `--from-zip 文件路径`。只装基础库使用 `--fetch --base-only`。已有音效目录也可用 `--from-dir` 离线导入，或用 `MULIGHT_SOUND_BANK` 指向已有库。
+- 音效由 [沐光音效库 · MuLight SFX](https://github.com/HeyMulight/mulight-sfx) 独立维护，完整库包括原 62 条和 538 条上游标注为 CC0 的扩展音效。安装脚本核对索引和每条 WAV 的 SHA-256，补齐缺项并备份后升级旧版官方 11 号、来源说明与对应索引，自定义同名音效会保留并提示。下载过音效包时可使用 `--from-zip 文件路径`。只装基础库使用 `--fetch --base-only`。已有音效目录也可用 `--from-dir` 离线导入，或用 `MULIGHT_SOUND_BANK` 指向已有库。
 - 生成后双击项目里的 **启动沐光联动.cmd** 进入本机联动页面。直接打开 HTML 适合离线预览和导出参数。网页只监听本机，素材留在工程目录。
 
 ### 怎么确认装好了
@@ -63,4 +63,4 @@ python -B -X utf8 scripts/bank.py
 
 首次交付可以写入剪映草稿目录。对后续修改，可读且结构兼容的草稿支持核对已保存的部分音频调整。剪映运行时不强行覆盖正在编辑的草稿，写回可能要等剪映完全退出。遇到冲突或无法读取的格式会暂停。**两个编辑器同时打开时不保证实时双向同步。** 剪映助手为可选功能，核对范围和可能的积分消耗后再发送。
 
-本工具独立开发。剪映模板来源见[说明](skills/muguang-sound/assets/来源.txt)和[原许可](skills/muguang-sound/assets/pyJianYingDraft-LICENSE.txt)。音效适用[单独的使用说明](https://github.com/HeyMulight/50-sfx-studio/blob/main/sfx600/使用指南.txt)。项目音视频、客户资料、录屏及个人声线均不随仓库发布。
+本工具独立开发。剪映模板来源见[说明](skills/muguang-sound/assets/来源.txt)和[原许可](skills/muguang-sound/assets/pyJianYingDraft-LICENSE.txt)。音效适用[单独的使用说明](https://github.com/HeyMulight/mulight-sfx/blob/main/sfx600/使用指南.txt)。项目音视频、客户资料、录屏及个人声线均不随仓库发布。

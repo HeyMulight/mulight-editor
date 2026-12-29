@@ -6,7 +6,7 @@ asset=Path(__file__).resolve().parents[1]/'assets'
 target=Path(os.environ['MULIGHT_SOUND_BANK']).expanduser().resolve() if os.getenv('MULIGHT_SOUND_BANK') else asset/'sounds'
 base=json.loads((asset/'bank.lock.json').read_text('utf8'))['files']
 edition=json.loads((asset/'sfx600.lock.json').read_text('utf8'))
-legacy_url='https://raw.githubusercontent.com/HeyMulight/50-sfx-studio/756ee0c33a34f52cae78bfad69c5f8a695f01efa/'
+legacy_url='https://raw.githubusercontent.com/HeyMulight/mulight-sfx/6d10fbc39b9f0559c52c7d88a7ee2267c283c398/'
 previous=edition.get('previous',{})
 def digest(b):return hashlib.sha256(b).hexdigest()
 def manifest(data):
@@ -48,7 +48,7 @@ def missing(root,files,upgrade=False):
         else:
             actual=soundlib.digest(f)
             if actual==sha:continue
-            if actual==previous.get(n):
+            if actual in previous.get(n,()):
                 if upgrade:result.append(n)
                 else:raise ValueError('检测到上一版音效库。运行 bank.py --fetch 或 --from-zip 更新。'+n)
             else:raise ValueError('已保留本地不同版本，请改用单独的 MULIGHT_SOUND_BANK 目录。'+n)
@@ -78,7 +78,7 @@ def install(root,files,get):
             except FileExistsError:
                 actual=soundlib.digest(f)
                 if actual==files[n]:continue
-                if actual!=previous.get(n):raise ValueError('检测到其他写入 '+n)
+                if actual not in previous.get(n,()):raise ValueError('检测到其他写入 '+n)
                 old=backups/(n+'.bak')
                 old.parent.mkdir(parents=True,exist_ok=True)
                 shutil.copy2(f,old)
@@ -139,7 +139,7 @@ def main():
                     read_url(legacy_url+urllib.parse.quote(n),f,8388608)
                     return f.read_bytes()
                 install(target,base,get)
-        elif not idx.is_file() or soundlib.digest(idx)==previous.get('pro/index.json') or missing(target,manifest(idx.read_bytes()),upgrade=True):
+        elif not idx.is_file() or soundlib.digest(idx) in previous.get('pro/index.json',()) or missing(target,manifest(idx.read_bytes()),upgrade=True):
             print('正在下载沐光音效库，约 102 MB。',flush=True)
             with tempfile.TemporaryDirectory() as tmp:
                 f=Path(tmp)/'sounds.zip'

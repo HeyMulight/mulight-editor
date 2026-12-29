@@ -1,14 +1,24 @@
 {
   "count": 600,
-  "archive": "https://codeload.github.com/HeyMulight/50-sfx-studio/zip/refs/heads/sfx-600-v2",
+  "archive": "https://codeload.github.com/HeyMulight/mulight-sfx/zip/refs/heads/sfx-600-v3",
   "files": {
-    "pro/index.json": "33531341c251938fe485042b60eb87e60c4a9468bbe5a09e9536df2c8fa301c5",
+    "pro/index.json": "a52a3467b592a05a546b55e4f50081f0919a4fab9551e0e67267252a01ce1c9f",
     "pro/CC0-1.0.txt": "7179683e8000e6bdc9bbc60d85edf0a4ac8e76f951857f54fcb775d5886f1309"
   },
   "previous": {
-    "11.wav": "481ae1aed0a1cdc93deef6749616f115d1f5787a26282aea3feb1c25fb8a7a57",
-    "index.json": "59e76f8a565c356d37c3b68fc2cabea7d1527964cf6de78b537696ebd6baee54",
-    "来源与使用说明.txt": "61bc1cb80c09f710cbecd05c55f955e663540d7d119c9281fa82799e8a646b95",
-    "pro/index.json": "5f946fd4e223f726bccb5693493f8e5f137079ea673ec153b66c383edfeb1394"
+    "11.wav": [
+      "481ae1aed0a1cdc93deef6749616f115d1f5787a26282aea3feb1c25fb8a7a57"
+    ],
+    "index.json": [
+      "59e76f8a565c356d37c3b68fc2cabea7d1527964cf6de78b537696ebd6baee54"
+    ],
+    "来源与使用说明.txt": [
+      "61bc1cb80c09f710cbecd05c55f955e663540d7d119c9281fa82799e8a646b95",
+      "cdb202b7b82ebfeaa569be41fb9c2c52be9a18b474f7bc267c9de71a8ae1938e"
+    ],
+    "pro/index.json": [
+      "5f946fd4e223f726bccb5693493f8e5f137079ea673ec153b66c383edfeb1394",
+      "33531341c251938fe485042b60eb87e60c4a9468bbe5a09e9536df2c8fa301c5"
+    ]
   }
 }

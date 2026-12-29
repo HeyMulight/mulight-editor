@@ -28,12 +28,12 @@ $bank = Join-Path $skill 'scripts/bank.py'
 
 ## 检索与分层
 
-运行 `scripts/bank.py --fetch` 安装或升级到 600 条音效。仅升级校验匹配的旧版官方文件，自动备份在音效库的 .previous-* 目录。遇到同名自定义文件时会停止并保留原件。已完整安装时无需联网。
+运行 `scripts/bank.py --fetch` 安装或升级到 600 条音效。仅升级校验匹配的旧版官方文件，自动备份在音效库的 .previous-* 目录。可从两个历史版本直接升级，遇到同名自定义文件时会停止并保留原件。已完整安装时无需联网。
 
-已下载[离线素材包](https://github.com/HeyMulight/50-sfx-studio/archive/refs/heads/sfx-600-v2.zip)时，可直接从压缩包导入。以下示例中把 `$zip` 换成实际文件。
+已下载[离线素材包](https://github.com/HeyMulight/mulight-sfx/archive/refs/heads/sfx-600-v3.zip)时，可直接从压缩包导入。以下示例中把 `$zip` 换成实际文件。
 
 ~~~powershell
-$zip = 'D:/Sounds/50-sfx-studio-sfx-600-v2.zip'
+$zip = 'D:/Sounds/mulight-sfx-sfx-600-v3.zip'
 & $py -B -X utf8 $bank --from-zip $zip
 & $py -B -X utf8 (Join-Path $skill 'scripts/soundlib.py') "金属 产品落台" --at 3.10 --limit 4
 ~~~
@@ -52,7 +52,7 @@ $zip = 'D:/Sounds/50-sfx-studio-sfx-600-v2.zip'
 ]
 ~~~
 
-`db` 是建议峰值目标，最终混音会根据人声、重叠和峰值余量调整。声音库的来源、格式及使用范围见[说明](https://github.com/HeyMulight/50-sfx-studio/blob/main/sfx600/使用指南.txt)。
+`db` 是建议峰值目标，最终混音会根据人声、重叠和峰值余量调整。声音库的来源、格式及使用范围见[说明](https://github.com/HeyMulight/mulight-sfx/blob/main/sfx600/使用指南.txt)。
 
 如制作无旁白宣传片，使用独立配乐，完全移除源视频声音。保留原片已有画面文字，不新增字幕。下面的 --local 只生成本地草稿，要写入剪映时在准备阶段用 --link 替换。
 
