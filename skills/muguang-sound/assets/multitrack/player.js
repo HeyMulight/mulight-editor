@@ -5,9 +5,9 @@ function clock(){
 tracks.addEventListener('scroll',()=>{if($('needle'))$('needle').hidden=pos*scale<tracks.scrollLeft-.25});
 function drawFrame(v){
  const width=dim.width,height=dim.height;pen.fillStyle='#000';pen.fillRect(0,0,width,height);
- if(!v||v.readyState<2||!v.videoWidth)return;
+ if(!v||v.readyState<2||!v.videoWidth)return overlay(pen,pos);
  const scale=Math.min(width/v.videoWidth,height/v.videoHeight),w=v.videoWidth*scale,h=v.videoHeight*scale;
- pen.drawImage(v,(width-w)/2,(height-h)/2,w,h)
+ pen.drawImage(v,(width-w)/2,(height-h)/2,w,h);overlay(pen,pos)
 }
 function picture(){let t=pos===len?Math.max(0,len-.001):pos;return doc.clips.find(c=>!c.l&&t>=c.at-.00005&&t<c.at+c.d-.00001)}
 function paint(){
@@ -76,6 +76,7 @@ $('prev').onclick=()=>{seek(pos-1/fps);follow()};$('next').onclick=()=>{seek(pos
 $('monitor').onclick=()=>$('play').click();
 $('export').onclick=async()=>{
  if(!doc.clips.some(c=>c.l===0)||busy)return;
+ const size=outputSize();if(doc.quality===2160||canEncode())return exportOffline(size);
  if(!window.MediaRecorder||!dim.captureStream)return tell('浏览器不支持录制，请使用新版 Chrome 或 Edge');
  const mime=['video/mp4;codecs=avc1.42E028,mp4a.40.2','video/mp4;codecs=avc1.42001f,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(v=>MediaRecorder.isTypeSupported(v));
  if(!mime)return tell('此浏览器无法导出视频');
@@ -84,10 +85,10 @@ $('export').onclick=async()=>{
  function clean(){
   if(target)try{bus.disconnect(target)}catch{}
   if(stream)stream.getTracks().forEach(t=>t.stop());
-  stop();rec=null;done();seek(old)
+  stop();rec=null;done();render();seek(old)
  }
  try{
-  seek(0);startAudio();await ctx.resume();
+  dim.width=size.w;dim.height=size.h;seek(0);startAudio();await ctx.resume();
   wait('正在导出 '+ext.toUpperCase(),'按实际时长录制，请保持窗口在前台。');
   if(activeVideo?.seeking)await mounted(activeVideo,'seeked',3000);
   paint();target=ctx.createMediaStreamDestination();bus.connect(target);
@@ -101,7 +102,7 @@ $('export').onclick=async()=>{
  }catch(e){cancelled=true;if(rec?.state==='recording')rec.stop();clean();tell('导出未完成 · '+e.message)}
 };
 document.addEventListener('keydown',e=>{
- if(busy||$('confirm').open||e.target.matches('input,select,textarea')||e.altKey)return;
+ if(busy||$('toolbox').open||$('muLayers').open||$('confirm').open||e.target.matches('input,select,textarea')||e.altKey)return;
  const mod=e.ctrlKey||e.metaKey,key=e.key.toLowerCase();
  const action=mod?({z:e.shiftKey?'redo':'undo',y:'redo',s:'save',d:'copy',o:'open'})[key]:({' ':'play',s:'split',delete:'remove',backspace:'remove',arrowleft:'prev',arrowright:'next',home:'home',escape:'esc'})[key];
  if(!action)return;e.preventDefault();
@@ -113,5 +114,5 @@ window.addEventListener('message',e=>{if(e.source!==parent)return;
  if(e.data?.kind==='load-new-media')addFiles(e.data.files);
  if(e.data?.kind==='request-close')$('back').click()
 });
-render();changed(false);parent.postMessage({kind:'mulight-ready'},'*');
+initTools();render();changed(false);parent.postMessage({kind:'mulight-ready'},'*');
 

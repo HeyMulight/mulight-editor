@@ -50,7 +50,7 @@ function build(){
  grid.style.width=(width+startX())+'px';grid.innerHTML='<div id="rule"><div class="label muted">轨道</div><div id="ticks"></div></div>';
  const tick=[1/30,.1,.25,.5,1,2,5,10,15,30,60,120,300,600,1800,3600,7200,14400,28800,43200,86400].find(t=>t*scale>=68)||86400;
  for(let n=0;n<width/scale;n+=tick){const s=document.createElement('span');s.style.left=n*scale+'px';s.textContent=tc(n,tick>=1);$('ticks').append(s)}
- $('ticks').style.background='repeating-linear-gradient(90deg,#333841 0 1px,transparent 1px '+(tick*scale/5)+'px) left bottom/100% 4px no-repeat';
+ guides(width);$('ticks').style.background='repeating-linear-gradient(90deg,#333841 0 1px,transparent 1px '+(tick*scale/5)+'px) left bottom/100% 4px no-repeat';
  for(let i=0;i<4;i++){
   const t=doc.tracks[i],row=document.createElement('div');row.className='track'+(!i?' v':'');
   row.style.cssText='--t:'+colors[i]+';--bg:'+bases[i];
@@ -97,7 +97,7 @@ function render(){
  const ratio=doc.ratio==='auto'?(a?a.w/a.h:16/9):doc.ratio.split(':').reduce((w,h)=>w/h);
  const long=Math.min(1920,Math.max(2,a?Math.max(a.w,a.h):1280));
  dim.width=Math.max(2,Math.round(long*Math.min(ratio,1)/2)*2);dim.height=Math.max(2,Math.round(long*Math.min(1/ratio,1)/2)*2);
- $('startHint').hidden=!!doc.clips.length;listBin();build();inspect();paint()
+ refreshTools();$('startHint').hidden=!!doc.clips.length;listBin();build();inspect();paint()
 }
 function select(id){selection=id;all('.block').forEach(x=>x.classList.toggle('on',x.dataset.id===id));inspect()}
 function begin(e,c){

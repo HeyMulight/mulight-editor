@@ -5,7 +5,7 @@ const icon=n=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[n]+'
 for(const el of all('[data-i]'))el.insertAdjacentHTML('afterbegin',icon(el.dataset.i));
 const layers=['画面','原声','配乐','音效'],ids=['V1','A1','A2','A3'],colors=['#91c8fb','#70dfc6','#b6a2fa','#ffb96e'],bases=['#254256','#193b38','#332c51','#493421'];
 const fps=30,round=t=>Math.round(t*fps)/fps,uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>b.toString(16).padStart(2,'0')).join(''),esc=s=>String(s).replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';');
-const blank=()=>({title:'未命名工程',ratio:'auto',clips:[],tracks:layers.map(()=>({lock:false,mute:false,solo:false}))});
+const blank=()=>({pid:uid(),quality:1080,words:[],notes:[],title:'未命名工程',ratio:'auto',clips:[],tracks:layers.map(()=>({lock:false,mute:false,solo:false}))});
 let doc=blank(),assets=new Map(),selection='',pos=0,past=[],future=[],magnetic=true,drag=null,playing=false,busy=false,zoom=1,scale=52,len=0,dirty=false,timer,ctx,bus,rec=null;
 const picked=()=>doc.clips.find(x=>x.id===selection),end=(clips=doc.clips)=>clips.reduce((a,c)=>Math.max(a,c.at+c.d),0),dim=$('monitor'),pen=dim.getContext('2d',{alpha:false});
 function tc(t,short=false){let f=Math.max(0,Math.round(t*fps)),n=v=>String(v).padStart(2,'0');return n(Math.floor(f/(60*fps)))+':'+n(Math.floor(f/fps)%60)+(short?'':'.'+n(Math.round(f%fps*100/fps)))}
@@ -31,6 +31,9 @@ async function readAsset(f,id=uid()){
  }
  if(f.size<300*1024*1024&&(!isVideo||a.d<1200)){
   try{a.audio=await startAudio().decodeAudioData(await f.arrayBuffer());a.wave=waveOf(a.audio)}catch{if(!isVideo)throw Error('无法解码音频，请转为 WAV 或 MP3')}
+ }else if(isVideo&&a.d<1200&&/\.(mp4|m4v|mov)$/i.test(f.name)){
+  try{a.audio=await movieAudio(f);if(a.audio)a.wave=waveOf(a.audio)}
+  catch{a.audio={stream:true,duration:a.d}}
  }else{
   const probe=new Audio();probe.preload='metadata';
   const pending=mounted(probe,'loadedmetadata');probe.src=a.url;await pending;
@@ -72,7 +75,7 @@ async function addFiles(files,i=null,at=null){
    const dest=i??(a.video?0:/音效|sfx|whoosh|fx[-_]/i.test(f.name)?3:/原声|旁白|voice|vocal/i.test(f.name)?1:2);
    const c=placement(a,dest,at);if(!first)first=c;if(at!==null)at=c.at+c.d;
    if(a.video&&!a.audio&&a.v.webkitAudioDecodedByteCount>0)errs.push('该视频仅导入画面，原声请另行导入')
-   if(a.audio?.stream)errs.push('大文件按需播放，未预计算音频波形')
+   if(a.audio?.stream)errs.push('此素材按需播放，导出前请另行导入可解码的音频')
   }catch(e){errs.push(f.name+' · '+e.message)}
  }
  if(first){saveHistory(before);selection=first.id;pos=first.at;zoom=1}else if(files.length)changed();
@@ -92,11 +95,12 @@ function confirmLoss(next){
  const d=$('confirm');d.showModal();$('cancel').onclick=()=>d.close();$('discard').onclick=()=>{d.close();next()};$('keep').onclick=()=>{if(save()){d.close();next()}}
 }
 function replaceAll(next,map,t=0,z=1){
- stop();for(const a of assets.values())release(a);doc=next;assets=map;past=[];future=[];selection='';pos=t;zoom=z;changed(false);render();follow(true)
+ $('muLayers').querySelector('iframe').removeAttribute('srcdoc');lastVideo='';activeVideo=null;
+ stop();for(const a of assets.values())release(a);doc=next;assets=map;syncState=null;past=[];future=[];selection='';pos=t;zoom=z;changed(false);render();follow(true)
 }
 function verify(o,map){
  const check=x=>{if(!x)throw Error('工程数据损坏或版本不支持')},num=(x,l,h)=>Number.isFinite(x)&&x>=l&&x<=h,id=x=>typeof x==='string'&&/^[0-9a-f]{20}$/.test(x);
- check(o&&typeof o.title==='string'&&o.title.length<=80&&['auto','16:9','9:16','1:1','4:5'].includes(o.ratio)&&Array.isArray(o.tracks)&&o.tracks.length===4);
+ validateExtras(o);check(o&&typeof o.title==='string'&&o.title.length<=80&&['auto','16:9','9:16','1:1','4:5'].includes(o.ratio)&&Array.isArray(o.tracks)&&o.tracks.length===4);
  check(o.tracks.every(t=>['lock','mute','solo'].every(k=>typeof t[k]==='boolean')));
  check(Array.isArray(o.clips)&&o.clips.length<=50000);
  const seen=new Set();let last=-1;
@@ -123,7 +127,7 @@ async function restore(f){
   map.set(r.id,await readAsset(file,r.id))
  }
  if(cursor!==f.size)throw Error('工程长度不匹配');
- verify(next,map);replaceAll(next,map,Number.isFinite(t)?cap(t,0,end(next.clips)):0,Number.isFinite(z)?cap(z,.2,6):1);map=null;tell('已恢复 '+doc.clips.length+' 个片段')
+ if(next&&!('pid' in next))next.pid=(await sha(new Uint8Array(await f.slice(12,12+length).arrayBuffer()))).slice(0,20);verify(next,map);replaceAll(next,map,Number.isFinite(t)?cap(t,0,end(next.clips)):0,Number.isFinite(z)?cap(z,.2,6):1);map=null;tell('已恢复 '+doc.clips.length+' 个片段')
  }catch(e){if(map)for(const a of map.values())release(a);tell('打开失败 · '+e.message)}
  finally{done()}
 }

@@ -57,6 +57,82 @@ namespace Mulight {
     void Home(){
        view.CoreWebView2.Navigate(new Uri(home).AbsoluteUri+"#desktop");
     }
+    // Only the bundled studio.html may use this bridge. File names are never user paths.
+    string writing, part;
+    static bool Match(string s,string pattern){
+       return System.Text.RegularExpressions.Regex.IsMatch(s,@"\A(?:"+pattern+@")\z");
+    }
+    static void Safe(string p){
+       if((File.Exists(p)||Directory.Exists(p))&&(File.GetAttributes(p)&FileAttributes.ReparsePoint)!=0)
+          throw new IOException("拒绝通过链接写入草稿。");
+    }
+    string DraftFolder(){
+#if SMOKE
+       var dir=Path.Combine(root,"fixture","com.lveditor.draft");Directory.CreateDirectory(dir);
+#else
+       var dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"JianyingPro","User Data","Projects","com.lveditor.draft");
+       if(!Directory.Exists(dir))throw new IOException("未找到剪映默认草稿目录。自定义目录请用 Chrome 或 Edge 网页版选择。");
+       foreach(var p in System.Diagnostics.Process.GetProcessesByName("JianyingPro")){
+         p.Dispose();throw new IOException("请先保存并完全退出剪映，再点击同步。不会关闭或覆盖正在编辑的草稿。");
+       }
+#endif
+       Safe(dir);return dir;
+    }
+    static byte[] Utf(string value){return System.Text.Encoding.UTF8.GetBytes(value);}
+    byte[] DraftOp(string pid,string op,string rel,string payload){
+       if(!Match(pid,"[a-f0-9]{20}"))throw new IOException("工程标识错误");
+       var folder=DraftFolder();
+       if(op=="root")return Utf(folder.Replace('\\','/'));
+       const string names=@"(?:draft_content\.json|draft_meta_info\.json|draft_cover\.jpg|mulight-binding\.json|Timelines/(?:project\.json|[0-9A-F-]{36}/draft_content\.json))";
+       bool media=Match(rel,@"Media/[a-f0-9]{20}(?:-voice)?\.(?:mov|mp4|mkv|webm|m4v|wav|mp3|aac|m4a|ogg|flac|opus|aif|aiff|wma)");
+       if(!media&&!Match(rel,@"(?:Mulight-backups/[0-9]{13}/)?"+names))throw new IOException("草稿文件名不受支持。");
+       string dir=Path.Combine(folder,"Mulight-"+pid),file=dir;
+       Safe(dir);
+       if(Directory.Exists(dir)&&!File.Exists(Path.Combine(dir,"mulight-binding.json"))&&!File.Exists(Path.Combine(dir,".mulight-initializing")))
+          throw new IOException("同名目录不属于当前工程。");
+       foreach(string piece in rel.Split('/')){file=Path.Combine(file,piece);Safe(file);}
+       if(op=="size")return Utf(File.Exists(file)?new FileInfo(file).Length.ToString():"-1");
+       if(op=="read"){
+          if(media||rel.StartsWith("Mulight-backups/"))throw new IOException("只可读取绑定的草稿记录。");
+          if(!File.Exists(file))return null;
+          if(new FileInfo(file).Length>32000000)throw new IOException("草稿记录过大，已停止。");
+          return File.ReadAllBytes(file);
+       }
+       if(op=="start"){
+          if(File.Exists(file)&&(media||rel.StartsWith("Mulight-backups/")))throw new IOException("已存在同名媒体或备份。");
+          if(!Directory.Exists(dir)){
+             Directory.CreateDirectory(dir);
+             using(File.Open(Path.Combine(dir,".mulight-initializing"),FileMode.CreateNew)){}
+          }
+          Directory.CreateDirectory(Path.GetDirectoryName(file));
+          part=file+"."+Guid.NewGuid().ToString("N")+".tmp";writing=file;
+          using(File.Open(part,FileMode.CreateNew)){}
+       }else{
+          if(writing!=file||part==null)throw new IOException("写入会话已变。");
+          Safe(part);
+          if(op=="chunk"){
+             if(payload.Length>1500000)throw new IOException("数据块过大");
+             byte[] bytes=Convert.FromBase64String(payload);
+             using(var stream=File.Open(part,FileMode.Append,FileAccess.Write,FileShare.None))stream.Write(bytes,0,bytes.Length);
+          }else if(op=="finish"){
+             if(File.Exists(file))File.Replace(part,file,null);else File.Move(part,file);
+             writing=part=null;
+          }else throw new IOException("未知操作");
+       }
+       return Utf("");
+    }
+    void DraftMessage(string msg,CoreWebView2 w){
+       string[] args=msg.Split('|');
+       if(args.Length!=6||!Match(args[1],"[a-f0-9]{20}"))return;
+       string prefix="MLJ|"+args[1]+"|";
+       try{
+          byte[] data=DraftOp(args[2],args[3],args[4],args[5]);
+          w.PostWebMessageAsString(prefix+(data==null?"none|":"ok|"+Convert.ToBase64String(data)));
+       }catch(Exception ex){
+          w.PostWebMessageAsString(prefix+"err|"+Convert.ToBase64String(Utf(ex.Message)));
+       }
+    }
+
     void Choose(){
        using(var dlg=new OpenFileDialog()){
          dlg.Title="选择可信沐光工程中的 工程.json、审片台.html 或 沐光剪辑台.html";
@@ -110,6 +186,7 @@ namespace Mulight {
         w.WebMessageReceived+=(s,e)=>{
            if(!IsHome(e.Source)||!IsHome(w.Source))return;
            string name;try{name=e.TryGetWebMessageAsString();}catch{return;}
+           if(name.StartsWith("MLJ|")){DraftMessage(name,w);return;}
            if(name=="openProject")BeginInvoke(new Action(Choose));
         };
         w.ContainsFullScreenElementChanged+=(s,e)=>{
@@ -159,7 +236,20 @@ namespace Mulight {
        await Check("document.body.classList.contains('intro') && document.querySelector('#lens path') && document.querySelectorAll('#iris path').length==96");
        await view.CoreWebView2.ExecuteScriptAsync("document.getElementById('newMulti').click()");
        await Check("document.getElementById('mtApp').open && document.querySelector('#mtApp iframe').contentDocument.querySelectorAll('.lane').length==4");
-       await view.CoreWebView2.ExecuteScriptAsync("document.querySelector('#mtApp iframe').contentDocument.getElementById('back').click()");
+       string child="document.querySelector('#mtApp iframe').contentWindow";
+       string media=Convert.ToBase64String(File.ReadAllBytes(Path.Combine(root,"test-project","media","picture.mp4")));
+       await view.CoreWebView2.ExecuteScriptAsync(child+".addFiles([new File([Uint8Array.from(atob('"+media+"'),x=>x.charCodeAt(0))],'demo.mp4',{type:'video/mp4'})])");
+       await Check(child+".document.querySelector('.block') && !"+child+".document.querySelector('#wait').open");
+       await view.CoreWebView2.ExecuteScriptAsync(child+".document.querySelector('#sync').click()");
+       await Check(child+".document.querySelector('#toolbox').open");
+       File.AppendAllText(Path.Combine(root,"run.log"),await view.CoreWebView2.ExecuteScriptAsync(child+".document.querySelector('#toolbody').innerText"));
+       await Check(child+".document.querySelector('#saveBound')");
+       await view.CoreWebView2.ExecuteScriptAsync("(()=>{let d="+child+".document;d.querySelector('#dismiss').click();d.querySelector('#name').value='Updated';d.querySelector('#name').dispatchEvent(new Event('change'));d.querySelector('#sync').click()})()");
+       await Check(child+".document.querySelector('#binding').textContent.includes('2 版')");
+       await view.CoreWebView2.ExecuteScriptAsync(child+".document.querySelector('#dismiss').click()");
+       await view.CoreWebView2.ExecuteScriptAsync(child+".document.querySelector('#back').click()");
+       await view.CoreWebView2.ExecuteScriptAsync(child+".document.querySelector('#discard').click()");
+
        await Check("!document.getElementById('mtApp').open");
        await view.CoreWebView2.ExecuteScriptAsync("document.querySelector('#startAuto').click();document.querySelector('#switchRecipe').click()");
        await Check("document.querySelector('#recipe').value.includes('$muguang-sound')");
@@ -172,7 +262,7 @@ namespace Mulight {
        await Check("document.querySelector('#mlReview') && document.querySelector('#vid').videoWidth==640");
        Home();
        await Check("document.body.classList.contains('intro')");
-       File.WriteAllText(Path.Combine(root,"smoke.txt"),"PASS WebView2 "+view.CoreWebView2.Environment.BrowserVersionString+" intro / blank timeline / guide / project / 2 versions / H264 / note / multitrack / home");
+       File.WriteAllText(Path.Combine(root,"smoke.txt"),"PASS WebView2 "+view.CoreWebView2.Environment.BrowserVersionString+" intro / draft v1-v2 / blank timeline / guide / project / 2 versions / H264 / note / multitrack / home");
        Close();
     }
 #endif
