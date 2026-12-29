@@ -24,6 +24,12 @@ try {
     }
 } finally { $sdk.Dispose() }
 Copy-Item -LiteralPath (Join-Path $repo 'studio.html') -Destination $stage
+Copy-Item -LiteralPath (Join-Path $repo 'site.webmanifest') -Destination $stage
+Copy-Item -LiteralPath (Join-Path $repo 'favicon.ico') -Destination $stage
+[void][IO.Directory]::CreateDirectory((Join-Path $stage 'branding'))
+foreach ($name in @('icon-180.png','icon-192.png','icon-512.png')) {
+    Copy-Item -LiteralPath (Join-Path $repo ('branding/'+$name)) -Destination (Join-Path $stage 'branding')
+}
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot '使用说明.txt') -Destination $stage
 $csc = Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 & $csc /nologo /codepage:65001 /platform:x64 /target:winexe /optimize+ "/out:$stage\Mulight.exe" "/win32icon:$PSScriptRoot\mulight.ico" "/r:$stage\Microsoft.Web.WebView2.Core.dll" "/r:$stage\Microsoft.Web.WebView2.WinForms.dll" /r:System.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll "$PSScriptRoot\Mulight.cs"

@@ -1,3 +1,5 @@
+<img src="branding/readme.png" width="230" alt="沐光剪辑台">
+
 # 沐光剪辑台 6.1 · Mulight Editor
 
 把视频拖进来审片，按 **C** 记下要改的那一帧。也可以把素材和要求交给 Codex，让它剪片、配声音，再把画面和独立音轨送进剪映。
