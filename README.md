@@ -215,7 +215,7 @@ Windows 便携版从首页新建或打开多轨文件，自动使用默认的本
 
 ### 备用下载
 
-[Windows x64 EXE](https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe)　·　[完整离线 ZIP](https://heymulight.com/mulight-editor/6.1-600-r5/Mulight-6.1-600.zip)　·　[安装源码](install.py)　·　[EXE 源码](desktop/Setup.cs)　·　[校验值](downloads/SHA256SUMS.txt)
+[Windows x64 EXE](https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe)　·　[完整离线 ZIP](https://heymulight.com/mulight-editor/6.1-600-r6/Mulight-6.1-600.zip)　·　[安装源码](install.py)　·　[EXE 源码](desktop/Setup.cs)　·　[校验值](downloads/SHA256SUMS.txt)
 
 两个包都含剪辑台、Skill、600 条音效和来源说明。Windows EXE 未签名，解包到本机 LocalAppData 下独立的 HeyMulight 目录，校验后尝试用本机 Python 安装 Skill，添加开始菜单快捷方式并启动桌面版。桌面版需要 WebView2。缺少 Python 时仍可使用桌面剪辑台。无需运行 EXE 就能用 Codex 安装。
 
