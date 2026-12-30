@@ -30,16 +30,15 @@ nav{gap:20px}.wait{color:#ffae81!important}
 <h1 id="heading">欢迎使用沐光剪辑台</h1>
 <p><span id="summary"></span> 下次在 Codex 里直接说<strong>「打开沐光剪辑台」</strong>。</p>
 <div class="flex">
-<a class="accent" href="https://heymulight.com/mulight-editor/" target="_blank" rel="noopener">打开沐光剪辑台 ↗</a>
+<button class="accent" id="localCmd">复制「打开沐光剪辑台」</button>
 <button id="try">复制试剪指令</button>
-<a href="https://heymulight.com/mulight-editor/#multitrack" target="_blank" rel="noopener">空白时间线 ↗</a>
 </div>
 <nav aria-label="五份清单"><button>安装验收</button><button>功能清单</button><button>常用指令</button><button>音效素材</button><button>使用入口</button></nav>
 <div class="bar"><a id="file" download></a><small id="status" role="status"></small></div>
 <textarea id="fallback" readonly hidden aria-label="手动复制指令"></textarea>
 <section><div id="checks"></div><footer>这是安装时的本机检查结果。本次没有写入剪映草稿，也没有测试配音、音乐生成权限。</footer></section>
 <section hidden><div id="features"></div></section>
-<section hidden><div id="prompts"></div><footer>首次安装后建议新开 Codex 对话。把指令和对应素材一起发给 Codex。续剪时请附上原工程文件或目录。</footer></section>
+<section hidden><div id="prompts"></div><footer>直接在 Codex 对话中开始。把指令和对应素材一起发给 Codex。续剪时请附上原工程文件或目录。</footer></section>
 <section hidden><div class="bar"><input id="query" type="search" placeholder="搜名称、场景、编号或标签" aria-label="搜索音效"><select id="kind" aria-label="音效分类"><option value="">所有分类</option></select><small id="count"></small></div>
 <div class="grid"><table><thead><tr><th>编号</th><th>分类</th><th>音效</th><th>推荐场景</th><th>时长 / 秒</th><th>落点 / 秒</th></tr></thead><tbody id="list"></tbody></table></div>
 <footer>落点是音效文件内部的动作同步位置。让落点对齐画面中的撞击或切点，片段起点需向前移动相应秒数。</footer></section>
@@ -64,6 +63,7 @@ function addRow(container,title,body,action){
 function copyButton(body){
  const btn=node('button','复制');btn.onclick=()=>copy(body);return btn
 }
+el('localCmd').onclick=()=>copy('打开沐光剪辑台。')
 el('try').onclick=()=>copy(guide.actions[3][2])
 for(const [name,desc,cmd] of guide.actions){
  addRow('features',node('b',name),desc)

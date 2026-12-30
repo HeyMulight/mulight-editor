@@ -4,13 +4,27 @@
 
 **让 Codex 剪第一版，在剪映里精剪。** 给 Codex 文案或素材，拿到可继续编辑的剪映草稿。画面、人声、配乐分别成轨，单条音效可以独立调整。
 
-**[打开沐光剪辑台](https://heymulight.com/mulight-editor/)**　·　**[用 Codex 自动剪辑](https://heymulight.com/mulight-editor/#codex)**　·　[已安装，直接看试剪指令](https://heymulight.com/mulight-editor/#codex-try)　·　[安装说明](#安装)　·　[备用下载](https://heymulight.com/mulight-editor/#offline)
+**[复制 Codex 安装指令](https://heymulight.com/mulight-editor/)**　·　[完整安装说明](#安装)　·　[备用下载](https://heymulight.com/mulight-editor/#offline)
 
-[下载 Windows 桌面版 · x64](https://raw.githubusercontent.com/HeyMulight/mulight-editor/main/downloads/Mulight-6.1-Windows-x64.zip)　·　[在线新建多轨工程](https://heymulight.com/mulight-editor/#multitrack)　·　[下载离线网页版](https://raw.githubusercontent.com/HeyMulight/mulight-editor/main/downloads/Mulight-6.1-Web.zip)　·　[校验值](downloads/SHA256SUMS.txt)
+## 在 Codex 中使用
 
-![沐光剪辑台首页，选择本地视频、打开工程、拆解参考片或复制 Codex 安装指令](.github/home.jpg)
+装好后直接说 **打开沐光剪辑台**。对话里会显示真实验收结果、七个选项和五份清单。右侧内置浏览器打开本机工作区。无需另开网站或桌面程序。
 
-## [配音库](https://heymulight.com/mulight-editor/#voices)
+① 发一段文案，自动制作视频  
+② 发一条视频，自动配乐和音效  
+③ 发一堆素材，自动剪辑成片  
+④ 发一条参考片，学习它的剪辑节奏  
+⑤ 发甲方修改截图，逐条返修验收  
+⑥ 打开多轨时间线，手动精剪  
+⑦ 分轨导入剪映，继续编辑  
+
+直接发素材和编号即可。也可以先在面板选任务，再在对话发「按所选任务开始」和对应素材。面板只在本机记住最近的选择，30 分钟内可读取。不会代你发送消息。第 6 项直接打开内置多轨精剪。想继续已有工程可选「打开工程」。
+
+本机面板仅绑定 127.0.0.1，空闲两小时停止。重新说「打开沐光剪辑台」即可启动。若宿主限制内置浏览器或本机服务，仍可在 Codex 对话里发素材。官网只用于安装指引，[网页手动版](https://heymulight.com/mulight-editor/studio.html)与本机工作区分开。
+
+## 配音库
+
+直接对 Codex 说「打开配音库」。
 
 多轨工具栏点 **配音库**，也可从 **字幕与旁白** 带入文案。选择语言和角色，绑定自己在 Sound 中的声线昵称或本地代号，添加自有样音试听。点 **复制配音指令** 发给 Codex，完成后把音频导入 A1。角色是选角建议，公开包不含任何私人声线或样音。绑定和试听仅保存在当前浏览器或桌面端，清除站点数据会删除这些记录。生成语音需要可用的 Sound 账号。
 
@@ -36,14 +50,16 @@ Windows 便携版从首页新建或打开多轨文件，自动使用默认的本
 
 手动工程工具栏提供参考片节奏标记、标题包装、字幕和旁白导入、制作监看、分层工具、返修留档、参数和剪映修改单。先在「返修对照」留档，再修改镜头并查看差异。分层工具可单独保存 MU6 源文件，回到主时间线后加入的是渲染片段。Codex 工程目录仍使用原有审片与返修流程。
 
-## 先选一种用法
+## 其他用法
+
+[Windows 便携版](downloads/Mulight-6.1-Windows-x64.zip)　·　[手动网页版](downloads/Mulight-6.1-Web.zip)
 
 | 想做的事 | 下载和使用 |
 | --- | --- |
 | 看视频、写带时间的修改意见 | 解压 Windows 包，双击 **Mulight.exe**，拖进 MP4。按 **C**，写意见，点 **添加批注**，最后 **导出修改单**。不需要 Codex。 |
 | 拆参考片、复用节奏 | 进 **拆解参考片**，选择视频，复核切点，保存模板。再换成自己的素材。 |
 | 在浏览器里试用 | 解压网页版，用桌面 Edge 或 Chrome 打开 **studio.html**。 |
-| 让 Codex 自动选镜头、配声音、出剪映草稿 | 点 **复制 Codex 安装指令**，粘贴给 Codex。安装后新开会话，发视频或文案，再发下方的试剪指令。 |
+| 让 Codex 自动选镜头、配声音、出剪映草稿 | 直接在 Codex 对话发视频或文案。首次安装用官网指令。 |
 | 继续改已有工程 | 桌面版按 **Ctrl + O**，选完整工程里的 **工程.json**。生成过的多轨工程带有独立页面，可打开 **审片台.html** 或 **沐光剪辑台.html**。 |
 
 **桌面版** 适用于 Windows 10/11 x64，建议 .NET Framework 4.8。请先完整解压，保留 EXE 同目录的 DLL 和 HTML。缺少 WebView2 时可从 [微软官网下载运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。便携版未做代码签名。可以核对 ZIP 的 [SHA-256](downloads/SHA256SUMS.txt)，也可以从 [桌面源码](desktop/) 自行构建。Ctrl + H 返回首页。
@@ -122,12 +138,12 @@ Windows 便携版从首页新建或打开多轨文件，自动使用默认的本
 
 ## 安装
 
-**装过了？** 在 Codex 新对话里说「打开沐光剪辑台」，也可以直接点 [打开沐光剪辑台](https://heymulight.com/mulight-editor/)。想自己剪，从 [空白多轨时间线](https://heymulight.com/mulight-editor/#multitrack) 开始。
+**已安装**　在 Codex 中说「打开沐光剪辑台」。需要直接进入时间线时说「打开沐光剪辑台，手动精剪」。
 
 **复制下面这句话发给 Codex**，也可以到[官网](https://heymulight.com/mulight-editor/)点橙色的「复制 Codex 安装指令」。需要时确认下载或写入权限。
 
 ~~~text
-请从 https://github.com/HeyMulight/mulight-editor/archive/refs/heads/offline-600.zip 安装沐光剪辑台。解压检查后用 Python 3.11+ 运行包内 install.py，--workspace 指向当前工作区。保留原工程和自定义文件，校验 600 条音效，展示五份清单并打开剪辑台。
+请从 https://github.com/HeyMulight/mulight-editor/archive/refs/heads/offline-600.zip 安装沐光剪辑台。解压检查后用 Python 3.11+ 运行包内 install.py --codex --workspace 当前工作区绝对路径，保留工程和自定义文件。按安装后的 SKILL.md 在 Codex 内置浏览器打开返回的 CODEX_PANEL 本机地址，在对话里展示实际验收结果、七个选项和五份清单。
 ~~~
 
 按上方指令安装，Codex 会在对话中显示欢迎引导。脚本校验后，在当前工作区的 outputs 下生成一个新目录，包含可搜索的「欢迎.html」和五份清单。下次要重新生成，直接说「给我沐光剪辑台的五份清单」。
@@ -149,7 +165,7 @@ Windows 便携版从首页新建或打开多轨文件，自动使用默认的本
 命令行无法下载时，把完整 ZIP 和这句话一起发给 Codex。
 
 ~~~text
-请用我提供的沐光完整 ZIP 离线安装。解压到当前工作区的新目录，检查后用 Python 3.11+ 运行包内 install.py，把当前工作区绝对路径传给 --workspace。保留自定义文件和工程。核验 600 条音效，展示欢迎页和五份清单，打开包内 studio.html。
+请解压并检查我提供的沐光完整 ZIP，用 Python 3.11+ 运行包内 install.py --codex --workspace 当前工作区绝对路径，保留工程和自定义文件。按安装后的 SKILL.md 在 Codex 内置浏览器打开返回的 CODEX_PANEL 本机地址，在对话里展示实际验收结果、七个选项和五份清单。
 ~~~
 
 安装器优先复用相同版本。升级保留旧目录备份和用户额外文件，遇到冲突的同名音效保留原库。个人目录不可写时尝试当前工作区的 .agents/skills。若两个位置都受限，可用 Codex 打开解压包内含 studio.html 的目录，按项目使用。项目版只在对应工作区生效。若未识别新技能，重新打开会话。安装不修改剪映草稿。

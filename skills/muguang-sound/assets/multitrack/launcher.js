@@ -21,7 +21,7 @@
  window.addEventListener('message',e=>{
   if(!panel.open||e.source!==child.contentWindow)return;
   if(e.data?.kind==='jy-call'&&home&&typeof e.data.data==='string'&&e.data.data.startsWith('MLJ|'))window.chrome?.webview?.postMessage(e.data.data);
-  if(e.data?.kind==='open-folder'){if(changed&&!confirm('离开手动工程并打开工程文件夹？请先保存未保存的修改。'))return;close();$m('mtFolder').click()}
+  if(e.data?.kind==='open-folder'){if($m('codexDesk')){if(!changed||confirm('请先保存修改，确认切换工程？')){close();$m('mtFolder').click()}return}if(changed&&!confirm('离开手动工程并打开工程文件夹？请先保存未保存的修改。'))return;close();$m('mtFolder').click()}
   if(e.data?.kind==='mulight-ready'&&initial){child.contentWindow.postMessage(initial,'*');initial=null}
   if(e.data?.kind==='mulight-project-state')changed=!!e.data.dirty;
   if(e.data?.kind==='close-mulight-editor')close()
@@ -32,7 +32,16 @@
  sourceInput.onchange=()=>{openFile(sourceInput.files[0]);sourceInput.value=''};
  const btn=document.createElement('button');btn.id='newMulti';btn.title='新建多轨工程';btn.setAttribute('aria-label',btn.title);btn.className=home?'pill':'';
  btn.innerHTML=home?'<svg height="17" width="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M10 3v14M3 10h14"/></svg>新建多轨工程':'＋ 新建<span>多轨工程</span>';btn.onclick=()=>launch();
- if(home){
+ if($m('codexDesk')){
+  const pick=document.createElement('input');pick.type='file';pick.accept='.mulight';pick.multiple=false;
+  pick.onchange=()=>{openFile(pick.files[0]);pick.value=''};
+  window.addEventListener('mulight-local',e=>{
+   if(e.detail==='file')pick.click();
+   if(e.detail==='new')launch();
+   if(e.detail==='voice')launch({kind:'show-voices'})
+  });
+  $m('mtFolder').onclick=()=>pick.click()
+ }else if(home){
   $m('pick').before(btn);
   const headline=document.querySelector('#empty .cap strong');if(headline&&!$m('codexTitle')){headline.textContent='开始你的下一条片子';headline.nextElementSibling.textContent='从空白时间线开始剪，或打开视频逐帧审片。'}
   const row=document.createElement('button');row.id='mtMenu';row.textContent='＋　新建多轨工程';row.onclick=()=>launch();$m('local').before(row);
