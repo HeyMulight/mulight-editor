@@ -4,7 +4,7 @@
 
 **让 Codex 剪第一版，在剪映里精剪。** 给 Codex 文案或素材，拿到可继续编辑的剪映草稿。画面、人声、配乐分别成轨，单条音效可以独立调整。
 
-**[复制 Codex 安装指令](https://heymulight.com/mulight-editor/)**　·　[完整安装说明](#安装)　·　[备用下载](https://heymulight.com/mulight-editor/#offline)
+**[复制全局安装指令](https://heymulight.com/mulight-editor/#codex)**　·　[完整安装说明](#安装)　·　[备用下载](https://heymulight.com/mulight-editor/#offline)
 
 ## 在 Codex 中使用
 
@@ -140,11 +140,13 @@ Windows 便携版从首页新建或打开多轨文件，自动使用默认的本
 
 **已安装**　在 Codex 中说「打开沐光剪辑台」。需要直接进入时间线时说「打开沐光剪辑台，手动精剪」。
 
-**复制下面这句话发给 Codex**，也可以到[官网](https://heymulight.com/mulight-editor/)点橙色的「复制 Codex 安装指令」。需要时确认下载或写入权限。
+**全局安装 · 当前账户跨项目使用**　复制下面这句话发给 Windows 上的 Codex，也可以到[官网](https://heymulight.com/mulight-editor/)点橙色的「复制全局安装指令」。需要时确认下载或写入权限。
 
 ~~~text
-请从 https://github.com/HeyMulight/mulight-editor/archive/refs/heads/offline-600.zip 安装沐光剪辑台。解压检查后用 Python 3.11+ 运行包内 install.py --codex --workspace 当前工作区绝对路径，保留工程和自定义文件。按安装后的 SKILL.md 在 Codex 内置浏览器打开返回的 CODEX_PANEL 本机地址，在对话里展示实际验收结果、七个选项和五份清单。
+请从 https://github.com/HeyMulight/mulight-editor/archive/refs/heads/offline-600.zip 为当前用户全局安装沐光剪辑台。解压到新目录并检查源码，用 Python 3.11+ 运行包内 install.py --global --codex --workspace "当前工作区的实际绝对路径"。保留工程和自定义文件。全局安装失败时说明原因，不改装到项目。校验 600 条音效及剪映环境。在 Codex 内置浏览器打开并核实 CODEX_PANEL。按安装器输出回复，首行放可点击的本机入口，保留多轨、配音、音效直达链接、真实验收结果、七项任务及五份可点击清单，末尾注明安装目录。
 ~~~
+
+只装到当前工作区时，请复制[项目安装指令](https://heymulight.com/mulight-editor/#project)。全局模式使用 `--global`，写入失败会停止。项目模式使用 `--project`，两者不能同时使用。
 
 按上方指令安装，Codex 会在对话中显示欢迎引导。脚本校验后，在当前工作区的 outputs 下生成一个新目录，包含可搜索的「欢迎.html」和五份清单。下次要重新生成，直接说「给我沐光剪辑台的五份清单」。
 
@@ -165,10 +167,10 @@ Windows 便携版从首页新建或打开多轨文件，自动使用默认的本
 命令行无法下载时，把完整 ZIP 和这句话一起发给 Codex。
 
 ~~~text
-请解压并检查我提供的沐光完整 ZIP，用 Python 3.11+ 运行包内 install.py --codex --workspace 当前工作区绝对路径，保留工程和自定义文件。按安装后的 SKILL.md 在 Codex 内置浏览器打开返回的 CODEX_PANEL 本机地址，在对话里展示实际验收结果、七个选项和五份清单。
+请用我提供的完整 ZIP 为当前用户全局安装沐光剪辑台。解压到新目录并检查源码，用 Python 3.11+ 运行包内 install.py --global --codex --workspace "当前工作区的实际绝对路径"。保留工程和自定义文件。全局安装失败时说明原因，不改装到项目。校验 600 条音效及剪映环境。在 Codex 内置浏览器打开并核实 CODEX_PANEL。按安装器输出回复，首行放可点击的本机入口，保留多轨、配音、音效直达链接、真实验收结果、七项任务及五份可点击清单，末尾注明安装目录。
 ~~~
 
-安装器优先复用相同版本。升级保留旧目录备份和用户额外文件，遇到冲突的同名音效保留原库。个人目录不可写时尝试当前工作区的 .agents/skills。若两个位置都受限，可用 Codex 打开解压包内含 studio.html 的目录，按项目使用。项目版只在对应工作区生效。若未识别新技能，重新打开会话。安装不修改剪映草稿。
+安装器优先复用相同版本。升级保留旧目录备份和用户额外文件，遇到冲突的同名音效保留原库。兼容旧命令时，只有未指定安装范围才会在个人目录不可写时尝试项目目录 .agents/skills。若两个位置都受限，可用 Codex 打开解压包内含 studio.html 的目录，按项目使用。项目版只在对应工作区生效。若未识别新技能，重新打开会话。安装不修改剪映草稿。
 
 手动复制文件不会触发安装脚本。已有音效库时可用 `scripts/bank.py --welcome` 离线生成清单。仅运行 `scripts/bank.py` 只校验音效。检查到目录不等于验证了剪映同步。
 

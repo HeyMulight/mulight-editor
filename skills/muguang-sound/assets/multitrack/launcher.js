@@ -52,8 +52,16 @@
   $m('mtPortable').onclick=()=>{chooser.close();sourceInput.click()};
   const drop=document.ondrop;
   document.ondrop=e=>{const files=[...e.dataTransfer.files];if(files.length===1&&/\.mulight$/i.test(files[0].name)){e.preventDefault();return openFile(files[0])}if(files.length>1||files[0]?.type.startsWith('audio/')){e.preventDefault();return launch({kind:'load-new-media',files})}return drop?.(e)};
-  if(location.hash==='#multitrack')launch();
-  if(location.hash==='#voices')launch({kind:'show-voices'})
+  if($m('localStudio')){
+   window.addEventListener('mulight-local',e=>{
+    if(e.detail==='voice')launch({kind:'show-voices'});
+    if(e.detail==='new')launch();
+    if(e.detail==='file')chooser.showModal()
+   })
+  }else{
+   if(location.hash==='#multitrack')launch();
+   if(location.hash==='#voices')launch({kind:'show-voices'})
+  }
  }else{
   const brand=document.querySelector('header .identity .brand');if(brand)brand.after(btn);
   else document.querySelector('header .topright')?.prepend(btn)

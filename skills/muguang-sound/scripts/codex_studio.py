@@ -12,8 +12,13 @@ def state_at(workspace):
     if not folder.resolve().is_relative_to(workspace):raise ValueError('工作目录指向外部，已停止')
     return folder/'panel.json'
 
-def report(state):
-    print('CODEX_PANEL',state['url'])
+def report(state,installed=False):
+    url=state['url']
+    lines=welcome.panel_lines(url,state['count'],state['pending'],installed)
+    lines+=welcome.checklist_lines(Path(state['guide']),state['count'])
+    print('\n'.join(lines))
+    print('在面板选好自动剪辑任务后，回到对话发送「按所选任务开始」和素材。')
+    print('CODEX_PANEL',url)
     print('GUIDE',state['guide'],flush=True)
 
 def live(path):
@@ -35,6 +40,8 @@ def identity():
     h=hashlib.sha256()
     for f in [Path(__file__),HERE/'welcome.py',ASSETS/'codex.html',ASSETS/'multitrack/launcher.js']:
         h.update(f.read_bytes())
+    for f in sorted((ASSETS/'studio').glob('*')):
+        if f.suffix in ('.html','.js'):h.update(f.read_bytes())
     h.update(str(bank.target.resolve()).encode())
     return h.hexdigest()
 
@@ -45,14 +52,17 @@ def serve(workspace):
     bank.verify(root)
     rows=welcome.make_rows(root)
     checks=welcome.check_environment(rows)
-    guide=welcome.generate(root,workspace/'outputs',reuse=True,checked=checks)
     data=dict(options=welcome.OPTIONS,actions=welcome.ACTIONS,checks=checks,rows=rows,files=welcome.NAMES)
     logo=base64.b64encode((ASSETS/'branding/logo.png').read_bytes()).decode()
     template=(ASSETS/'codex.html').read_text('utf8')
+    st=ASSETS/'studio'
+    scripts='\n'.join((st/(n+'.js')).read_text('utf8') for n in ('film','analyze','export','editor'))
+    seed=dict(format='MU6',width=1920,height=1080,fps=30,name='新建工程',
+              scenes=[dict(name='新镜头',duration=4.0,bg='#101115',transition='cut',layers=[])])
+    canvas=(st/'studio.html').read_text('utf8').replace('/*ENGINE6*/',scripts).replace('/*PROJECT6*/',json.dumps(seed,ensure_ascii=False))
+    template=template.replace('__CANVAS__',base64.b64encode(canvas.encode()).decode())
     body=multi.mount(template.replace('__LOGO__',logo).replace('__PAYLOAD__',json.dumps(data,ensure_ascii=False).replace('<',r'\u003c'))).encode()
     files={'':('text/html; charset=utf-8',body),'icon':('image/x-icon',(ASSETS/'branding/mulight.ico').read_bytes())}
-    for i,n in enumerate(welcome.NAMES):
-        files['list/'+str(i)]=('text/csv; charset=utf-8' if i==3 else 'text/plain; charset=utf-8',(guide/n).read_bytes())
     sounds={'audio/'+str(i):soundlib.path_of(root,r) for i,r in soundlib.load(root).items()}
     token='/'+secrets.token_hex(20)+'/'
     status={'studio':'mulight','option':0,'at':0}
@@ -92,7 +102,12 @@ def serve(workspace):
             self.reply('application/json',json.dumps(status).encode())
     with ThreadingHTTPServer(('127.0.0.1',0),Handler) as server:
         address='127.0.0.1:'+str(server.server_port)
-        state=dict(url='http://'+address+token,guide=guide.as_posix(),version=identity())
+        url='http://'+address+token
+        guide=welcome.generate(root,workspace/'outputs',checked=checks,panel_url=url)
+        for i,n in enumerate(welcome.NAMES):
+            files['list/'+str(i)]=('text/csv; charset=utf-8' if i==3 else 'text/plain; charset=utf-8',(guide/n).read_bytes())
+        state=dict(url=url,guide=guide.as_posix(),version=identity(),count=len(rows),
+                   pending=[name for name,ok,_ in checks if not ok])
         tmp=path.with_suffix('.'+secrets.token_hex(6))
         tmp.write_text(json.dumps(state),encoding='utf8')
         tmp.replace(path)
@@ -103,6 +118,7 @@ def serve(workspace):
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--workspace',type=Path,default=Path.cwd())
+    ap.add_argument('--installed',action='store_true',help=argparse.SUPPRESS)
     action=ap.add_mutually_exclusive_group()
     action.add_argument('--serve',action='store_true',help='Run in the current process for Codex to keep open')
     action.add_argument('--selection',action='store_true',help='Read a recent click, without running a job')
@@ -118,8 +134,16 @@ def main():
         i=session[1]['option']
         print(str(i),welcome.OPTIONS[i-1])
         return
-    if session and session[0].get('version')==identity() and all((Path(session[0]['guide'])/n).is_file() for n in welcome.NAMES):
-        report(session[0]);return
+    def ready(candidate):
+        if not candidate:return False
+        info=candidate[0]
+        if info.get('version')!=identity():return False
+        guide=Path(info['guide'])
+        if guide.resolve().parent!=(workspace/'outputs').resolve():return False
+        if not all((guide/n).is_file() and not (guide/n).is_symlink() for n in welcome.NAMES):return False
+        return info['url'] in (guide/welcome.NAMES[4]).read_text('utf8',errors='replace')
+    if ready(session):
+        report(session[0],args.installed);return
     if not args.start:return serve(workspace)
     path.parent.mkdir(parents=True,exist_ok=True)
     log=path.parent/('startup-'+secrets.token_hex(5)+'.log')
@@ -130,7 +154,7 @@ def main():
         if proc.poll() is not None:break
         if path.exists():
             active=live(path)
-            if active and active[0].get('version')==identity():report(active[0]);return
+            if ready(active):report(active[0],args.installed);return
         time.sleep(.15)
     raise SystemExit('启动尚未确认，请查看 '+str(log)+'，必要时在当前会话运行 --serve。')
 if __name__=='__main__':main()
