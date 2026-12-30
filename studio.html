@@ -192,9 +192,9 @@ body.intro #empty .row #newMulti{background:#ff9968;color:#21150e;border-color:#
 </div>
 <dialog class="guide" id="guide" aria-labelledby="codexGuideTitle">
 <div class="row"><small>CODEX　 /　 剪映专业版</small><div class="spacer"></div><button id="endGuide" aria-label="关闭" title="关闭"><i data-i="close"></i></button></div>
-<h2 id="codexGuideTitle">把这句话发给 Codex</h2>
+<h2 id="codexGuideTitle">把指令发给 Codex</h2>
 <div class="guideSteps"><button id="installTab" aria-pressed="true">01　安装 Skill</button><button id="tryTab" aria-pressed="false">02　开始试剪</button><button id="offlineTab" aria-pressed="false">备用下载</button></div>
-<div id="offlineFiles" hidden><a href="https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe" download="Mulight-Setup.exe" rel="noopener" target="_blank">Windows x64 · EXE</a><a href="https://github.com/HeyMulight/mulight-editor/archive/refs/heads/offline-600.zip" target="_blank" rel="noopener">完整离线包 · ZIP</a><a href="https://codeload.github.com/HeyMulight/mulight-editor/zip/refs/heads/offline-600" target="_blank" rel="noopener">备用 ZIP 直链</a></div>
+<div id="offlineFiles" hidden><a href="https://heymulight.com/mulight-editor/6.1-600-r1/Mulight-6.1-600.zip" target="_blank" rel="noopener">官网完整包 · ZIP</a><a href="https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe" download="Mulight-Setup.exe" rel="noopener" target="_blank">Windows EXE · GitHub</a></div>
 <p id="recipeHint"></p><textarea readonly id="recipe" aria-label="给 Codex 的指令"></textarea>
 <div class="row"><button id="switchRecipe" class="pill">看试剪指令</button><div class="spacer"></div><button id="copyRecipe" class="pill" aria-live="polite">复制全局安装指令</button></div>
 <div class="guideHome"><span>装好后，对 Codex 说「打开沐光剪辑台」</span><a id="guideHome" href="#copy-start">复制启动口令 <span aria-hidden="true">→</span></a></div></dialog>
@@ -325,14 +325,14 @@ $('lens').onclick=()=>$('media').click();for(let i=0;i<96;i++){let path=document
 path.setAttribute('d','M 0 -186 Q 112 -126 72 0');path.setAttribute('transform','rotate('+((i%12)*2.15+Math.floor(i/12)*45)+')');$('iris').append(path)}
 $('homeLink').onclick=$('goHome').onclick=()=>{if(versions.length&&versions[0]!==cur)load(0);else load(-1)};
 $('startRef').onclick=()=>tool('ref');$('startEdit').onclick=()=>tool('create');
-const recipes=["请为当前用户全局安装沐光剪辑台。用终端跟随重定向下载，连接超时设为 15 秒。若沙箱限制联网，先申请联网权限，获准后重试。\n① 先下载 https://github.com/HeyMulight/mulight-editor/archive/refs/heads/offline-600.zip\n② 域名解析失败、连接超时、下载失败或 ZIP 无效时，自动改用 https://codeload.github.com/HeyMulight/mulight-editor/zip/refs/heads/offline-600\n③ 两个 ZIP 都失败时，自动下载官网备用脚本 https://heymulight.com/mulight-editor/recover-600-64f0ddc.py\n仅在脚本 SHA-256 与 2f22020749c09dc2dbca547344b4215f9c791d1092b27779aab59b0342d7b808 一致且已审查源码后，才在新临时目录用 Python 3.11+ 运行它，从官网和 CDN 逐个下载并校验文件，使用输出的 PACKAGE_DIR。\n每个 ZIP 都要检查完整性和路径安全，解压到新目录并保留 .agents。若缺少 install.py 或 WAV 数量不等于 600，继续下一条路径。仅当三条路径都失败时，说明各自原因并请我提供完整离线 ZIP。\n检查安装源码后，用 Python 3.11+ 运行包内 install.py --global --codex --workspace \"当前工作区的实际绝对路径\"。保留工程和自定义文件。全局安装失败时说明原因，不改装到项目。校验 600 条音效及剪映环境。在 Codex 内置浏览器打开并核实 CODEX_PANEL。按安装器输出回复，首行放可点击的本机入口，保留多轨、配音、音效直达链接、真实验收结果、七项任务及五份可点击清单，末尾注明安装目录。", "用 $muguang-sound 把我附上的素材剪成一版短片。保留原对白，配乐保持原速，从沐光音效库按动作配音效。用原始镜头保留可调的常规变速。交付可重开的沐光工程和剪映专业版草稿，画面、人声、配乐分轨，每条音效都能独立调整。保留已有工程，剪好打开本次多轨工程。", "请用我提供的完整 ZIP 为当前用户全局安装沐光剪辑台。解压到新目录并检查源码，用 Python 3.11+ 运行包内 install.py --global --codex --workspace \"当前工作区的实际绝对路径\"。保留工程和自定义文件。全局安装失败时说明原因，不改装到项目。校验 600 条音效及剪映环境。在 Codex 内置浏览器打开并核实 CODEX_PANEL。按安装器输出回复，首行放可点击的本机入口，保留多轨、配音、音效直达链接、真实验收结果、七项任务及五份可点击清单，末尾注明安装目录。"];
+const recipes=["请从 https://heymulight.com/mulight-editor/setup.py 下载并检查沐光剪辑台安装脚本。在当前工作区用 Python 3.11+ 运行 setup.py --global。保留工程和自定义文件，失败不改装到项目。用 Codex 内置浏览器打开并核实 CODEX_PANEL，按安装器输出回复。", "用 $muguang-sound 把我附上的素材剪成一版短片。保留原对白，配乐保持原速，从沐光音效库按动作配音效。用原始镜头保留可调的常规变速。交付可重开的沐光工程和剪映专业版草稿，画面、人声、配乐分轨，每条音效都能独立调整。保留已有工程，剪好打开本次多轨工程。", "请用 Python 3.11+ 的 zipfile 将所附沐光完整包解压到新目录，检查源码后运行 install.py --global --codex --workspace \"当前工作区绝对路径\"。保留工程和自定义文件，失败不改装到项目。用 Codex 内置浏览器打开并核实 CODEX_PANEL，按安装器输出回复。"];
 let recipe=0;
 function guide(i){
  $('offlineFiles').hidden=i!==2;
- $('codexGuideTitle').textContent=['把这句话发给 Codex','发给 Codex，开始试剪','选择备用安装包'][i];
+ $('codexGuideTitle').textContent=['把指令发给 Codex','发给 Codex，开始试剪','选择备用安装包'][i];
  $('offlineTab').setAttribute('aria-pressed',String(i===2));
  recipe=i;$('recipe').value=recipes[i];$('recipe').scrollTop=0;
- $('recipeHint').textContent=i===2?'自动下载都失败时，把完整 ZIP 和下方指令一起发给 Codex。Windows EXE 为独立桌面版，未签名。':i?'新开 Codex 对话，附上素材并粘贴试剪指令。剪好后，到剪映专业版的本地草稿继续精剪。':'粘贴到 Codex 并发送。下载失败时会自动切换备用地址，按需确认联网权限。';
+ $('recipeHint').textContent=i===2?'无法联网时，把官网 ZIP 和下方指令一起发给 Codex。按需选用的 Windows EXE 未签名。':i?'新开 Codex 对话，附上素材并粘贴试剪指令。剪好后，到剪映专业版的本地草稿继续精剪。':'粘贴到 Codex 并发送。程序和 600 条音效都从官网下载。';
  $('installTab').setAttribute('aria-pressed',String(!i));$('tryTab').setAttribute('aria-pressed',String(i===1));
  $('switchRecipe').textContent=i?'看安装指令':'看试剪指令';$('copyRecipe').textContent=i===2?'复制离线全局指令':i?'复制试剪指令':'复制全局安装指令'
 }
