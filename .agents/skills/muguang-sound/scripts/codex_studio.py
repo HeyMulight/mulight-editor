@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 import continuity
+import desktop_entry
 import bank, multi, soundlib, welcome, history_panel
 
 HERE=Path(__file__).resolve().parent
@@ -19,6 +20,7 @@ def report(state,installed=False,monitor_id=None):
         print('CODEX_MONITOR',url+'projects/'+monitor_id+'/',flush=True)
     print('MONITOR_LIBRARY',url+'#monitor')
     lines=welcome.panel_lines(url,state['count'],state['pending'],installed)
+    if desktop_entry.note():lines.insert(3,desktop_entry.note())
     lines+=welcome.checklist_lines(Path(state['guide']),state['count'])
     print('\n'.join(lines))
     print('在面板选好自动剪辑任务后，回到对话发送「按所选任务开始」和素材。')
@@ -183,7 +185,8 @@ def serve(workspace,installed=False,monitor_id=None):
         def do_POST(self):
             if self.path.startswith(token+'recover/'):
                 if (not self.valid() or self.headers.get('Origin')!='http://'+address
-                        or self.headers.get('X-Mulight')!='recovery' or self.headers.get_content_type()!='application/json'):
+                        or self.headers.get('X-Mulight')!='recovery' or self.headers.get_content_type()!=
+                        ('application/octet-stream' if self.path.startswith(token+'recover/blob/') else 'application/json')):
                     return self.send_error(403)
                 return recovery.save(self,self.path[len(token):])
             if self.path==token+'creative':
@@ -304,6 +307,20 @@ def main():
         if not all((guide/n).is_file() and not (guide/n).is_symlink() for n in welcome.NAMES):return False
         try:return info['url'] in (guide/welcome.NAMES[4]).read_text('utf8',errors='replace')
         except OSError:return False
+    if args.start and session and not ready(session):
+        # A prior release can still own this workspace during an in-place update.
+        u=urlsplit(session[0]['url'])
+        c=http.client.HTTPConnection('127.0.0.1',u.port,timeout=3)
+        try:
+            c.request('GET',u.path+'resume')
+            if c.getresponse().status==200:
+                print('当前工作区仍在运行旧版，服务重启后将使用新版。',flush=True)
+                print('CODEX_PANEL',session[0]['url'],flush=True)
+                if args.open_last:
+                    import webbrowser
+                    webbrowser.open(session[0]['url']+'resume')
+                return
+        finally:c.close()
     if ready(session):
         show(session[0])
         print('PANEL_REUSED 已复用本工作区的面板，首页和状态检查通过。',flush=True)

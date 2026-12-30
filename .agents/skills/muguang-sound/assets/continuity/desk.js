@@ -33,6 +33,21 @@
    })
  }
  window.mlKeepAsset=asset
+ const copies=new Map()
+ async function attach(msg){
+   for(const c of msg.payload.model.v1)if(c.asset){
+     const id=c.asset
+     if(!copies.has(id)){
+       const f=mlAssets.get(id)?.file||await asset(id)
+       if(!f)throw Error()
+       const code=crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-','')
+       const r=await fetch('/'+path[1]+'/recover/blob/'+code,{method:'POST',headers:{'X-Mulight':'recovery','Content-Type':'application/octet-stream'},body:f})
+       if(!r.ok)throw Error()
+       copies.set(id,{code,name:f.name,type:f.type,ts:f.lastModified,size:f.size})
+     }
+   }
+   msg.files=Object.fromEntries(copies)
+ }
  function locationMark(){
   if(!active()||!path)return
   try{localStorage.setItem('ml-last-v8',path[2])}catch{}
@@ -62,7 +77,7 @@
     const curPending=pending
     if(!curPending&&!active())return
     let msg={project:seed.project,rev:seed.rev,active:active()}
-    if(curPending)Object.assign(msg,curPending)
+    if(curPending){Object.assign(msg,curPending);await attach(msg)}
     const data=JSON.stringify(msg)
     const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-Mulight':'recovery'},body:data,keepalive:data.length<17000,signal:AbortSignal.timeout(6500)})
     if(r.status===409)return conflict()
@@ -104,6 +119,7 @@
    catch{say('读取恢复记录失败 · 正在重试',true)}
   }
   let payload=pending?.payload
+  for(const [k,entry] of Object.entries(server.files||{}))copies.set(k,entry)
   if(server.version){
    if(pending&&pending.request===server.request){pending=null;base=server.version;persist()}
    if(pending&&server.version!==base){conflict()}
@@ -117,7 +133,18 @@
    if(data?.v1){
     for(const clip of data.v1){
       if(clip.asset&&!mlAssets.has(clip.asset)){
-        const file=await asset(clip.asset)
+        let file=await asset(clip.asset)
+        const copy=copies.get(clip.asset)
+        if(!file&&copy&&/^[a-f0-9]{64}$/.test(copy.code)){
+          const res=await fetch('/'+path[1]+'/recover/blob/'+copy.code,{headers:{'X-Mulight':'recovery'}})
+          if(res.ok){
+            const blob=await res.blob()
+            if(blob.size===copy.size){
+              file=new File([blob],copy.name,{type:copy.type,lastModified:copy.ts})
+              await asset(clip.asset,file)
+            }
+          }
+        }
         if(!file)throw Error('请重连替换素材')
         mlAssets.set(clip.asset,{...await mlReplacement(file),file})
       }
