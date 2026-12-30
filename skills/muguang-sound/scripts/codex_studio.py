@@ -1,5 +1,5 @@
 """Start a workspace-specific Codex panel. This program never opens a system browser."""
-import argparse, base64, hashlib, http.client, json, os, re, secrets, subprocess, sys, time
+import argparse, base64, hashlib, http.client, json, os, re, secrets, subprocess, sys, time, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -21,20 +21,27 @@ def report(state,installed=False):
     print('CODEX_PANEL',url)
     print('GUIDE',state['guide'],flush=True)
 
+def probe(state):
+    if not re.fullmatch(r'http://127\.0\.0\.1:\d{1,5}/[a-f0-9]{40}/',state['url']):return
+    url=urlsplit(state['url'])
+    if not url.port:return
+    def get(suffix,limit):
+        c=http.client.HTTPConnection('127.0.0.1',url.port,timeout=2)
+        try:
+            c.request('GET',url.path+suffix)
+            r=c.getresponse()
+            if r.status!=200:raise ValueError('面板未响应')
+            return r.read(limit)
+        finally:c.close()
+    data=json.loads(get('state',512))
+    if not isinstance(data,dict) or data.get('studio')!='mulight':return
+    body=get('',2_000_000)
+    if b'id="localStudio"' not in body or b'id="startAuto"' not in body or b'id="myLists"' not in body:return
+    return state,data
+
 def live(path):
-    try:
-        state=json.loads(path.read_text('utf8'))
-        if not re.fullmatch(r'http://127\.0\.0\.1:\d{1,5}/[a-f0-9]{40}/',state['url']):return
-        url=urlsplit(state['url'])
-        c=http.client.HTTPConnection('127.0.0.1',url.port,timeout=1)
-        c.request('GET',url.path+'state')
-        r=c.getresponse()
-        if r.status!=200:return
-        data=json.loads(r.read(256))
-        c.close()
-        if data.get('studio')!='mulight':return
-        return state,data
-    except (ValueError,KeyError,TypeError,OSError,http.client.HTTPException):return
+    try:return probe(json.loads(path.read_text('utf8')))
+    except (ValueError,KeyError,TypeError,OSError,http.client.HTTPException,OverflowError):return
 
 def identity():
     h=hashlib.sha256()
@@ -45,7 +52,7 @@ def identity():
     h.update(str(bank.target.resolve()).encode())
     return h.hexdigest()
 
-def serve(workspace):
+def serve(workspace,installed=False):
     path=state_at(workspace)
     path.parent.mkdir(exist_ok=True,parents=True)
     root=bank.target
@@ -108,12 +115,19 @@ def serve(workspace):
             files['list/'+str(i)]=('text/csv; charset=utf-8' if i==3 else 'text/plain; charset=utf-8',(guide/n).read_bytes())
         state=dict(url=url,guide=guide.as_posix(),version=identity(),count=len(rows),
                    pending=[name for name,ok,_ in checks if not ok])
-        tmp=path.with_suffix('.'+secrets.token_hex(6))
-        tmp.write_text(json.dumps(state),encoding='utf8')
-        tmp.replace(path)
-        report(state)
-        server.timeout=4
-        while time.monotonic()-last[0]<7200:server.handle_request()
+        # Publish the address only after the actual HTTP loop has served both routes.
+        worker=threading.Thread(target=server.serve_forever,daemon=True)
+        worker.start()
+        try:
+            if not probe(state):raise SystemExit('本机面板未通过首页和状态检查。')
+            tmp=path.with_suffix('.'+secrets.token_hex(6))
+            tmp.write_text(json.dumps(state),encoding='utf8')
+            tmp.replace(path)
+            report(state,installed)
+            print('PANEL_READY 本机首页和状态检查通过。请保持当前命令会话运行。',flush=True)
+            while worker.is_alive() and time.monotonic()-last[0]<7200:worker.join(4)
+        except KeyboardInterrupt:pass
+        finally:server.shutdown()
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
@@ -122,6 +136,7 @@ def main():
     action=ap.add_mutually_exclusive_group()
     action.add_argument('--serve',action='store_true',help='Run in the current process for Codex to keep open')
     action.add_argument('--selection',action='store_true',help='Read a recent click, without running a job')
+    action.add_argument('--check',action='store_true',help='Check a live local panel without starting one')
     action.add_argument('--start',action='store_true',help='Start a local panel in the background')
     args=ap.parse_args()
     workspace=args.workspace.resolve(strict=True)
@@ -137,14 +152,19 @@ def main():
     def ready(candidate):
         if not candidate:return False
         info=candidate[0]
-        if info.get('version')!=identity():return False
+        if info.get('version')!=identity() or not isinstance(info.get('guide'),str):return False
+        if not isinstance(info.get('count'),int) or not isinstance(info.get('pending'),list):return False
         guide=Path(info['guide'])
         if guide.resolve().parent!=(workspace/'outputs').resolve():return False
         if not all((guide/n).is_file() and not (guide/n).is_symlink() for n in welcome.NAMES):return False
-        return info['url'] in (guide/welcome.NAMES[4]).read_text('utf8',errors='replace')
+        try:return info['url'] in (guide/welcome.NAMES[4]).read_text('utf8',errors='replace')
+        except OSError:return False
     if ready(session):
-        report(session[0],args.installed);return
-    if not args.start:return serve(workspace)
+        report(session[0],args.installed)
+        print('PANEL_REUSED 已复用本工作区的面板，首页和状态检查通过。',flush=True)
+        return
+    if args.check:raise SystemExit('PANEL_OFFLINE 本工作区没有可复用的面板。请用 --serve 启动，无需重装。')
+    if not args.start:return serve(workspace,args.installed)
     path.parent.mkdir(parents=True,exist_ok=True)
     log=path.parent/('startup-'+secrets.token_hex(5)+'.log')
     kwargs={'creationflags':subprocess.CREATE_NO_WINDOW} if os.name=='nt' else {'start_new_session':True}

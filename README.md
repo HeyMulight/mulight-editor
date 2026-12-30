@@ -143,10 +143,12 @@ Windows 便携版从首页新建或打开多轨文件，自动使用默认的本
 **全局安装 · 当前账户跨项目使用**　复制下面的指令发给 Windows 上的 Codex，也可以到[官网](https://heymulight.com/mulight-editor/)点橙色的「复制全局安装指令」。需要时确认下载或写入权限。
 
 ~~~text
-请从 https://heymulight.com/mulight-editor/setup.py 下载并检查沐光剪辑台安装脚本。在当前工作区用 Python 3.11+ 运行 setup.py --global。保留工程和自定义文件，失败不改装到项目。用 Codex 内置浏览器打开并核实 CODEX_PANEL，按安装器输出回复。
+请用终端读取并检查 https://heymulight.com/mulight-editor/setup.txt 的 Python 源码，临时保存为 setup.py。在当前工作区用 Python 3.11+ 持续运行 setup.py --global --serve。按需申请个人技能目录写入权限，保留工程和自定义文件，失败不改装到项目。看到 CODEX_PANEL 后保持会话，用内置浏览器验收。
 ~~~
 
 只装到当前工作区时，请复制[项目安装指令](https://heymulight.com/mulight-editor/#project)。全局模式使用 `--global`，写入失败会停止。项目模式使用 `--project`，两者不能同时使用。
+
+使用 `--serve` 时，看到 `CODEX_PANEL` 后保持命令会话运行。再次打开只需说「打开沐光剪辑台」。也可以运行已检查的 `setup.py --open` 打开个人版，项目版加 `--project`。此操作只启动本机面板，不下载或重装。若提示 `WinError 5`，检查 Codex 是否已获准写入目标目录。
 
 按上方指令安装，Codex 会在对话中显示欢迎引导。脚本校验后，在当前工作区的 outputs 下生成一个新目录，包含可搜索的「欢迎.html」和五份清单。下次要重新生成，直接说「给我沐光剪辑台的五份清单」。
 
@@ -164,10 +166,10 @@ Windows 便携版从首页新建或打开多轨文件，自动使用默认的本
 
 两个包都含剪辑台、Skill、600 条音效和来源说明。Windows EXE 未签名，解包到本机 LocalAppData 下独立的 HeyMulight 目录，校验后尝试用本机 Python 安装 Skill，添加开始菜单快捷方式并启动桌面版。桌面版需要 WebView2。缺少 Python 时仍可使用桌面剪辑台。无需运行 EXE 就能用 Codex 安装。
 
-Codex 通过[官网脚本](https://heymulight.com/mulight-editor/setup.py)下载并校验完整包。下载失败时，脚本会自动使用官网核心包和音效库。安装过程只访问 `heymulight.com`。可查看[官网校验值](https://heymulight.com/mulight-editor/SHA256SUMS.txt)。如果 Codex 无法联网，把官网完整包和下面的指令一起发给它。完整包使用 LZMA 压缩，手动解压请使用 Python 3.11+ 的 zipfile 或 7-Zip。
+Codex 通过[官网 Python 源码](https://heymulight.com/mulight-editor/setup.txt)下载并校验完整包。下载失败时，脚本会自动使用官网核心包和音效库。安装过程只访问 `heymulight.com`。可查看[官网校验值](https://heymulight.com/mulight-editor/SHA256SUMS.txt)。如果 Codex 无法联网，把官网完整包和下面的指令一起发给它。完整包使用 LZMA 压缩，手动解压请使用 Python 3.11+ 的 zipfile 或 7-Zip。
 
 ~~~text
-请用 Python 3.11+ 的 zipfile 将所附沐光完整包解压到新目录，检查源码后运行 install.py --global --codex --workspace "当前工作区绝对路径"。保留工程和自定义文件，失败不改装到项目。用 Codex 内置浏览器打开并核实 CODEX_PANEL，按安装器输出回复。
+请用 Python 3.11+ 的 zipfile 将所附沐光完整包解压到新目录，检查源码后在持续命令会话中运行 install.py --global --codex --serve --workspace "当前工作区绝对路径"。保留工程和自定义文件，按需申请个人技能目录写入权限，失败不改装到项目。保持会话并在内置浏览器验收 CODEX_PANEL。
 ~~~
 
 安装器优先复用相同版本。升级保留旧目录备份和用户额外文件，遇到冲突的同名音效保留原库。兼容旧命令时，只有未指定安装范围才会在个人目录不可写时尝试项目目录 .agents/skills。若两个位置都受限，可用 Codex 打开解压包内含 studio.html 的目录，按项目使用。项目版只在对应工作区生效。若未识别新技能，重新打开会话。安装不修改剪映草稿。
@@ -200,3 +202,4 @@ python -B -X utf8 scripts/bank.py
 首次交付可以写入剪映草稿目录。已绑定的兼容普通 JSON 草稿支持部分音频调整和沐光侧等长换镜。保留原时间线 ID 和已有分镜边界。剪映运行时排队，退出后由联动服务提交，也可让 Codex 补做写回核验。遇到冲突、复杂时间线或无法读取的格式会暂停。**两个编辑器同时打开时不保证实时双向同步。** 剪映助手为可选功能，核对范围和可能的积分消耗后再发送。
 
 本工具独立开发。剪映模板来源见[说明](skills/muguang-sound/assets/来源.txt)和[原许可](skills/muguang-sound/assets/pyJianYingDraft-LICENSE.txt)。音效适用[单独的使用说明](https://github.com/HeyMulight/mulight-sfx/blob/main/sfx600/使用指南.txt)。项目音视频、客户资料、录屏及个人声线均不随仓库发布。
+

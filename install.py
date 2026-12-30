@@ -83,7 +83,11 @@ def main():
     scope.add_argument('--global',dest='user_only',action='store_true',help='全局安装到当前用户的技能目录，失败时不改装到项目')
     scope.add_argument('--project',action='store_true',help='仅安装到工作区，不访问个人安装目录')
     parser.add_argument('--codex',action='store_true',help='为 Codex 内置浏览器启动本机面板')
+    panel=parser.add_mutually_exclusive_group()
+    panel.add_argument('--serve',action='store_true',help='在当前持续命令会话中保持本机面板')
+    panel.add_argument('--prepare-only',action='store_true',help=argparse.SUPPRESS)
     opts=parser.parse_args()
+    if (opts.serve or opts.prepare_only) and not opts.codex:parser.error('此选项需要 --codex')
     workspace=opts.workspace.resolve()
     if sys.version_info < (3,11):parser.error('请用 Python 3.11+，可使用 Codex 自带的 Python')
     if not (SOURCE/'assets/sounds/pro/index.json').is_file():
@@ -106,7 +110,9 @@ def main():
             else:
                 state=install_at(path,workspace)
         except (ValueError,OSError) as exc:
-            print(label+'目录未替换。',exc)
+            print(label+'目录未替换。',path,exc)
+            if isinstance(exc,PermissionError):
+                print('请为本次安装申请目标目录的写入权限。未更改系统权限。')
             continue
         check(path,workspace,not opts.codex,quiet=opts.codex)
         break
@@ -120,15 +126,18 @@ def main():
         print('个人和项目技能目录均未安装，当前仅可直接读取离线工作区',SOURCE/'SKILL.md')
         check(SOURCE,workspace,True)
         return 2
+    if opts.prepare_only or opts.serve:
+        print(label+'版',path,state,flush=True)
+        if opts.prepare_only:return 0
     if opts.codex:
         env=os.environ.copy()
         for k in ('MULIGHT_SOUND_BANK','PYTHONPATH','PYTHONHOME'):env.pop(k,None)
-        result=subprocess.run([sys.executable,'-B','-X','utf8',str(path/'scripts/codex_studio.py'),'--start','--installed','--workspace',str(workspace)],env=env,cwd=workspace)
+        result=subprocess.run([sys.executable,'-B','-X','utf8',str(path/'scripts/codex_studio.py'),'--serve' if opts.serve else '--start','--installed','--workspace',str(workspace)],env=env,cwd=workspace)
         if result.returncode:
             print(label+'版',path,state)
             print('Skill 已就位，但本机面板未启动。请检查上方错误。')
             return result.returncode
-    print(label+'版',path,state)
+    if not opts.serve:print(label+'版',path,state)
     if opts.codex:
         print('在 Codex 内置浏览器打开 CODEX_PANEL。回复从本机链接开始，保留七项任务和五份清单的链接。')
     return 0

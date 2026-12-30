@@ -55,18 +55,19 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ff
 <h1>在 Codex 里剪片，<br><em>到剪映里精剪。</em></h1>
 <p>把文案或素材发给 Codex，自动选镜头、配乐、配音效。画面、人声、音乐和音效分轨，逐条可改。</p>
 <div class="actions"><button id="primary"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg>复制全局安装指令</button><a href="#codex">查看完整指令 ↓</a></div>
-<small id="status" role="status">粘贴到 Codex 并发送。安装包和 600 条音效都从官网下载。</small>
-<button id="launch">已安装？复制「打开沐光剪辑台」 →</button>
+<small id="status" role="status">粘贴到 Codex 并发送。安装和音效都从官网下载，按需确认写入权限。</small>
+<button id="launch">已安装？复制打开指令，不重装 →</button>
 </section>
 <section class="demo"><div class="head"><strong>安装后，在 Codex 里任选一项</strong><small>01 — 07</small></div><ol><li>发一段文案，自动制作视频</li><li>发一条视频，自动配乐和音效</li><li>发一堆素材，自动剪辑成片</li><li>发一条参考片，学习它的剪辑节奏</li><li>发甲方修改截图，逐条返修验收</li><li>打开多轨时间线，手动精剪</li><li>分轨导入剪映，继续编辑</li></ol></section>
 </div>
 <section id="codex" aria-labelledby="scopeTitle">
 <div class="top"><h2 id="scopeTitle">全局安装指令</h2><div class="modes" role="group" aria-label="安装范围"><button id="all" aria-pressed="true">全局安装</button><button id="one" aria-pressed="false">仅当前项目</button></div></div>
 <p id="scopeNote">装到当前用户的 Skill 目录，换项目也能用。需要写入权限时按提示确认。全局安装失败会提示原因。</p>
-<pre id="cmd" tabindex="0" aria-labelledby="scopeTitle">请从 https://heymulight.com/mulight-editor/setup.py 下载并检查沐光剪辑台安装脚本。在当前工作区用 Python 3.11+ 运行 setup.py --global。保留工程和自定义文件，失败不改装到项目。用 Codex 内置浏览器打开并核实 CODEX_PANEL，按安装器输出回复。</pre>
-<div class="copybar"><button id="copyScope">复制全局安装指令</button><small id="hint" role="status">复制后发给 Codex。下载和校验会自动完成，需要时确认联网和写入权限。</small></div>
+<pre id="cmd" tabindex="0" aria-labelledby="scopeTitle">请用终端读取并检查 https://heymulight.com/mulight-editor/setup.txt 的 Python 源码，临时保存为 setup.py。在当前工作区用 Python 3.11+ 持续运行 setup.py --global --serve。按需申请个人技能目录写入权限，保留工程和自定义文件，失败不改装到项目。看到 CODEX_PANEL 后保持会话，用内置浏览器验收。</pre>
+<div class="copybar"><button id="copyScope">复制全局安装指令</button><small id="hint" role="status">复制后发给 Codex。面板打开后保留命令会话。下次直接说「打开沐光剪辑台」。</small></div>
 </section>
-<details id="offline"><summary>离线安装与下载</summary><p>如果 Codex 无法联网，把官网完整包和离线指令一起发给它。完整包约 86 MB，含 600 条音效。手动解压请使用 Python 3.11+ 的 zipfile 或 7-Zip。</p><div class="links"><a href="https://heymulight.com/mulight-editor/6.1-600-r2/Mulight-6.1-600.zip">官网完整包 · ZIP</a><button id="offlineCopy">复制离线全局安装指令</button><a href="https://heymulight.com/mulight-editor/SHA256SUMS.txt">校验值</a></div><p>可选的 <a href="https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe">Windows x64 桌面版（GitHub）</a> 尚未签名。用 Codex 安装无需运行 EXE。完整剪辑需要 NumPy、Pillow 和 FFmpeg。</p></details>
+<details id="help"><summary>已安装但打不开，或提示拒绝访问</summary><p>先点上方「复制打开指令」，发给 Codex。已安装的版本会直接启动，无需重新下载。若提示 WinError 5，请确认 Codex 对个人技能目录的写入请求。未获授权时安装会停止。</p><p>安装时由终端读取 <a href="https://heymulight.com/mulight-editor/setup.txt">Python 安装源码</a>。若本机服务已就绪但内置浏览器连不上，可在同一台电脑的浏览器打开本机链接。会话结束后重说「打开沐光剪辑台」。</p></details>
+<details id="offline"><summary>离线安装与下载</summary><p>如果 Codex 无法联网，把官网完整包和离线指令一起发给它。完整包约 86 MB，含 600 条音效。手动解压请使用 Python 3.11+ 的 zipfile 或 7-Zip。</p><div class="links"><a href="https://heymulight.com/mulight-editor/6.1-600-r3/Mulight-6.1-600.zip">官网完整包 · ZIP</a><button id="offlineCopy">复制离线全局安装指令</button><a href="https://heymulight.com/mulight-editor/SHA256SUMS.txt">校验值</a></div><p>可选的 <a href="https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe">Windows x64 桌面版（GitHub）</a> 尚未签名。用 Codex 安装无需运行 EXE。完整剪辑需要 NumPy、Pillow 和 FFmpeg。</p></details>
 <details id="codex-try"><summary>已经安装，试剪一条片子</summary><p>把视频和下面的指令一起发给 Codex。</p><textarea id="trial" readonly aria-label="试剪指令">用 $muguang-sound 把我附上的素材剪成一版短片。保留原对白，配乐保持原速，从沐光音效库按动作配音效。用原始镜头保留可调的常规变速。交付可重开的沐光工程和剪映专业版草稿，画面、人声、配乐分轨，每条音效都能独立调整。保留已有工程，剪好打开本次多轨工程。</textarea><div class="links"><button id="try">复制试剪指令</button></div></details>
 <textarea id="fallback" hidden readonly aria-label="手动复制"></textarea>
 </main>
@@ -74,7 +75,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ff
 <script>
 const el=id=>document.getElementById(id);
 const globalCmd=el('cmd').textContent;
-const projectCmd="请从 https://heymulight.com/mulight-editor/setup.py 下载并检查沐光剪辑台安装脚本。在当前工作区用 Python 3.11+ 运行 setup.py --project。保留工程和自定义文件，不要写入个人技能目录。用 Codex 内置浏览器打开并核实 CODEX_PANEL，按安装器输出回复。";
+const projectCmd="请用终端读取并检查 https://heymulight.com/mulight-editor/setup.txt 的 Python 源码，临时保存为 setup.py。在当前工作区用 Python 3.11+ 持续运行 setup.py --project --serve。仅安装到当前项目，保留工程和自定义文件。看到 CODEX_PANEL 后保持会话，用内置浏览器验收。";
 const notes=[el('scopeNote').textContent,'只在当前工作区使用，安装到项目的 .agents/skills 目录。换项目时需另行安装。'];
 const feedbackDefault=el('hint').textContent;
 function choose(project){
@@ -107,8 +108,8 @@ async function copy(b,s,label){
 }
 el('primary').onclick=e=>{choose(false);if(location.hash==='#project')history.replaceState(null,'','#codex');copy(e.currentTarget,globalCmd,'全局安装指令')};
 el('copyScope').onclick=e=>copy(e.currentTarget,el('cmd').textContent,el('scopeTitle').textContent);
-el('launch').onclick=e=>copy(e.currentTarget,'打开沐光剪辑台','打开指令');
-el('offlineCopy').onclick=e=>copy(e.currentTarget,"请用 Python 3.11+ 的 zipfile 将所附沐光完整包解压到新目录，检查源码后运行 install.py --global --codex --workspace \"当前工作区绝对路径\"。保留工程和自定义文件，失败不改装到项目。用 Codex 内置浏览器打开并核实 CODEX_PANEL，按安装器输出回复。",'离线全局安装指令');
+el('launch').onclick=e=>copy(e.currentTarget,"打开沐光剪辑台。只用已安装的版本，不重装。在当前工作区用持续命令会话运行技能目录下的 scripts/codex_studio.py --serve，保持会话并用内置浏览器核实 CODEX_PANEL。若未安装，请直接说明。",'打开指令');
+el('offlineCopy').onclick=e=>copy(e.currentTarget,"请用 Python 3.11+ 的 zipfile 将所附沐光完整包解压到新目录，检查源码后在持续命令会话中运行 install.py --global --codex --serve --workspace \"当前工作区绝对路径\"。保留工程和自定义文件，按需申请个人技能目录写入权限，失败不改装到项目。保持会话并在内置浏览器验收 CODEX_PANEL。",'离线全局安装指令');
 el('try').onclick=e=>copy(e.currentTarget,el('trial').value,'试剪指令');
 function route(){
  const h=location.hash.slice(1);
