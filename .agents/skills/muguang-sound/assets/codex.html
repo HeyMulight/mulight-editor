@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>沐光剪辑台 · Codex 工作区</title><link rel="icon" href="icon">
+<style>
+:root{color-scheme:dark;--ink:#f6f5f3;--dim:#aaacb2;--line:#303035;--orange:#ff9968;--mint:#8ce1be}
+*{box-sizing:border-box}body{margin:0;background:#101113;color:var(--ink);font:14px/1.6 system-ui,"Microsoft YaHei UI",sans-serif}
+button,a,input,select{font:inherit;color:inherit}button,a{cursor:pointer}a{text-decoration:none}button{border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--orange);outline-offset:2px}button:hover,a:hover{color:var(--orange)}
+header,.line,.v,.links,.dock,.tools,.label{display:flex;align-items:center;gap:12px}header,.line{justify-content:space-between}
+header{height:65px;border-bottom:1px solid #28292c;padding:0 clamp(16px,4vw,48px);background:#131416}header img{width:137px;display:block}
+header .tag{border-left:1px solid #3a3b3f;padding-left:14px;font:600 12px/1.4 Consolas,monospace;letter-spacing:.4px;color:#d4d6db}
+header button,button.out{border:1px solid #3b3d42;background:#212226;border-radius:8px;padding:6px 12px;white-space:nowrap;font-size:13px}
+main{max-width:1060px;margin:auto;padding:clamp(16px,3.4vw,34px) clamp(16px,4vw,42px) 36px}
+.hero{position:relative;border:1px solid #42332c;background:radial-gradient(ellipse at 89% 62%,#5d30233d,transparent 48%),linear-gradient(112deg,#222223,#211b1a 62%,#291a15);border-radius:16px;padding:24px 26px;overflow:hidden;isolation:isolate}
+#scope{height:100%;width:39%;right:0;position:absolute;inset-block:0;z-index:-1;mask-image:linear-gradient(to right,transparent,#000 42%)}
+#scope svg{height:100%;width:100%}
+.label{font-size:12px;color:var(--mint);gap:8px;font-weight:600}.label:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px #87edbc10}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,3.6vw,34px);letter-spacing:-.03em;line-height:1.35;margin:10px 0 5px}h1 em{color:var(--orange);font-style:normal}
+p,small{color:var(--dim)}.hero p{color:#d3cbc6;font-size:13px}
+.cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(226px,1fr);gap:22px}
+h2{font-size:16px;letter-spacing:.02em;margin:23px 0 11px}
+h2 span{font:12px Consolas,monospace;color:#9899a1;margin-left:8px}
+.group{border:1px solid var(--line);background:#191a1d;overflow:hidden;border-radius:13px}
+.task,.item{display:flex;width:100%;align-items:center;text-align:left;padding:13px 15px;gap:12px;font-weight:550;transition:background .12s}
+.group>*+*{border-top:1px solid #2b2b2f}.task:hover,.item:hover{background:#232326}.task[aria-pressed=true]{background:#32241f;color:var(--orange);box-shadow:inset 3px 0 0 var(--orange)}
+.task i{font:13px/1.2 Consolas,monospace;color:var(--orange);letter-spacing:.04em}
+.task b,.item b{flex:1;font-weight:inherit}.task svg,.item svg{width:18px;height:18px;color:#abaeb5;flex:none}
+.task svg{color:#e2d9d4}.arr{font-size:17px;color:#888b92;font-weight:400}.task[aria-pressed=true] .arr{color:var(--orange)}
+.item{font-weight:450;font-size:13px;padding:12px 14px}.item small{font:11px/1.6 Consolas,monospace;color:#9a9da5}
+.note{margin-top:14px;border:1px solid #383433;border-radius:12px;padding:15px;background:#1d1b1a;line-height:1.75}.note b{font-size:14px;color:#ffae87}.note p{font-size:13px;margin:6px 0 0;color:#c2bfbd}
+.dock{margin-top:13px;flex-wrap:wrap;gap:8px}.dock button{flex:1;background:#25262a;border:1px solid #393a40;border-radius:8px;padding:9px;font-size:13px}
+#resume{color:#ffb693;text-decoration:underline;text-underline-offset:3px;margin-top:7px}
+dialog{width:min(95vw,685px);background:#1b1c1f;color:inherit;border:1px solid #383a41;border-radius:14px;padding:20px;max-height:88dvh}
+dialog::backdrop{background:#050507b8}dialog h2{margin:0}#close{font-size:20px;width:30px;background:#2b2c30;border-radius:6px}
+#rows{max-height:55dvh;overflow:auto}#rows .v{align-items:start;padding:13px 1px;border-bottom:1px solid #323338}#rows b{font-size:14px}#rows p{font-size:13px;margin-top:3px}
+#rows .grow{flex:1;overflow-wrap:anywhere}
+#filters{display:flex;gap:8px}#filters[hidden],[hidden]{display:none!important}input,select{min-width:0;padding:8px;border:1px solid #383a40;background:#111214;border-radius:6px}input{flex:1}select{max-width:45%}
+.tools{margin:14px 0;justify-content:space-between;flex-wrap:wrap}#download,.accent{color:var(--orange);font-size:13px}
+.ok{color:var(--mint)}#clipAudio{width:100%;height:34px;margin-top:9px}
+@media(max-width:690px){.cols{grid-template-columns:1fr;gap:0}.task{padding:11px 13px}.hero{padding:18px 19px}#scope{opacity:.6;width:30%}.label{font-size:11px}header{height:55px}h2{margin:18px 0 8px}.group.lists{display:grid;grid-template-columns:1fr 1fr}.lists .item{border-top:0;border-bottom:1px solid #303035}.lists .item:last-child{grid-column:span 2;border-bottom:0}.item{gap:8px}.item small{display:none}}
+@media(max-width:490px){header img{width:107px}header .tag{font-size:10px;padding-left:9px}header button{font-size:12px;padding:5px 9px}header .v{gap:9px}.task{gap:9px;font-size:13px}.hero p{font-size:12px}#scope{opacity:.25}.item{padding:11px}.task svg{width:16px}.line{gap:6px}dialog{padding:14px}}
+@media(max-width:355px){header .tag,.task svg{display:none}}
+</style></head><body id="codexDesk">
+<header><div class="v"><img src="data:image/png;base64,__LOGO__" alt="沐光剪辑台"><span class="tag">CODEX</span></div><button id="load">打开工程</button></header>
+<main>
+<section class="hero"><div id="scope" aria-hidden="true"></div><span class="label" id="status">本机工作区</span>
+<h1>想剪点什么？<em>交给 Codex</em></h1><p id="summary"></p></section>
+<div class="cols"><section><h2>从这里开始<span>01 — 07</span></h2>
+<div class="group" id="tasks"></div>
+<div id="hint" class="note" role="status"><b id="tip">直接在对话里发素材，就能开始。</b><p id="more">也可以先在这里选一项，再回到 Codex 对话，发编号和素材。</p><button id="resume" hidden>复制这条指令</button></div>
+</section>
+<aside><h2>我的清单<span>05</span></h2><div class="group lists" id="lists"></div>
+<h2>剪辑工具</h2><div class="group" id="extras"></div>
+<div class="dock"><button id="newCut">＋ 新建多轨工程</button></div>
+</aside></div>
+</main>
+<dialog id="detail"><div class="line"><h2 id="which"></h2><button id="close" aria-label="关闭">×</button></div>
+<div class="tools"><small id="sub"></small><a id="download">下载清单 ↓</a></div><div id="filters" hidden><input type="search" id="query" aria-label="搜索音效" placeholder="搜索编号、用途或名称"><select id="category" aria-label="分类"><option value="">全部分类</option></select></div>
+<audio id="clipAudio" controls hidden></audio><div id="rows"></div></dialog>
+<script>
+(()=>{
+ const cfg=__PAYLOAD__, $=id=>document.getElementById(id),make=(tag,txt)=>{const o=document.createElement(tag);o.textContent=txt;return o};
+ const charts=['M5 3h10l4 4v14H5zM9 10h6M9 14h6M9 18h3','M3 10v4M7 6v12M11 3v18M15 7v10M19 5v14M23 9v6','M4 5h16v14H4zM9 5v14M4 10h5M9 14h11','M4 18l4-8 4 5 4-10 4 4M4 21h16','M4 3h16v14H9l-5 4zM8 8h8M8 12h5','M3 5h18v5H3zM3 14h7v5H3zM13 14h8v5h-8z','M3 5h7v14H3zM14 5h7v14h-7zM9 12h9l-2-2m2 2-2 2','M9 12l2 2 5-5M12 2l9 4v6c0 5-5 8-9 10-4-2-9-5-9-10V6z','M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z','M4 6l6 6-6 6M13 18h7','M5 19L19 5M8 5h11v11','M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1M12 19v3'];
+ function icon(i){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+charts[i]+'"/></svg>'}
+ let wave='';for(let i=0;i<74;i++){const x=i*5,h=4+(Math.sin(i*.29+1)**2*30+Math.cos(i*1.63)**2*59)*Math.sin(i/74*3.14)**2;wave+='<path d="M'+x+' '+(82-h*.65)+'v'+(h*1.3)+'" stroke="#ff965e" stroke-width="2.3" opacity="'+(.25+.6*i/74)+'"/>'}
+ $('scope').innerHTML='<svg viewBox="0 0 370 164" preserveAspectRatio="none">'+wave+'<path d="M223 0v164M0 137h370" stroke="#ffa27b" opacity=".55"/><path d="M217 0h12v6l-6 5-6-5z" fill="#ff9968"/></svg>';
+ const pending=cfg.checks.filter(r=>!r[1]);
+ $('summary').textContent=cfg.rows.length+' 条音效已就绪 · '+(cfg.checks.find(r=>r[0]==='剪映草稿目录')[1]?'已识别剪映草稿目录':'剪映草稿目录待检查');
+ $('status').textContent=pending.length?'本机工作区 · '+pending.length+' 项待检查':'本机工作区 · 已就绪';
+ if(pending.length)$('status').style.color='var(--orange)';
+ function item(box,name,i,fn,task=false,extra=''){
+  const b=make('button','');b.className=task?'task':'item';b.innerHTML=(task?'<i>0'+(i+1)+'</i>':'')+icon(i);
+  b.append(make('b',name));if(extra)b.append(make('small',extra));const a=make('span','›');a.className='arr';b.append(a);b.onclick=fn;$(box).append(b);return b
+ }
+ const jobs=[1,2,3,4,7,6,8],next=['发文案，可附上时长和画幅。','发原视频，注明想保留的声音。','一次发多条素材，或给出本地目录。','发参考片和你自己的素材，标清哪一条是参考片。','发修改意见截图和工程名。','在时间线导入素材，或点右上角打开工程。','发要交付的工程文件或路径。'];
+ function indicate(n){
+  [...$('tasks').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i+1)));
+  if(!n)return;
+  $('tip').textContent='已选 '+n+' · '+cfg.actions[jobs[n-1]][0];
+  $('more').textContent=next[n-1]+(n===6?'':' 回到 Codex 对话，发送「按所选任务开始」和对应内容。');
+  $('resume').hidden=n===6;$('resume').textContent='复制这条指令';
+  $('resume').onclick=()=>copy($('resume'),cfg.actions[jobs[n-1]][2])
+ }
+ async function copy(b,s){try{await navigator.clipboard.writeText(s);b.textContent='已复制'}catch{const ta=make('textarea',s);b.after(ta);ta.select()}}
+ const openCut=type=>window.dispatchEvent(new CustomEvent('mulight-local',{detail:type}));
+ let sequence=Promise.resolve();
+ function choose(n){
+  indicate(n);
+  if(n===6)openCut('new');
+  sequence=sequence.then(async()=>{
+   try{const r=await fetch('select',{method:'POST',headers:{'X-Mulight':'option'},body:String(n)});if(!r.ok)throw Error()}
+   catch{$('more').textContent='连接已断开。请在 Codex 对话直接发送编号 '+n+' 和素材，或重新说「打开沐光剪辑台」。'}
+  })
+ }
+ cfg.options.forEach((s,i)=>item('tasks',s,i,()=>choose(i+1),true));
+ $('newCut').onclick=()=>openCut('new');$('load').onclick=()=>openCut('file');
+ const lists=['安装验收','功能清单','常用指令','音效素材','使用入口'];
+ lists.forEach((n,i)=>item('lists',n,[7,8,9,1,10][i],()=>show(i),false,[pending.length?'待检查':'通过',cfg.actions.length+' 项',cfg.actions.length+' 条',cfg.rows.length+' 条',''][i]));
+ item('extras','配音库',11,()=>openCut('voice'),false,'36 个预设');item('extras','试听本机音效',1,()=>show(3));
+ const dialog=$('detail'),aud=$('clipAudio');
+ function stop(){aud.pause();aud.removeAttribute('src');aud.hidden=true}
+ $('close').onclick=()=>dialog.close();dialog.onclose=stop;
+ function row(title,body,label,fn){
+  const r=make('div','');r.className='v';const t=make('div','');t.className='grow';t.append(make('b',title),make('p',body));r.append(t);
+  if(label){const b=make(fn?'button':'span',label);b.className=label==='通过'?'ok':'accent';if(fn)b.onclick=()=>fn(b);r.append(b)}
+  $('rows').append(r)
+ }
+ for(const k of new Set(cfg.rows.map(r=>r[1])))$('category').add(new Option(k,k));
+ function sounds(){
+  const q=$('query').value.trim().toLowerCase(),k=$('category').value;
+  const data=cfg.rows.filter(r=>(!k||r[1]===k)&&[r[0],r[2],r[3],r[6]].join(' ').toLowerCase().includes(q));
+  $('rows').replaceChildren();$('sub').textContent=data.length+' / '+cfg.rows.length+' 条 · 48 kHz';
+  for(const [id,category,name,use,d] of data)row(id+'　'+name,category+' · '+d+' 秒　'+use,'试听',async()=>{aud.src='audio/'+id;aud.hidden=false;try{await aud.play()}catch{$('sub').textContent='无法播放，请检查本机连接。'}})
+ }
+ $('query').oninput=$('category').onchange=sounds;
+ function show(i){
+  $('which').textContent=lists[i];$('download').href='list/'+i;$('download').download=cfg.files[i];$('filters').hidden=i!==3;$('rows').replaceChildren();stop();
+  $('sub').textContent=['本机检查，未改动剪映工程','选择对应的制作方式','复制后和素材一起发给 Codex','','所有剪辑任务都可以从对话开始'][i];
+  if(i===0)for(const [n,ok,x] of cfg.checks)row(n,x,ok?'通过':'待检查');
+  if(i===1||i===2)for(const [t,d,p] of cfg.actions)row(t,i===1?d:p,'复制',b=>copy(b,p));
+  if(i===3)sounds();
+  if(i===4)for(const [t,d,f] of [['Codex 自动剪辑','回到对话直接发文案、视频或素材。',null],['空白时间线','逐轨剪辑并保存工程。','new'],['继续精剪','从本机打开 .mulight 文件。','file'],['配音库','选择声线和添加本地试听。','voice']])row(t,d,f?'打开':'',()=>{dialog.close();openCut(f)});
+  dialog.showModal();$('rows').scrollTop=0
+ }
+ window.addEventListener('load',()=>{
+  if(location.hash==='#voices')openCut('voice');else if(location.hash==='#multitrack')openCut('new');else if(location.hash==='#sounds')show(3)
+ });
+})();
+</script></body></html>

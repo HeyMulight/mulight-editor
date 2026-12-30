@@ -80,6 +80,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--workspace',type=Path,default=Path.cwd(),help='输出指南的工作区根目录')
     parser.add_argument('--project',action='store_true',help='仅安装到工作区，不访问个人安装目录')
+    parser.add_argument('--codex',action='store_true',help='为 Codex 内置浏览器启动本机面板')
     opts=parser.parse_args()
     workspace=opts.workspace.resolve()
     if sys.version_info < (3,11):parser.error('请用 Python 3.11+，可使用 Codex 自带的 Python')
@@ -112,8 +113,11 @@ def main():
         print('个人和项目技能目录均未安装，当前仅可直接读取离线工作区',SOURCE/'SKILL.md')
         check(SOURCE,workspace,True)
         return 2
-    print('打开沐光剪辑台 https://heymulight.com/mulight-editor/')
-    print('安装后可直接说“打开沐光剪辑台”。项目版请在本工作区使用。')
+    if opts.codex:
+        env=os.environ.copy()
+        for k in ('MULIGHT_SOUND_BANK','PYTHONPATH','PYTHONHOME'):env.pop(k,None)
+        subprocess.run([sys.executable,'-B','-X','utf8',str(path/'scripts/codex_studio.py'),'--start','--workspace',str(workspace)],env=env,cwd=workspace,check=True)
+    print('在 Codex 中按装好的 SKILL.md 打开 CODEX_PANEL 对应的内置剪辑台，展示七项任务和五份清单。项目版请在本工作区使用。')
     return 0
 
 

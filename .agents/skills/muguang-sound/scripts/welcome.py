@@ -18,19 +18,16 @@ SKILL = Path(__file__).resolve().parents[1]
 HOME = 'https://heymulight.com/mulight-editor/'
 REPO = 'https://github.com/HeyMulight/mulight-editor'
 LINKS = [
-    ('打开沐光剪辑台', HOME, '进入首页，选择自动剪辑或打开工程。'),
-    ('新建多轨工程', HOME+'#multitrack', '从空白时间线开始，自己导入素材。'),
-    ('Codex 试剪', HOME+'#codex-try', '复制试剪指令，附上自己的素材发给 Codex。'),
-    ('配音库', HOME+'#voices', '选角色、绑定个人声线、试听本地样音。'),
+    ('官网安装说明', HOME+'#codex', '仅新用户安装或更新时使用。'),
     ('备用下载', HOME+'#offline', '完整离线包及 Windows EXE。'),
-    ('安装或更新 Skill', HOME+'#codex', '在新电脑上复制安装指令。'),
     ('下载 Windows 桌面版', 'https://raw.githubusercontent.com/HeyMulight/mulight-editor/main/downloads/Mulight-6.1-Windows-x64.zip', '完整解压后，双击 Mulight.exe。'),
     ('在线音效库', 'https://heymulight.com/mulight-sfx/', '试听和查阅素材说明。'),
     ('GitHub 仓库', REPO, '查看源码、使用说明和下载校验值。'),
 ]
+OPTIONS=['发一段文案，自动制作视频','发一条视频，自动配乐和音效','发一堆素材，自动剪辑成片','发一条参考片，学习它的剪辑节奏','发甲方修改截图，逐条返修验收','打开多轨时间线，手动精剪','分轨导入剪映，继续编辑']
 # Pair examples with capabilities so the two lists cannot drift apart.
 ACTIONS = [
-    ('打开剪辑台','打开首页。若要继续上次的剪辑，另附工程文件或工程目录。','打开沐光剪辑台。'),
+    ('打开剪辑台','打开 Codex 内置剪辑台。若要继续上次的剪辑，另附工程文件或工程目录。','打开沐光剪辑台。'),
     ('文案成片','安排分镜、标题、旁白和配乐。素材授权和声音工具需可用。','用这段文案做一条 30 秒产品短片，先列出可用素材，字幕和旁白按句保留。'),
     ('视频配音效','按画面动作匹配音效，输出落点表和独立音轨。','给这条视频配音效，保留画面和原对白，音乐原速，每条音效独立可调。'),
     ('多素材自动剪辑','挑镜头、去重、调节奏。保留镜头来源和可重开的时间线。','用这些素材剪一版 30 秒商业短片，避免重复镜头，保留对白和原速配乐。剪完打开本次多轨工程。'),
@@ -94,14 +91,14 @@ def make_rows(root):
     return rows
 
 
-def generate(root, parent=None):
+def generate(root, parent=None, *, reuse=False, checked=None):
     """Call only after bank.verify. Write to a new folder even on repeated installs."""
     rows = make_rows(root)
-    checks = check_environment(rows)
+    checks = checked or check_environment(rows)
     pending = [name for name,ok,_ in checks if not ok]
     title = '沐光剪辑台安装完成' if not pending else '沐光剪辑台 · 还有项目待检查'
     result = f'{len(rows)} 条音效已校验。' + ('待检查项目为'+'、'.join(pending)+'。' if pending else '已找到剪映草稿目录。')
-    top = f'[{LINKS[0][0]}]({HOME})　·　在 Codex 里直接说「打开沐光剪辑台」。'
+    top = '在 Codex 对话里说「打开沐光剪辑台」，进入本机工作区。新用户可查看[安装说明]('+HOME+'#codex)。'
     text = [
         [f'## {title}',result] + [f'- {"通过" if ok else "待检查"}　**{name}**　{detail}' for name,ok,detail in checks] +
         ['只检查草稿目录存在。尚未测试剪映写入、声音生成权限或实际剪辑。'],
@@ -109,7 +106,7 @@ def generate(root, parent=None):
         ['新开 Codex 对话，附上对应素材，再发送下方任一指令。需要明确指定技能时，可在指令前加 $muguang-sound。'] +
         [f'### {name}\n\n> {prompt}' for name,_,prompt in ACTIONS],
         None,
-        [f'- [{name}]({url})　{note}' for name,url,note in LINKS] + ['网页只提供指令。自动剪辑请将素材和要求发到 Codex 对话中。']
+        ['在 Codex 里说「打开沐光剪辑台」「打开多轨时间线」「打开配音库」，或直接发素材。','## 其他入口']+[f'- [{name}]({url})　{note}' for name,url,note in LINKS]
     ]
     template = (SKILL/'assets/welcome.html').read_text('utf8')
     payload = dict(title=title,summary=result,checks=checks,actions=ACTIONS,rows=rows,links=LINKS,files=NAMES)
@@ -117,6 +114,19 @@ def generate(root, parent=None):
     page = template.replace('__LOGO__',logo).replace('__GUIDE__',json.dumps(payload,ensure_ascii=False).replace('<',r'\u003c'))
     folder = Path(parent or 'outputs').resolve()
     folder.mkdir(parents=True,exist_ok=True)
+    if reuse:
+        for prev in sorted(folder.glob('沐光使用指南-*'),reverse=True)[:8]:
+            if not prev.is_dir() or prev.resolve().parent!=folder:continue
+            listing=prev/'欢迎.html'
+            if not listing.is_file() or listing.is_symlink() or listing.read_text('utf8')!=page:continue
+            import io
+            buf=io.StringIO(newline='')
+            csv.writer(buf).writerows([HEAD,*rows])
+            def matches(name,lines):
+                expected=buf.getvalue().encode('utf-8-sig') if lines is None else ('\n\n'.join(['# '+Path(name).stem[3:],top]+lines)+'\n').replace('\n',os.linesep).encode()
+                f=prev/name
+                return f.is_file() and not f.is_symlink() and f.read_bytes()==expected
+            if all(matches(name,lines) for name,lines in zip(NAMES,text)):return prev
     stamp = dt.datetime.now().strftime('%Y%m%d-%H%M%S-%f')
     dest = folder/('沐光使用指南-'+stamp)
     dest.mkdir()
@@ -130,8 +140,8 @@ def generate(root, parent=None):
             (dest/name).write_text('\n\n'.join(['# '+Path(name).stem[3:],top]+lines)+'\n',encoding='utf8')
     (dest/'欢迎.html').write_text(page,encoding='utf8')
     print(f'\n## {title}\n{top}\n{result}')
-    print('发文案做短片，发素材自动剪辑或配音效，发参考片拆节奏，发截图逐条返修。也可以手动精剪，再分轨交付剪映。')
-    print('试剪时附上素材，说「'+ACTIONS[3][2]+'」')
+    for i,label in enumerate(OPTIONS):print('①②③④⑤⑥⑦'[i],label)
+    print('直接上传素材，就可以开始了。')
     for name in ['欢迎.html',*NAMES]:
         print(f'- [{Path(name).stem}]({(dest/name).as_posix().replace(" ","%20")})')
     return dest
