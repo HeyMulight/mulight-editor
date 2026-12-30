@@ -409,7 +409,7 @@ load(0);
  const links=[['soundLib',1,'音效库'],['voiceLib',11,'配音库'],['myLists',8,'我的清单']];
  for(const [id,i,t] of links)$(id).innerHTML=icon(i)+t;
  $('soundLib').append(make('small',cfg.rows.length));
- const openCut=type=>window.dispatchEvent(new CustomEvent('mulight-local',{detail:type}));
+ const openCut=type=>window.dispatchEvent(new CustomEvent('mulight-local',{detail:type,cancelable:true}));
  $('readiness').onclick=$('myLists').onclick=()=>show(0);
  $('soundLib').onclick=()=>show(3);
  $('voiceLib').onclick=()=>openCut('voice');
@@ -477,18 +477,43 @@ load(0);
   if(!dialog.open)dialog.showModal();$('rows').scrollTop=0
  }
 
+ // Keep the running editor under the library. Its iframe owns unsaved edits.
+ function editorHash(){
+  if(!$('mtApp')?.open)return '';
+  const doc=$('mtApp').querySelector('iframe').contentDocument;
+  return doc?.querySelector('#toolbox[open] #vscript')?'#voices':'#multitrack'
+ }
+ function restoreHash(){
+  if(guide.open||dialog.open)return;
+  const hash=editorHash();
+  if(hash!==location.hash)history.replaceState(history.state,'',location.pathname+location.search+hash)
+ }
+ for(const d of [dialog,guide])d.addEventListener('close',()=>{
+  if(['#sounds','#lists','#tasks','#entries'].includes(location.hash))restoreHash()
+ });
+ window.addEventListener('load',()=>$('mtApp')?.addEventListener('close',()=>{
+  if(!$('mtApp').open&&['#voices','#multitrack'].includes(location.hash))restoreHash()
+ }));
+ window.addEventListener('message',e=>{
+  if(e.data?.kind==='mulight-voice-closed'&&e.source===$('mtApp')?.querySelector('iframe').contentWindow&&location.hash==='#voices')restoreHash()
+ });
  function route(){
   const k=location.hash;
   if(!['#sounds','#tasks','#lists','#entries','#voices','#multitrack',''].includes(k))return;
-  if(document.querySelector('dialog[open]:not(.mlDialog)'))return;
+  if(document.querySelector('dialog[open]:not(.mlDialog):not(#mtApp)'))return;
+  const editing=$('mtApp')?.open;
+  if(editing&&k){
+   const view=k==='#voices'?'voice':k==='#multitrack'?'new':'cover';
+   if(!openCut(view)){restoreHash();return}
+  }
   if(guide.open&&k!=='#tasks')guide.close();
   if(dialog.open&&!['#sounds','#lists','#entries'].includes(k))dialog.close();
   if(k==='#sounds')show(3);
   if(k==='#tasks'&&!guide.open)$('startAuto').click();
   if(k==='#lists')show(0);
   if(k==='#entries')show(4);
-  if(k==='#voices')openCut('voice');
-  if(k==='#multitrack')openCut('new')
+  if(!editing&&k==='#voices')openCut('voice');
+  if(!editing&&k==='#multitrack')openCut('new')
  }
  window.addEventListener('load',route);
  window.addEventListener('hashchange',route)
