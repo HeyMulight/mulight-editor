@@ -1,0 +1,9 @@
+interface:
+  icon_small: "./assets/branding/favicon.svg"
+  icon_large: "./assets/branding/icon-512.png"
+  brand_color: "#FF955C"
+  display_name: "沐光剪辑台 · 6.1"
+  short_description: "打开沐光剪辑台，自动选片、配音效、审片返修，分轨交付剪映"
+  default_prompt: "用 $muguang-sound 打开沐光剪辑台。"
+policy:
+  allow_implicit_invocation: true

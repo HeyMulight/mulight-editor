@@ -1,0 +1,111 @@
+"""Local production log and review. The viewer uses relative hashed filenames for audio."""
+import contextlib, hashlib, json, os, time, uuid
+from draft import TEMPLATES, read_json
+from pathlib import Path
+
+def atom(path,data):
+    temp=path.with_name('.stage-'+uuid.uuid4().hex)
+    try:
+        temp.write_bytes(data)
+        for attempt in range(4):
+            try:os.replace(temp,path);break
+            except PermissionError:
+                if attempt==3:raise
+                time.sleep(.05)
+    finally:temp.unlink(missing_ok=True)
+
+def template(p):
+    atom(p/'制作监看.html',(TEMPLATES/'desk'/'monitor.html').read_bytes())
+
+def launcher(project):
+    """Bind new shortcuts to the actual skill, including a project-local installation."""
+    import sys
+    raw=(TEMPLATES/'launch.cmd').read_text('utf8')
+    here=TEMPLATES.parent/'scripts'/'muguang.py'
+    def batch(path):
+        return str(path).replace('%','%%')
+    entry=batch(here)
+    for base in here.parents:
+        if base.name=='.agents' and Path(project).resolve().is_relative_to(base.parent):
+            entry='%~dp0'+batch(os.path.relpath(here,Path(project).resolve()))
+            break
+    lines=['if exist "'+entry+'" set "ENTRY='+entry+'"',
+           'if exist "'+batch(sys.executable)+'" set "PYEXE='+batch(sys.executable)+'"']
+    raw=raw.replace('setlocal\n','setlocal DisableDelayedExpansion\n',1)
+    raw=raw.replace('if not exist "%PYEXE%"', '\n'.join(lines)+'\nif not exist "%PYEXE%"',1)
+    return raw.replace('\n','\r\n').encode('utf8')
+
+
+def begin(p,launch=False):
+    template(p)
+    if os.name=='nt':
+        atom(p/'启动沐光联动.cmd',launcher(p))
+    emit(p,1,'已创建制作任务',reset=True)
+    if launch:
+        import webbrowser
+        webbrowser.open((p/'制作监看.html').as_uri())
+
+def emit(p,stage,msg,reset=False,**fields):
+    f=p/'制作状态.json'
+    doc=read_json(f) if f.is_file() and not reset else {'history':[]}
+    doc.update(fields,stage=stage,message=msg,phase=fields.get('phase','running'))
+    now=time.strftime('%H:%M:%S')
+    if not doc['history'] or doc['history'][-1][1]!=msg:
+        doc['history']=(doc['history']+[[now,msg,stage]])[-160:]
+    doc['seq']=int(doc.get('seq',0))+1
+    buf=json.dumps(doc,ensure_ascii=False,allow_nan=False,separators=(',',':')).replace('<',r'\u003c').encode()
+    atom(f,buf)
+    atom(p/'制作进度.js',b'window.mlUpdate('+buf+b');')
+
+@contextlib.contextmanager
+def watch(p):
+    try:yield
+    except Exception as e:
+        if (p/'制作状态.json').exists():
+            with contextlib.suppress(Exception):
+                d=read_json(p/'制作状态.json')
+                if d['phase']=='running':emit(p,d['stage'],'步骤暂停，检查控制台报错后再继续',phase='error')
+        raise
+
+def signature(st,plan):
+    return hashlib.sha256(json.dumps([st,plan],ensure_ascii=False,sort_keys=True,allow_nan=False).encode()).hexdigest()
+
+def describe(st):
+    from picture import artwork
+    v=st['video']
+    return dict(project=st['id'],fps=v['fps'],duration=v['n']/48000,shots=[0]+[k/v['fps'] for k in v.get('shots',[])],
+                linked=st['linked'],size=[v['width'],v['height']],rev=st['rev'],picture=True,strip=artwork(st,'strip.jpg'))
+
+def items(st):
+    return [dict(at=round((c['s']+c['mark'])/48000,6),name=c['name'],lab=c['lab'],start=c['s']/48000,role=c.get('role','音效'),
+                 why=str(c.get('why',''))[:120],wav=st['sources'][c['buf']],mute=c['mute'],id=c['id'])
+            for c in st['data']['clips'] if c['tr']==2 and c.get('lab')!='NAT']
+
+def review(p,st,plan):
+    from picture import design
+    import copy
+    shadow=copy.deepcopy(st)
+    emit(p,3,'准备逐条试听',**describe(st),cues=[],total=len(plan))
+    design(p,shadow,plan,notify=True)
+    atom(p/'拟音方案.json',json.dumps(plan,ensure_ascii=False,allow_nan=False).encode())
+    emit(p,3,f'待复核 · {len(plan)} 个声音落点',phase='review',signature=signature(st,plan),
+         cues=items(shadow),plan=plan,**describe(st))
+
+def decisions(p,body):
+    st=read_json(p/'工程.json')
+    plan=read_json(p/'拟音方案.json')
+    if st['rev']!=0 or body.get('id')!=st['id'] or body.get('signature')!=signature(st,plan):
+        raise ValueError('方案已变化，刷新页面重新核对')
+    keep=body.get('keep')
+    if not isinstance(keep,list) or not all(type(i) is int and 0<=i<len(plan) for i in keep) or keep!=sorted(set(keep)):
+        raise ValueError('仅可勾选本次建议的落点')
+    return [plan[i] for i in keep]
+
+def finished(p,st,report):
+    if not (p/'制作监看.html').exists():template(p)
+    info=describe(st)
+    rows=items(st)
+    emit(p,5,'分轨草稿与预览已生成' if not st['linked'] else '沐光版本已生成，请在剪辑台核对剪映状态',
+        phase='done',cues=rows,total=len(rows),plan=[],signature=None,
+        stats={k:report.get(k) for k in ('effects','tracks','peakDB','rebuildMaxPCM')},**info)
+
