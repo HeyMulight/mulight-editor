@@ -3,7 +3,7 @@ import argparse, base64, hashlib, http.client, json, os, re, secrets, subprocess
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
-import bank, multi, soundlib, welcome
+import bank, multi, soundlib, welcome, history_panel
 
 HERE=Path(__file__).resolve().parent
 ASSETS=HERE.parent/'assets'
@@ -12,8 +12,11 @@ def state_at(workspace):
     if not folder.resolve().is_relative_to(workspace):raise ValueError('工作目录指向外部，已停止')
     return folder/'panel.json'
 
-def report(state,installed=False):
+def report(state,installed=False,monitor_id=None):
     url=state['url']
+    if monitor_id:
+        print('CODEX_MONITOR',url+'projects/'+monitor_id+'/',flush=True)
+    print('MONITOR_LIBRARY',url+'#monitor')
     lines=welcome.panel_lines(url,state['count'],state['pending'],installed)
     lines+=welcome.checklist_lines(Path(state['guide']),state['count'])
     print('\n'.join(lines))
@@ -45,14 +48,14 @@ def live(path):
 
 def identity():
     h=hashlib.sha256()
-    for f in [Path(__file__),HERE/'welcome.py',ASSETS/'codex.html',ASSETS/'multitrack/launcher.js']:
+    for f in [Path(__file__),HERE/'welcome.py',HERE/'history_panel.py',ASSETS/'desk/monitor.html',ASSETS/'screening.html',ASSETS/'desk/direct.js',ASSETS/'codex.html',ASSETS/'multitrack/launcher.js']:
         h.update(f.read_bytes())
     for f in sorted((ASSETS/'studio').glob('*')):
         if f.suffix in ('.html','.js'):h.update(f.read_bytes())
     h.update(str(bank.target.resolve()).encode())
     return h.hexdigest()
 
-def serve(workspace,installed=False):
+def serve(workspace,installed=False,monitor_id=None):
     path=state_at(workspace)
     path.parent.mkdir(exist_ok=True,parents=True)
     root=bank.target
@@ -94,6 +97,8 @@ def serve(workspace,installed=False):
             if not self.valid():return self.send_error(404)
             key=self.path[len(token):]
             last[0]=time.monotonic()
+            if key in ('projects','follow') or key.startswith('projects/'):
+                return history_panel.handle(self,key,workspace)
             if key in files:return self.reply(*files[key])
             if key=='state':return self.reply('application/json',json.dumps(status).encode())
             if key in sounds:
@@ -123,7 +128,7 @@ def serve(workspace,installed=False):
             tmp=path.with_suffix('.'+secrets.token_hex(6))
             tmp.write_text(json.dumps(state),encoding='utf8')
             tmp.replace(path)
-            report(state,installed)
+            report(state,installed,monitor_id)
             print('PANEL_READY 本机首页和状态检查通过。请保持当前命令会话运行。',flush=True)
             while worker.is_alive() and time.monotonic()-last[0]<7200:worker.join(4)
         except KeyboardInterrupt:pass
@@ -132,6 +137,7 @@ def serve(workspace,installed=False):
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--workspace',type=Path,default=Path.cwd())
+    ap.add_argument('--monitor',type=Path,help='开剪前指定当前工程，输出 Codex 内置监看地址，不预建工程目录')
     ap.add_argument('--installed',action='store_true',help=argparse.SUPPRESS)
     action=ap.add_mutually_exclusive_group()
     action.add_argument('--serve',action='store_true',help='Run in the current process for Codex to keep open')
@@ -149,6 +155,12 @@ def main():
         i=session[1]['option']
         print(str(i),welcome.OPTIONS[i-1])
         return
+    monitor_id=None
+    if args.monitor:
+        if args.check:ap.error('--monitor 请配合 --serve 使用')
+        path.parent.mkdir(parents=True,exist_ok=True)
+        project=args.monitor if args.monitor.is_absolute() else workspace/args.monitor
+        monitor_id=history_panel.target(workspace,project)
     def ready(candidate):
         if not candidate:return False
         info=candidate[0]
@@ -160,11 +172,11 @@ def main():
         try:return info['url'] in (guide/welcome.NAMES[4]).read_text('utf8',errors='replace')
         except OSError:return False
     if ready(session):
-        report(session[0],args.installed)
+        report(session[0],args.installed,monitor_id)
         print('PANEL_REUSED 已复用本工作区的面板，首页和状态检查通过。',flush=True)
         return
     if args.check:raise SystemExit('PANEL_OFFLINE 本工作区没有可复用的面板。请用 --serve 启动，无需重装。')
-    if not args.start:return serve(workspace,args.installed)
+    if not args.start:return serve(workspace,args.installed,monitor_id)
     path.parent.mkdir(parents=True,exist_ok=True)
     log=path.parent/('startup-'+secrets.token_hex(5)+'.log')
     kwargs={'creationflags':subprocess.CREATE_NO_WINDOW} if os.name=='nt' else {'start_new_session':True}
@@ -174,7 +186,7 @@ def main():
         if proc.poll() is not None:break
         if path.exists():
             active=live(path)
-            if ready(active):report(active[0],args.installed);return
+            if ready(active):report(active[0],args.installed,monitor_id);return
         time.sleep(.15)
     raise SystemExit('启动尚未确认，请查看 '+str(log)+'，必要时在当前会话运行 --serve。')
 if __name__=='__main__':main()
