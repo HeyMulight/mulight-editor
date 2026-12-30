@@ -15,6 +15,11 @@ $ML = Join-Path $skill 'scripts/muguang.py'
 
 ## 安装与监看
 
+Codex 自动剪辑在开剪前运行 scripts/codex_studio.py --serve --workspace "当前工作区" --monitor "outputs/新工程"，打开其 CODEX_MONITOR 到内置浏览器并保持服务。不要预建新工程目录。制作信号只写入本工作区 work/mulight-codex，首页空闲时跟随。未打开面板时由 Codex 使用内置浏览器打开。命令行单独运行的 --watch 用于用户明确希望打开系统浏览器的情形。
+
+制作监看从本工作区 outputs 的直接子目录读取工程和日志，媒体按需分段读取。制作记录保留最近 4096 条，历史项目按原文件展示，不补造时间。用户可切到其他目录查看本机日志。没有日志的旧工程可回看已有预览。项目索引与媒体不得写入公用仓库。
+
+
 安装完成后运行无参数校验。已离线导入时优先使用现有目录，校验声音和输出清单用 --welcome。网络受限时可在 [离线安装页](https://heymulight.com/mulight-editor/#offline) 获取含 install.py、Skill 和 600 条音效的完整包。使用已安装的音效库时，可通过 MULIGHT_SOUND_BANK 指向基础库或完整库根目录，完整库需含 pro/index.json。无需重复下载。缺失时任选一个补齐方式。--fetch 从作者维护的版本分支取回压缩包，按内置清单核对索引、说明和 WAV，校验文件散列，已存在的不同内容会被保留并提示。
 
 ~~~powershell
@@ -57,7 +62,7 @@ $zip = 'D:/Sounds/mulight-sfx-sfx-600-v3.zip'
 如制作无旁白宣传片，使用独立配乐，完全移除源视频声音。保留原片已有画面文字，不新增字幕。下面的 --local 只生成本地草稿，要写入剪映时在准备阶段用 --link 替换。
 
 ~~~powershell
-& $py -B -X utf8 $P outputs/demo --video work/picture.mp4 --no-voice --bgm work/score.wav --prepare --watch --local
+& $py -B -X utf8 $P outputs/demo --video work/picture.mp4 --no-voice --bgm work/score.wav --prepare --local
 & $py -B -X utf8 $ML serve outputs/demo --open
 ~~~
 

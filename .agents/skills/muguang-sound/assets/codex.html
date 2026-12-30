@@ -210,11 +210,11 @@ header .brand{gap:14px}
 }
 @media(max-width:372px){.intro #access{gap:8px}#access button{font-size:12px}header .brand img.ml-sign{--ml-size:96px}.task svg{display:none}body.intro #empty .cap span{font-size:12px}.intro #menu summary svg{width:14px}}
 
-</style></head><body id="localStudio" class="intro">
+</style><style>body:not(.intro) #homeLink:not([hidden]){display:inline-flex!important;color:#ffab7b;font-size:13px}body:not(.intro) .brand{cursor:pointer}@media(max-width:750px){body:not(.intro) .brand img.ml-sign{--ml-size:100px}body:not(.intro) header{gap:6px}body:not(.intro) .actions{gap:9px}}</style></head><body id="localStudio" class="intro">
 <header>
 <div class="brand"><img class="ml-sign" alt="沐光剪辑台" src="data:image/png;base64,__LOGO__"><button id="readiness" aria-label="安装验收"><i></i>CODEX<span>本机就绪</span></button></div>
 <nav><button id="review" class="active">审片</button><button id="edit">多轨剪辑</button><button id="compare">返修对照</button></nav>
-<div class="actions"><div id="access"><button id="soundLib"></button><button id="voiceLib"></button><button id="myLists"></button></div><button id="homeLink" hidden>首页</button><details id="menu"><summary>工作区<i data-i="down"></i></summary><div class="pop"><button id="goHome" hidden>回到首页</button>
+<div class="actions"><div id="access"><button id="soundLib"></button><button id="voiceLib"></button><button id="myLists"></button></div><button id="homeLink" hidden>返回首页</button><details id="menu"><summary>工作区<i data-i="down"></i></summary><div class="pop"><button id="goHome" hidden>回到首页</button>
 <button id="local"><i data-i="film"></i>打开本地视频</button><button id="project"><i data-i="folder"></i>打开沐光工程</button><hr>
 <button id="ref"><i data-i="cut"></i>拆解参考片</button><button id="create"><i data-i="layers"></i>新建分层视频</button><button id="load"><i data-i="folder"></i>打开分层工程</button></div></details>
 <a class="pill white" id="download" download><i data-i="download"></i><span>下载成片</span></a></div>
@@ -248,6 +248,7 @@ header .brand{gap:14px}
 </div>
 <footer><span id="index" class="nr"></span><span id="desc"></span><div class="spacer"></div><span class="keys"><kbd>Space</kbd>播放　 <kbd>←</kbd><kbd>→</kbd>逐帧　 <kbd>C</kbd>批注</span></footer>
 <div id="introTools">
+<button id="openHistory" aria-haspopup="dialog"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3.5" width="20" height="14" rx="3"/><path d="M5 11h3l2-4 3 7 2-4h4M12 18v3m-5 0h10"/></svg></i><p><strong>制作监看</strong>实时进度与历史工程</p></button>
 <button id="reviewVideo" aria-label="选择视频审片"><i><b data-i="film"></b></i><p><strong>选择视频审片</strong>逐帧预览，按 C 添加批注</p></button>
 <button id="startRef"><i><b data-i="cut"></b></i><p><strong>拆解参考片</strong>提取镜头节奏，保存为模板</p></button>
 <button id="startEdit"><i><b data-i="layers"></b></i><p><strong>新建分层视频</strong>编辑画面、文字和关键帧</p></button>
@@ -290,7 +291,7 @@ function load(i,preserve=false){
  if($('comment').value.trim()){notify('请先添加或清空当前批注');return}
  const t=preserve?V.currentTime:0,was=preserve&&!V.paused;V.pause();active=-1;clearEditor();cur=versions[i];$('menu').open=false;
  document.body.classList.toggle('intro',!cur);
- $('goHome').hidden=$('homeLink').hidden=!cur||!cur.local;
+ $('goHome').hidden=$('homeLink').hidden=!cur;
  $('empty').hidden=!!cur;controls();$('versions').replaceChildren();$('versions').hidden=versions.length<2;
  if(!cur){$('name').textContent='我的工作区';$('sub').textContent='';document.title='沐光剪辑台 · Codex 工作区';V.onerror=null;V.removeAttribute('src');V.removeAttribute('poster');V.load();return}
  for(const [j,o] of versions.entries()){let b=txt('button',o.label);if(i===j)b.className='on';b.onclick=()=>{if(j!==i)load(j,true)};$('versions').append(b)}
@@ -392,6 +393,7 @@ $('lens').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('m
 $('lens').onclick=()=>$('media').click();for(let i=0;i<96;i++){let path=document.createElementNS('http://www.w3.org/2000/svg','path');
 path.setAttribute('d','M 0 -186 Q 112 -126 72 0');path.setAttribute('transform','rotate('+((i%12)*2.15+Math.floor(i/12)*45)+')');$('iris').append(path)}
 $('homeLink').onclick=$('goHome').onclick=()=>{load(-1)};
+document.querySelector('header .brand').onclick=e=>{if(!e.target.closest('button')&&cur)$('homeLink').click()};
 $('startRef').onclick=()=>tool('ref');$('startEdit').onclick=()=>tool('create');
 $('reviewVideo').onclick=()=>$('media').click();
 load(0);
@@ -409,7 +411,7 @@ load(0);
  const links=[['soundLib',1,'音效库'],['voiceLib',11,'配音库'],['myLists',8,'我的清单']];
  for(const [id,i,t] of links)$(id).innerHTML=icon(i)+t;
  $('soundLib').append(make('small',cfg.rows.length));
- const openCut=type=>window.dispatchEvent(new CustomEvent('mulight-local',{detail:type}));
+ const openCut=type=>window.dispatchEvent(new CustomEvent('mulight-local',{detail:type,cancelable:true}));
  $('readiness').onclick=$('myLists').onclick=()=>show(0);
  $('soundLib').onclick=()=>show(3);
  $('voiceLib').onclick=()=>openCut('voice');
@@ -473,24 +475,216 @@ load(0);
   if(i===0)for(const [n,ok,x] of cfg.checks)row(n,x,ok?'通过':'待检查');
   if(i===1||i===2)for(const [t,d,p] of cfg.actions)row(t,i===1?d:p,'复制',b=>copy(b,p));
   if(i===3)sounds();
-  if(i===4)for(const [t,d,f] of [['Codex 自动剪辑','选择任务，再回到对话发送素材。','tasks'],['空白时间线','逐轨剪辑并保存工程。','new'],['继续精剪','从本机打开 .mulight 文件。','file'],['配音库','选择声线和添加本地试听。','voice'],['音效库','分类搜索、试听音效、下载清单。','sounds']])row(t,d,'打开',()=>{if(f==='sounds')return show(3);dialog.close();if(f==='tasks')guide.showModal();else openCut(f)});
+  if(i===4)for(const [t,d,f] of [['制作监看','实时查看当前剪辑或打开历史工程。','monitor'],['Codex 自动剪辑','选择任务，再回到对话发送素材。','tasks'],['空白时间线','逐轨剪辑并保存工程。','new'],['继续精剪','从本机打开 .mulight 文件。','file'],['配音库','选择声线和添加本地试听。','voice'],['音效库','分类搜索、试听音效、下载清单。','sounds']])row(t,d,'打开',()=>{if(f==='sounds')return show(3);dialog.close();if(f==='monitor')$('openHistory').click();else if(f==='tasks')guide.showModal();else openCut(f)});
   if(!dialog.open)dialog.showModal();$('rows').scrollTop=0
  }
 
+ // Keep the running editor under the library. Its iframe owns unsaved edits.
+ function editorHash(){
+  if(!$('mtApp')?.open)return '';
+  const doc=$('mtApp').querySelector('iframe').contentDocument;
+  return doc?.querySelector('#toolbox[open] #vscript')?'#voices':'#multitrack'
+ }
+ function restoreHash(){
+  if(guide.open||dialog.open)return;
+  const hash=editorHash();
+  if(hash!==location.hash)history.replaceState(history.state,'',location.pathname+location.search+hash)
+ }
+ for(const d of [dialog,guide])d.addEventListener('close',()=>{
+  if(['#sounds','#lists','#tasks','#entries'].includes(location.hash))restoreHash()
+ });
+ window.addEventListener('load',()=>$('mtApp')?.addEventListener('close',()=>{
+  if(!$('mtApp').open&&['#voices','#multitrack'].includes(location.hash))restoreHash()
+ }));
+ window.addEventListener('message',e=>{
+  if(e.data?.kind==='mulight-voice-closed'&&e.source===$('mtApp')?.querySelector('iframe').contentWindow&&location.hash==='#voices')restoreHash()
+ });
  function route(){
   const k=location.hash;
   if(!['#sounds','#tasks','#lists','#entries','#voices','#multitrack',''].includes(k))return;
-  if(document.querySelector('dialog[open]:not(.mlDialog)'))return;
+  if(document.querySelector('dialog[open]:not(.mlDialog):not(#mtApp)'))return;
+  const editing=$('mtApp')?.open;
+  if(editing&&k){
+   const view=k==='#voices'?'voice':k==='#multitrack'?'new':'cover';
+   if(!openCut(view)){restoreHash();return}
+  }
   if(guide.open&&k!=='#tasks')guide.close();
   if(dialog.open&&!['#sounds','#lists','#entries'].includes(k))dialog.close();
   if(k==='#sounds')show(3);
   if(k==='#tasks'&&!guide.open)$('startAuto').click();
   if(k==='#lists')show(0);
   if(k==='#entries')show(4);
-  if(k==='#voices')openCut('voice');
-  if(k==='#multitrack')openCut('new')
+  if(!editing&&k==='#voices')openCut('voice');
+  if(!editing&&k==='#multitrack')openCut('new')
  }
  window.addEventListener('load',route);
  window.addEventListener('hashchange',route)
 })();
-</script></body></html>
+</script><style id="mlHistoryStyle">
+body.intro #introTools:has(#openHistory){grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#introTools #openHistory{border-color:#634636;background:linear-gradient(115deg,#2c231f,#1b1b1e);color:#ffac80}
+#introTools #openHistory i{background:#422f25;color:#ffac80}
+#introTools #openHistory svg{fill:none;stroke:currentColor;stroke-width:1.7}
+#introTools #openHistory:hover{border-color:#ff9b62}
+#mlHistory{width:min(850px,95vw);height:min(740px,90dvh);padding:0;border:1px solid #393a3d;border-radius:18px;box-shadow:0 24px 120px #000b;color:#f4f4f4;background:#17181b;overflow:hidden}
+#mlHistory[open]{display:flex;flex-direction:column}
+#mlHistory::backdrop{background:#050608c9;backdrop-filter:blur(8px)}
+#mlHistory .hl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#mlHistory .ht{padding:24px 26px 17px;border-bottom:1px solid #303136}
+#mlHistory h2{margin:4px 0 5px;font-size:25px;letter-spacing:.02em}
+#mlHistory .fine{color:#aaacb2;font-size:13px}
+#mlHistory button,#mlHistory a,#mlHistory input{border:1px solid #393a40;border-radius:8px;background:#222328;color:#f0efed;padding:9px 13px;line-height:1.35;font:inherit}
+#mlHistory button:hover,#mlHistory a:hover{background:#393435;border-color:#945e43}
+#mlHistory input{background:#101114;min-width:100px;flex:1}
+#mlHistory .hl small{font:600 11px/1.3 Consolas,monospace;letter-spacing:1.8px;color:#ff9e6a}
+#mlHistory .push{margin-left:auto}
+#mlHistory .items{overflow:auto;min-height:0;overscroll-behavior:contain;padding:0 26px 16px;scrollbar-width:thin;scrollbar-color:#44464a transparent}
+#mlHistory .unit{padding:18px 0;display:flex;align-items:center;gap:15px;flex-wrap:wrap;border-bottom:1px solid #303136}
+#mlHistory .unit:last-child{border:0}
+#mlHistory .still{width:122px;aspect-ratio:16/9;background:linear-gradient(125deg,#332821,#101114);font:18px Consolas,monospace;color:#ffae7b;display:grid;place-items:center;overflow:hidden;border-radius:7px}
+#mlHistory .still img{width:100%;height:100%;object-fit:cover;min-height:0}
+#mlHistory .hinfo{flex:1;min-width:156px}
+#mlHistory .hinfo>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mlHistory .hinfo b{font-size:16px;margin:2px 0}
+#mlHistory .phase{font-size:12px;color:#b7b9bf}
+#mlHistory [data-phase=running],#mlHistory [data-phase=review]{color:#a8e89c}
+#mlHistory [data-phase=error]{color:#ff9b79}
+#mlHistory .jump{color:#ffb789;background:#31261f;border-color:#564235}
+#mlHistory .emptyLog{padding:38px 0;color:#b9bac1;line-height:1.8}
+#mlHistory .archiveLog{flex-basis:100%;max-height:240px;overflow:auto;font-size:13px;white-space:pre-wrap;margin:0;padding:14px;background:#101115;border-radius:8px}
+#mlHistory video{height:auto;max-height:34vh;flex-basis:100%}
+@media(max-width:1090px){body.intro #introTools:has(#openHistory){grid-template-columns:repeat(2,minmax(0,1fr))}body.intro #introTools:has(#openHistory) button{display:flex;padding:14px;gap:12px}body.intro #introTools i{margin:0}}
+@media(max-width:600px){#mlHistory .ht{padding:15px}#mlHistory .items{padding:0 15px}#mlHistory .hl{gap:7px}#mlHistory .unit{gap:9px}#mlHistory .still{width:89px}#mlHistory .hinfo{min-width:calc(100% - 100px)}#mlHistory .fine{font-size:12px}#mlHistory .unit .hl{width:100%;justify-content:flex-end}#mlHistory h2{font-size:21px}}
+@media(max-width:525px){body.intro #introTools:has(#openHistory){grid-template-columns:1fr;gap:8px}body.intro #introTools:has(#openHistory) button{padding:10px 14px}}
+#mlHistory{inset:0;margin:auto;height:fit-content;max-height:min(760px,88dvh);min-height:min(305px,70dvh)}
+#mlHistory .ht{flex:none}
+#mlHistory .items{scrollbar-gutter:stable}
+#mlHistory .hinfo b{line-height:1.55}
+#mlHistory .still img{display:block}
+#mlHistory .phase{font-variant-numeric:tabular-nums}
+#mlHistory .archiveLog{overflow-wrap:anywhere}
+#mlHistory .ht small:focus{outline:0}
+@media(max-width:740px){
+ #mlHistory .items{scrollbar-gutter:auto}
+ #mlHistory .unit .hl{width:auto;gap:6px}
+ #mlHistory .unit .hl a:not(.jump){display:none}
+ #mlHistory .hinfo{min-width:0}
+ #mlHistory .unit .jump{font-size:13px;padding:9px}
+ #mlHistory .still{width:95px}
+}
+@media(max-width:495px){
+ #mlHistory .unit{gap:10px}
+ #mlHistory .unit .jump{font-size:12px;padding:9px 8px}
+ #mlHistory .still{width:72px;aspect-ratio:1.22}
+ #mlHistory .hinfo b{font-size:14px}
+ #mlHistory .phase,#mlHistory .fine{font-size:11px}
+ #mlHistory .ht button{font-size:12px;padding:9px}
+ #mlHistory input{font-size:13px;padding:9px;min-width:86px}
+ #mlHistory .hl small{font-size:10px;letter-spacing:1px}
+}
+@media(max-width:380px){#mlHistory .still{display:none}}
+@media(max-width:430px){body:not(.intro) header .brand img.ml-sign{--ml-size:86px}body:not(.intro) .actions{gap:6px}body:not(.intro) #download{font-size:12px;padding:0 8px}body:not(.intro) #download svg{display:none}}
+</style>
+<dialog id="mlHistory" aria-labelledby="mlHistoryTitle">
+ <div class="ht"><div class="hl"><small tabindex="-1" autofocus>MULIGHT　 /　 MONITOR</small><button id="histClose" class="push">← 返回首页</button></div>
+ <h2 id="mlHistoryTitle">制作监看</h2>
+ <div id="histDesc" class="fine" role="status"></div>
+ <div class="hl" style="margin-top:16px"><input id="histQuery" type="search" aria-label="搜索工程" placeholder="搜索工程名或文件夹"><button id="histRefresh">刷新</button><button id="histPick">选择工程目录</button></div></div>
+ <div id="histRows" class="items"></div>
+ <input id="histDir" type="file" webkitdirectory multiple hidden>
+</dialog>
+<script>
+(()=>{
+ const el=id=>document.getElementById(id),box=el('mlHistory'),list=el('histRows'),input=el('histQuery'),desc=el('histDesc');
+ const panel=document.body.id==='localStudio',served=/^\/[0-9a-f]{40}\/projects\/[0-9a-f]{24}\//.test(location.pathname)&&location.hostname==='127.0.0.1';
+ const labels={done:'已完成',running:'制作中',archive:'旧工程',review:'待复核',error:'已暂停'};
+ const obj=(tag,parent,txt,cls)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt)n.textContent=txt;parent.append(n);return n};
+ let rows=[],source=panel?'panel':'folder',request=0,last='',link='',timer;
+ function release(){list.querySelectorAll('video').forEach(v=>v.pause());if(link)URL.revokeObjectURL(link);link=''}
+ function paint(){
+  release();list.replaceChildren();
+  const q=input.value.toLowerCase().trim(),filtered=rows.filter(x=>(x.title+' '+x.folder).toLowerCase().includes(q));
+  const n=rows.filter(x=>x.phase==='running').length;
+  desc.textContent=(source==='panel'?'当前工作区':'本机目录')+'　/　'+rows.length+' 个工程'+(n?'　·　'+n+' 个制作中':'')+(source==='folder'?'　·　仅在本机读取，不上传文件':'');
+  if(!filtered.length)obj('div',list,q?'没有匹配的工程。':source==='panel'?'此工作区还没有剪辑工程。可以请 Codex 开始剪辑，或选择其他工程目录。':'选择包含「制作状态.json」或「工程.json」的工程文件夹，也可以选择整个 outputs 目录。','emptyLog');
+  for(const row of filtered){
+   const item=obj('div',list,'','unit'),photo=obj('div',item,'','still'),info=obj('div',item,'','hinfo'),actions=obj('div',item,'','hl');
+   const base='projects/'+row.id+'/';
+   if(row.cover){const img=obj('img',photo);img.alt='';img.loading='lazy';img.src=base+'media/'+row.cover}
+   else photo.textContent='M / '+String(row.rev||0).padStart(2,'0');
+   const dt=new Date(row.updated),date=(dt.getFullYear()===new Date().getFullYear()?dt.getMonth()+1+'/'+dt.getDate():dt.toLocaleDateString('zh-CN'))+' '+dt.toTimeString().slice(0,5);
+   const status=obj('span',info,(labels[row.phase]||'旧工程')+'　·　'+date+(row.rev?'　·　V'+row.rev:''),'phase');status.dataset.phase=row.phase;
+   obj('b',info,row.title).title=row.folder;
+   obj('span',info,(row.seconds?row.seconds+' 秒　·　':'')+(row.count?row.count+' 条制作记录':'无历史日志'),'fine').title=row.message||'';
+   if(source==='panel'){
+    if(row.review)obj('a',actions,'审片').href=base+'审片台.html';
+    if(row.edit)obj('a',actions,'多轨').href=base+'沐光剪辑台.html';
+    const go=obj('a',actions,row.phase==='running'?'实时监看 →':'查看监看 →','jump');go.href=base;go.ariaLabel='查看监看 '+row.title
+   }else{
+    const b=obj('button',actions,'查看记录','jump');
+    b.onclick=()=>{
+     if(item.querySelector('pre')){release();item.querySelectorAll('pre,video').forEach(x=>x.remove());return}
+     release();list.querySelectorAll('pre,video').forEach(x=>x.remove());
+     if(row.movie){const v=obj('video',item);v.controls=true;v.src=link=URL.createObjectURL(row.movie)}
+     obj('pre',item,row.log.slice().reverse().map(x=>x[0]+'    '+x[1]).join('\n')||'这个工程没有保存制作日志。','archiveLog')
+    }
+   }
+  }
+ }
+ async function refresh(){
+  const id=++request;
+  try{
+   const response=await fetch('projects',{cache:'no-store'});
+   if(!response.ok)throw Error();
+   const next=await response.json();if(id!==request||!box.open)return;
+   const sig=JSON.stringify(next);
+   if(last!==sig||source!=='panel'){source='panel';rows=next;last=sig;paint()}
+  }catch{if(id===request){last='';desc.textContent='连接已断开。请在 Codex 说「打开沐光剪辑台」重新连接。'}}
+ }
+ function show(){
+  if(served){location.href='../../#monitor';return}
+  if(box.open)return;
+  if(document.querySelector('dialog[open]'))return;
+  if(panel&&location.hash!=='#monitor')history.replaceState(null,'','#monitor');
+  box.showModal();last='';input.value='';paint();
+  if(panel){refresh();timer=setInterval(()=>{if(!document.hidden&&source==='panel')refresh()},3500)}
+ }
+ el('histRefresh').hidden=!panel;el('histRefresh').onclick=()=>{last='';refresh()};
+ el('openHistory').onclick=show;
+ el('histClose').onclick=()=>box.close();box.onclose=()=>{clearInterval(timer);request++;release();if(location.hash==='#monitor')history.replaceState(null,'',location.pathname+location.search)};
+ input.oninput=paint;
+ el('histPick').onclick=()=>el('histDir').click();
+ el('histDir').onchange=async e=>{
+  const files=new Map(Array.from(e.target.files,x=>[x.webkitRelativePath,x])),dirs=new Set();
+  for(const k of files.keys())if(/\/(制作状态|工程)\.json$/.test(k)&&!k.includes('/revisions/'))dirs.add(k.slice(0,k.lastIndexOf('/')));
+  const read=async k=>{try{const f=files.get(k);return f&&f.size<16777216?JSON.parse(await f.text()):{}}catch{return {}}};
+  source='folder';const serial=++request;const found=[];
+  for(const dir of dirs){
+   const st=await read(dir+'/工程.json'),d=await read(dir+'/制作状态.json');
+   if(st?.format!=='MU2'&&!Array.isArray(d?.history))continue;
+   const log=Array.isArray(d?.history)?d.history.filter(x=>Array.isArray(x)&&typeof x[1]==='string'):[];
+   const rev=Number(st?.rev||d?.rev||0),folder=dir.split('/').pop();
+   found.push({folder,title:st?.title||folder,updated:(files.get(dir+'/制作状态.json')||files.get(dir+'/工程.json')).lastModified,rev,phase:d?.phase||'archive',seconds:d?.duration,count:log.length,log,movie:files.get(dir+'/revisions/v'+String(rev).padStart(3,'0')+'/预览.mp4')})
+  }
+  e.target.value='';if(serial===request){rows=found.sort((a,b)=>b.updated-a.updated);input.value='';paint()}
+ };
+ if(panel){
+  const route=()=>{if(location.hash==='#monitor')show();else if(box.open)box.close()};
+  window.addEventListener('load',route);window.addEventListener('hashchange',route);
+  let event=null,busy=false;
+  async function follow(){
+   if(document.hidden||busy)return;
+   busy=true;
+   try{
+    const r=await fetch('follow',{cache:'no-store'});if(!r.ok)return;
+    const x=await r.json(),prior=event;event=x.event||'';
+    if(prior===null||!event||prior===event||!/^[0-9a-f]{24}$/.test(x.id))return;
+    if(document.body.classList.contains('intro')&&!document.querySelector('dialog[open],details[open]')&&!location.hash&&!document.hidden)location.assign('projects/'+x.id+'/')
+   }catch{}finally{busy=false}
+  }
+  follow();setInterval(follow,1250)
+ }
+})();
+</script>
+
+</body></html>

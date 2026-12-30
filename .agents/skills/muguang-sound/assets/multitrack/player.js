@@ -110,6 +110,25 @@ document.addEventListener('keydown',e=>{
  if(action==='home')seek(0);else if(action==='esc'){if(drag)finishDrag(true);else if(playing)stop();else select('')}else $(action).click()
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&rec){$('abort').click();tell('已停止导出，请保持窗口在前台以免丢帧')}});
+// The local Codex host and its srcdoc share an origin. Switch views in place.
+let voiceDraft=null;
+window.mulightView=view=>{
+ const box=$('toolbox'),voice=box.open&&$('vscript');
+ if(busy||rec||drag||$('confirm').open||$('muLayers').open||$('wait').open||(box.open&&!voice))return false;
+ stop();$('vlisten')?.pause();
+ if(view==='voice'&&!voice){
+  voiceRoom(voiceDraft?.pid===doc.pid?voiceDraft.text:'');
+  voiceDraft=null
+ }
+ if(view==='new'&&voice){
+  voiceDraft={pid:doc.pid,text:voice.value};
+  closeTool()
+ }
+ return true
+};
+$('toolbox').addEventListener('close',()=>{
+ if(!$('toolbox').open&&$('vscript'))parent.postMessage({kind:'mulight-voice-closed'},'*')
+});
 window.addEventListener('message',e=>{if(e.source!==parent)return;
  if(e.data?.kind==='load-mulight-file'&&e.data.file instanceof File)openFile(e.data.file);
  if(e.data?.kind==='show-voices')voiceRoom();

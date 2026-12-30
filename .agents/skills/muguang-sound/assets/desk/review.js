@@ -129,7 +129,12 @@ open.onclick=()=>{pause();dlg.showModal();load(seed.previous,live)};
 if(location.hash==='#review')window.addEventListener('load',()=>open.click(),{once:true});
 const homeBtn=document.createElement('button');homeBtn.textContent='返回审片';homeBtn.title='返回成片与批注';
 homeBtn.onclick=()=>{if(history.length>1&&['#review','#desk'].includes(location.hash))history.back();else location.href='审片台.html'};
-document.querySelector('.identity').prepend(homeBtn);
+const panelHome=document.querySelector('.mlPanelHome');
+if(panelHome){
+ homeBtn.textContent='审片';
+ homeBtn.onclick=()=>location.assign('审片台.html');
+ panelHome.after(homeBtn)
+}else document.querySelector('.identity').prepend(homeBtn);
 $('mlX').onclick=()=>dlg.close();dlg.onclose=()=>{stop();player.removeAttribute('src');player.load()};
 for(const id of ['mlTickets','mlHold','mlChanges'])$(id).onclick=()=>tab(id);
 $('mlA').onclick=()=>play(0,true);$('mlB').onclick=()=>play(1,true);$('mlAB').onclick=()=>play(0,true,true);

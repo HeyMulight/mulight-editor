@@ -48,13 +48,18 @@ def begin(p,launch=False):
 def emit(p,stage,msg,reset=False,**fields):
     f=p/'制作状态.json'
     doc=read_json(f) if f.is_file() and not reset else {'history':[]}
+    was_idle=doc.get('phase') in ('error','review','done')
     doc.update(fields,stage=stage,message=msg,phase=fields.get('phase','running'))
-    now=time.strftime('%H:%M:%S')
+    now=time.strftime('%Y-%m-%d %H:%M:%S')
     if not doc['history'] or doc['history'][-1][1]!=msg:
-        doc['history']=(doc['history']+[[now,msg,stage]])[-160:]
+        doc['history']=(doc['history']+[[now,msg,stage]])[-4096:]
     doc['seq']=int(doc.get('seq',0))+1
     buf=json.dumps(doc,ensure_ascii=False,allow_nan=False,separators=(',',':')).replace('<',r'\u003c').encode()
     atom(f,buf)
+    if fields.get('phase','running')=='running' and (reset or doc['seq']==1 or was_idle):
+        with contextlib.suppress(OSError,ValueError,RuntimeError):
+            from history_panel import announce
+            announce(p)
     atom(p/'制作进度.js',b'window.mlUpdate('+buf+b');')
 
 @contextlib.contextmanager
