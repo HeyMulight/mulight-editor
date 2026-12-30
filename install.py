@@ -1,0 +1,121 @@
+"""Install the offline-600 distribution. No downloads, privilege changes or project writes."""
+import argparse
+import datetime
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import uuid
+
+ROOT = Path(__file__).resolve().parent
+NAME = 'muguang-sound'
+SOURCE = ROOT/'.agents'/'skills'/NAME
+
+
+def same(a, b):
+    return a.stat().st_size == b.stat().st_size and a.read_bytes() == b.read_bytes()
+
+
+def inventory(root):
+    for f in root.rglob('*'):
+        if f.is_symlink() or getattr(f, 'is_junction', lambda: False)():
+            raise ValueError('请保留并单独检查链接目录或文件 '+str(f))
+        if f.is_file() and '__pycache__' not in f.parts:
+            yield f.relative_to(root)
+
+
+def check(skill, workspace, welcome=False):
+    env = os.environ.copy()
+    for key in ('MULIGHT_SOUND_BANK','PYTHONPATH','PYTHONHOME'):
+        env.pop(key,None)
+    cmd=[sys.executable,'-B','-X','utf8',str(skill/'scripts/bank.py')]
+    if welcome:
+        cmd.extend(['--welcome-dir',str(workspace/'outputs')])
+    result=subprocess.run(cmd,cwd=workspace,env=env,check=True,stdout=subprocess.PIPE,encoding='utf8')
+    print(result.stdout.rstrip())
+    if '600 条 WAV' not in result.stdout:raise SystemExit('完整包须通过 600 条音效校验，安装中止')
+
+
+def install_at(target, workspace):
+    if target.is_symlink() or getattr(target,'is_junction',lambda:False)():
+        raise ValueError('目标为链接，未改动。请使用项目模式。')
+    if target.resolve().is_relative_to(SOURCE) or SOURCE.is_relative_to(target.resolve()):
+        raise ValueError('请在临时目录解压，勿在原有技能中直接安装。')
+    files = list(inventory(SOURCE))
+    previous = list(inventory(target)) if target.exists() else []
+    if target.exists():
+        if not (target/'SKILL.md').is_file():
+            raise ValueError('已有同名非技能目录，未改动。')
+        if all((target/f).is_file() and same(SOURCE/f,target/f) for f in files):
+            return '现有版本完整，已复用'
+    target.parent.mkdir(parents=True,exist_ok=True)
+    stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S-')+uuid.uuid4().hex[:6]
+    stage = target.parent/('.mulight-stage-'+stamp)
+    backup = target.parent.parent/'mulight-backups'/stamp/NAME
+    for f in previous:
+        if f.parts[:2]==('assets','sounds') and (SOURCE/f).is_file() and not same(SOURCE/f,target/f):
+            raise ValueError('发现不同的同名本地音效，保留原库。'+str(f))
+    shutil.copytree(SOURCE,stage,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
+    for f in previous:
+        if not (stage/f).exists():
+            (stage/f).parent.mkdir(parents=True,exist_ok=True)
+            shutil.copy2(target/f,stage/f)
+    if not all(same(SOURCE/f,stage/f) for f in files):
+        raise OSError('复制校验未通过，原安装未变更')
+    old=target.exists()
+    if old:
+        backup.parent.mkdir(parents=True)
+        target.rename(backup)
+    try:
+        stage.rename(target)
+    except Exception:
+        if old:backup.rename(target)
+        raise
+    return '已完整备份旧版本至 '+str(backup)+'，保留额外自定义文件' if old else '新安装'
+
+
+def main():
+    if hasattr(sys.stdout,'reconfigure'):sys.stdout.reconfigure(errors='replace')
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--workspace',type=Path,default=Path.cwd(),help='输出指南的工作区根目录')
+    parser.add_argument('--project',action='store_true',help='仅安装到工作区，不访问个人安装目录')
+    opts=parser.parse_args()
+    workspace=opts.workspace.resolve()
+    if sys.version_info < (3,11):parser.error('请用 Python 3.11+，可使用 Codex 自带的 Python')
+    if not (SOURCE/'assets/sounds/pro/index.json').is_file():
+        parser.error('请使用完整的 offline-600 分支 ZIP，保留 .agents 文件夹。')
+    if not workspace.is_dir():parser.error('工作区目录不存在')
+    check(SOURCE,workspace)
+    dest=workspace/'.agents'/'skills'/NAME
+    targets=[]
+    if not opts.project:
+        codex=Path(os.environ.get('CODEX_HOME') or Path.home()/'.codex')/'skills'/NAME
+        standard=Path.home()/'.agents'/'skills'/NAME
+        user=codex if os.environ.get('CODEX_HOME') or codex.exists() else standard
+        targets.append(('个人',user))
+    if not targets or targets[0][1].resolve()!=dest.resolve():
+        targets.append(('项目',dest))
+    for label,path in targets:
+        try:
+            if path.resolve()==SOURCE and label=='项目':
+                state='复用当前完整工作区'
+            else:
+                state=install_at(path,workspace)
+        except (ValueError,PermissionError,NotADirectoryError,FileExistsError) as exc:
+            print(label+'目录未替换。',exc)
+            continue
+        print(label+'版',path,state)
+        check(path,workspace,True)
+        break
+    else:
+        print('个人和项目技能目录均未安装，当前仅可直接读取离线工作区',SOURCE/'SKILL.md')
+        check(SOURCE,workspace,True)
+        return 2
+    print('打开沐光剪辑台 https://heymulight.com/mulight-editor/')
+    print('安装后可直接说“打开沐光剪辑台”。项目版请在本工作区使用。')
+    return 0
+
+
+if __name__=='__main__':
+    raise SystemExit(main())

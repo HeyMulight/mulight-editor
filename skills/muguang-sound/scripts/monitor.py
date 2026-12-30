@@ -17,10 +17,29 @@ def atom(path,data):
 def template(p):
     atom(p/'制作监看.html',(TEMPLATES/'desk'/'monitor.html').read_bytes())
 
+def launcher(project):
+    """Bind new shortcuts to the actual skill, including a project-local installation."""
+    import sys
+    raw=(TEMPLATES/'launch.cmd').read_text('utf8')
+    here=TEMPLATES.parent/'scripts'/'muguang.py'
+    def batch(path):
+        return str(path).replace('%','%%')
+    entry=batch(here)
+    for base in here.parents:
+        if base.name=='.agents' and Path(project).resolve().is_relative_to(base.parent):
+            entry='%~dp0'+batch(os.path.relpath(here,Path(project).resolve()))
+            break
+    lines=['if exist "'+entry+'" set "ENTRY='+entry+'"',
+           'if exist "'+batch(sys.executable)+'" set "PYEXE='+batch(sys.executable)+'"']
+    raw=raw.replace('setlocal\n','setlocal DisableDelayedExpansion\n',1)
+    raw=raw.replace('if not exist "%PYEXE%"', '\n'.join(lines)+'\nif not exist "%PYEXE%"',1)
+    return raw.replace('\n','\r\n').encode('utf8')
+
+
 def begin(p,launch=False):
     template(p)
     if os.name=='nt':
-        atom(p/'启动沐光联动.cmd',(TEMPLATES/'launch.cmd').read_bytes())
+        atom(p/'启动沐光联动.cmd',launcher(p))
     emit(p,1,'已创建制作任务',reset=True)
     if launch:
         import webbrowser

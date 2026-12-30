@@ -1,8 +1,8 @@
 # 制作流程与命令
 
-在 Windows 使用 Python 3.10+，NumPy、Pillow、可编码 H.264 和 AAC 的 FFmpeg。优先试 Codex 自带 Python。FFmpeg 可在 PATH 或 C:/Program Files/ffmpeg/bin。中文字体默认微软雅黑粗体，也可设置 MULIGHT_FONT 指向本机的中文字体。可选环境变量 MULIGHT_DRAFT_DIR 指向真实的剪映草稿根目录，默认使用当前 Windows 用户的 JianyingPro 本地草稿目录。普通 --link 导入不需要 MCP、登录或付费剪辑任务。
+在 Windows 使用 Python 3.11+，NumPy、Pillow、可编码 H.264 和 AAC 的 FFmpeg。优先试 Codex 自带 Python。FFmpeg 可在 PATH 或 C:/Program Files/ffmpeg/bin。中文字体默认微软雅黑粗体，也可设置 MULIGHT_FONT 指向本机的中文字体。可选环境变量 MULIGHT_DRAFT_DIR 指向真实的剪映草稿根目录，默认使用当前 Windows 用户的 JianyingPro 本地草稿目录。普通 --link 导入不需要 MCP、登录或付费剪辑任务。
 
-以下示例以 PowerShell 在任务工作区执行。把 $skill 改成本技能实际安装位置。使用短、唯一的工程目录，保留工作副本，避免 Windows 路径过长。所有中间文件由 Codex 准备。
+以下示例以 PowerShell 在任务工作区执行。把 $skill 改成本技能实际安装位置。项目版优先指定项目中的 .agents/skills/muguang-sound，直接解压版使用 skills/muguang-sound。使用短、唯一的工程目录，保留工作副本，避免 Windows 路径过长。所有中间文件由 Codex 准备。
 
 ~~~powershell
 $skill = Join-Path $env:USERPROFILE '.codex/skills/muguang-sound'
@@ -15,7 +15,7 @@ $ML = Join-Path $skill 'scripts/muguang.py'
 
 ## 安装与监看
 
-首次使用前运行下列校验。使用已安装的音效库时，可通过 MULIGHT_SOUND_BANK 指向基础库或完整库根目录，完整库需含 pro/index.json。无需重复下载。缺失时任选一个补齐方式。--fetch 从作者维护的版本分支取回压缩包，按内置清单核对索引、说明和 WAV，校验文件散列，已存在的不同内容会被保留并提示。
+安装完成后运行无参数校验。已离线导入时优先使用现有目录，校验声音和输出清单用 --welcome。网络受限时可在 [离线安装页](https://heymulight.com/mulight-editor/#offline) 获取含 install.py、Skill 和 600 条音效的完整包。使用已安装的音效库时，可通过 MULIGHT_SOUND_BANK 指向基础库或完整库根目录，完整库需含 pro/index.json。无需重复下载。缺失时任选一个补齐方式。--fetch 从作者维护的版本分支取回压缩包，按内置清单核对索引、说明和 WAV，校验文件散列，已存在的不同内容会被保留并提示。
 
 ~~~powershell
 $bank = Join-Path $skill 'scripts/bank.py'

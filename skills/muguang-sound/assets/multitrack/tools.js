@@ -57,7 +57,7 @@ function timed(kind,index=-1){
  const entries=doc.words.map((r,i)=>({...r,i})).filter(r=>r.kind===kind).sort((a,b)=>a.at-b.at);
  panel(pack?'包装 · 画面标题':'字幕与旁白', '<label>文字<textarea id="copyText" rows="2" maxlength="4000" placeholder="'+(pack?'输入片头或章节标题':'输入字幕，按回车换行')+'">'+esc(x.text)+'</textarea></label>'+
  '<div class="choices"><label>起点 / 秒<input type="number" step=".01" id="from" value="'+(+x.at.toFixed(3))+'"></label><label>时长 / 秒<input type="number" step=".01" id="secs" value="'+(+x.d.toFixed(3))+'"></label><label>字号 / %<input type="number" id="pt" value="'+x.size+'"></label><label>位置<select id="align"><option value="20">上方</option><option value="50">居中</option><option value="85">底部</option></select></label><label>颜色<input type="color" id="ink" value="'+x.color+'"></label></div>'+
- '<div class="choices"><button class="hot" id="putText">'+(index<0?'添加到画面':'更新文字')+'</button>'+(index<0?'':'<button id="eraseText">删除</button>')+(pack?'':'<button id="subIn">导入 SRT</button><button id="subOut">导出 SRT</button><button id="narrate">导入旁白到 A1</button>')+'</div><small id="wordError">画面范围外的文字不会导出。双击时间标尺上的文字色条可编辑。</small>'+
+ '<div class="choices"><button class="hot" id="putText">'+(index<0?'添加到画面':'更新文字')+'</button>'+(index<0?'':'<button id="eraseText">删除</button>')+(pack?'':'<button id="subIn">导入 SRT</button><button id="subOut">导出 SRT</button><button id="vjump">配音库</button><button id="narrate">导入旁白到 A1</button>')+'</div><small id="wordError">画面范围外的文字不会导出。双击时间标尺上的文字色条可编辑。</small>'+
  entries.map(r=>'<div class="entry"><button data-go="'+r.at+'">'+tc(r.at)+'</button><div>'+esc(r.text)+'</div><button data-word="'+r.i+'">编辑</button></div>').join(''));
  $('align').value=x.y;
  for(const b of all('[data-word]'))b.onclick=()=>timed(kind,+b.dataset.word);
@@ -69,6 +69,7 @@ function timed(kind,index=-1){
  };
  if(index>=0)$('eraseText').onclick=()=>{saveHistory();doc.words.splice(index,1);closeTool();render()};
  if(pack)return;
+ $('vjump').onclick=()=>voiceRoom($('copyText').value.trim());
  $('narrate').onclick=()=>{closeTool();choose(1)};
  $('subOut').onclick=()=>writeFile('字幕.srt',entries.map((r,i)=>(i+1)+'\n'+srtTime(r.at)+' --> '+srtTime(r.at+r.d)+'\n'+r.text+'\n').join('\n'));
  $('subIn').onclick=()=>pickLocal('.srt',async f=>{

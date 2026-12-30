@@ -2,6 +2,7 @@
 import argparse, hashlib, json, os, tempfile, urllib.request, urllib.parse, uuid, zipfile, time, shutil
 from pathlib import Path
 import soundlib
+import urllib.error
 asset=Path(__file__).resolve().parents[1]/'assets'
 target=Path(os.environ['MULIGHT_SOUND_BANK']).expanduser().resolve() if os.getenv('MULIGHT_SOUND_BANK') else asset/'sounds'
 base=json.loads((asset/'bank.lock.json').read_text('utf8'))['files']
@@ -152,4 +153,14 @@ def main():
     if a.fetch or a.from_zip or a.from_dir or a.welcome or a.welcome_dir:
         import welcome
         welcome.generate(target,a.welcome_dir)
-if __name__=='__main__':main()
+if __name__=='__main__':
+    try:
+        main()
+    except PermissionError as e:
+        print('目录读写受限，请检查报错路径。若个人目录不可写，可使用获准的项目目录。不要覆盖原有安装。',file=sys.stderr)
+        print('离线安装 https://heymulight.com/mulight-editor/#offline',file=sys.stderr)
+        raise SystemExit(str(e))
+    except (urllib.error.URLError,TimeoutError,ConnectionError) as e:
+        print('无法下载音效包。可用浏览器下载并保留 ZIP，再运行 scripts/bank.py --from-zip "音效包路径"。',file=sys.stderr)
+        print(edition['archive'],file=sys.stderr)
+        raise SystemExit(str(e))

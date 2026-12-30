@@ -137,7 +137,7 @@ def commit(p,st,force=False):
             os.replace(scratch/f,p/f)
         shortcut=p/'启动沐光联动.cmd'
         if os.name=='nt' and not shortcut.exists():
-            shutil.copyfile(TEMPLATES/'launch.cmd',shortcut)
+            shortcut.write_bytes(monitor.launcher(p))
     if publish:
         bridge.initial(p,st,title,home())
         with staging(p) as ui:
