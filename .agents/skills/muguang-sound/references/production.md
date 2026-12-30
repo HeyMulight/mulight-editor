@@ -15,7 +15,7 @@ $ML = Join-Path $skill 'scripts/muguang.py'
 
 ## 安装与监看
 
-安装完成后运行无参数校验。已离线导入时优先使用现有目录，校验声音和输出清单用 --welcome。网络受限时可在 [离线安装页](https://heymulight.com/mulight-editor/#offline) 获取两个包。使用已安装的音效库时，可通过 MULIGHT_SOUND_BANK 指向基础库或完整库根目录，完整库需含 pro/index.json。无需重复下载。缺失时任选一个补齐方式。--fetch 从作者维护的版本分支取回压缩包，按内置清单核对索引、说明和 WAV，校验文件散列，已存在的不同内容会被保留并提示。
+安装完成后运行无参数校验。已离线导入时优先使用现有目录，校验声音和输出清单用 --welcome。网络受限时可在 [离线安装页](https://heymulight.com/mulight-editor/#offline) 获取含 install.py、Skill 和 600 条音效的完整包。使用已安装的音效库时，可通过 MULIGHT_SOUND_BANK 指向基础库或完整库根目录，完整库需含 pro/index.json。无需重复下载。缺失时任选一个补齐方式。--fetch 从作者维护的版本分支取回压缩包，按内置清单核对索引、说明和 WAV，校验文件散列，已存在的不同内容会被保留并提示。
 
 ~~~powershell
 $bank = Join-Path $skill 'scripts/bank.py'

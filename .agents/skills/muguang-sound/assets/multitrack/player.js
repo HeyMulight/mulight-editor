@@ -112,8 +112,9 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&rec){$('abort').click();tell('已停止导出，请保持窗口在前台以免丢帧')}});
 window.addEventListener('message',e=>{if(e.source!==parent)return;
  if(e.data?.kind==='load-mulight-file'&&e.data.file instanceof File)openFile(e.data.file);
+ if(e.data?.kind==='show-voices')voiceRoom();
  if(e.data?.kind==='load-new-media')addFiles(e.data.files);
  if(e.data?.kind==='request-close')$('back').click()
 });
-initTools();render();changed(false);parent.postMessage({kind:'mulight-ready'},'*');
+$('voices').onclick=()=>voiceRoom();initTools();render();changed(false);parent.postMessage({kind:'mulight-ready'},'*');
 

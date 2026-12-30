@@ -21,6 +21,8 @@ LINKS = [
     ('打开沐光剪辑台', HOME, '进入首页，选择自动剪辑或打开工程。'),
     ('新建多轨工程', HOME+'#multitrack', '从空白时间线开始，自己导入素材。'),
     ('Codex 试剪', HOME+'#codex-try', '复制试剪指令，附上自己的素材发给 Codex。'),
+    ('配音库', HOME+'#voices', '选角色、绑定个人声线、试听本地样音。'),
+    ('备用下载', HOME+'#offline', '完整离线包及 Windows EXE。'),
     ('安装或更新 Skill', HOME+'#codex', '在新电脑上复制安装指令。'),
     ('下载 Windows 桌面版', 'https://raw.githubusercontent.com/HeyMulight/mulight-editor/main/downloads/Mulight-6.1-Windows-x64.zip', '完整解压后，双击 Mulight.exe。'),
     ('在线音效库', 'https://heymulight.com/mulight-sfx/', '试听和查阅素材说明。'),
