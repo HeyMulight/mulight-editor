@@ -34,7 +34,7 @@
  btn.innerHTML=home?'<svg height="17" width="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M10 3v14M3 10h14"/></svg>新建多轨工程':'＋ 新建<span>多轨工程</span>';btn.onclick=()=>launch();
  if(home){
   $m('pick').before(btn);
-  const headline=document.querySelector('#empty .cap strong');if(headline){headline.textContent='开始你的下一条片子';headline.nextElementSibling.textContent='从空白时间线开始剪，或打开视频逐帧审片。'}
+  const headline=document.querySelector('#empty .cap strong');if(headline&&!$m('codexTitle')){headline.textContent='开始你的下一条片子';headline.nextElementSibling.textContent='从空白时间线开始剪，或打开视频逐帧审片。'}
   const row=document.createElement('button');row.id='mtMenu';row.textContent='＋　新建多轨工程';row.onclick=()=>launch();$m('local').before(row);
   const original=$m('open').onclick;
   $m('project').onclick=$m('open').onclick=()=>chooser.showModal();

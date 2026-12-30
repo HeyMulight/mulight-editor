@@ -2,9 +2,11 @@
 
 # 沐光剪辑台 6.1 · Mulight Editor
 
-打开剪辑台，点 **新建多轨工程**，直接拖入视频、原声、配乐和音效。素材在本机处理。也可以把素材和要求交给 Codex，制作带独立音轨的剪映草稿。
+**让 Codex 剪第一版，在剪映里精剪。** 给 Codex 文案或素材，拿到可继续编辑的剪映草稿。画面、人声、配乐分别成轨，单条音效可以独立调整。
 
-**[在线新建多轨工程](https://heymulight.com/mulight-editor/#multitrack)**　·　**[下载 Windows 桌面版 · x64](https://raw.githubusercontent.com/HeyMulight/mulight-editor/main/downloads/Mulight-6.1-Windows-x64.zip)**　·　[下载离线网页版](https://raw.githubusercontent.com/HeyMulight/mulight-editor/main/downloads/Mulight-6.1-Web.zip)　·　[安装 Codex Skill](#安装)　·　[校验值](downloads/SHA256SUMS.txt)
+**[用 Codex 自动剪辑](https://heymulight.com/mulight-editor/#codex)**　·　[已安装，直接看试剪指令](https://heymulight.com/mulight-editor/#codex-try)　·　[安装说明](#安装)
+
+[下载 Windows 桌面版 · x64](https://raw.githubusercontent.com/HeyMulight/mulight-editor/main/downloads/Mulight-6.1-Windows-x64.zip)　·　[在线新建多轨工程](https://heymulight.com/mulight-editor/#multitrack)　·　[下载离线网页版](https://raw.githubusercontent.com/HeyMulight/mulight-editor/main/downloads/Mulight-6.1-Web.zip)　·　[校验值](downloads/SHA256SUMS.txt)
 
 ![沐光剪辑台首页，选择本地视频、打开工程、拆解参考片或复制 Codex 安装指令](.github/home.jpg)
 
