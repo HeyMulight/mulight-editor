@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>沐光剪辑台 · 自动审片</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:28px;max-width:1580px;background:#101215;color:#ebedee;font:15px/1.6 "Microsoft YaHei",sans-serif}header,section{display:flex;align-items:center;gap:16px;flex-wrap:wrap}header{border-bottom:1px solid #32373b;padding:0 0 18px}b,time{color:#ffab77}small,#meta{color:#afb5bf}h1{font-size:24px;overflow-wrap:anywhere;margin:12px 0}h2{font-size:17px}main{display:grid;grid-template-columns:1.45fr 1fr;gap:24px}video{width:100%;aspect-ratio:16/9;background:black;border-radius:12px}article{position:sticky;top:16px;align-self:start}button,label{background:#20242b;color:inherit;border:1px solid #383e46;border-radius:9px;padding:10px 14px;cursor:pointer;font:inherit}button:hover,label:hover,button.active{border-color:#ffab77}#list button{display:block;text-align:left;width:100%;margin-bottom:10px}time{font:14px monospace;margin-right:14px}#list small{display:block;margin-top:5px}#list .error{border-color:#ea7368}section{margin:12px 0}li{padding-bottom:9px}header small{margin-left:auto}@media(max-width:850px){body{padding:13px}main{display:block}article{position:relative}}
+</style><header><b>MULIGHT　/　沐光剪辑台</b>自动审片<small>本机分析　·　每类最多列出前 20 处</small></header>
+<h1 id="name"></h1><main><article><video controls playsinline id="preview" preload="metadata"></video>
+<section><label>重新选择成片<input type="file" id="file" accept="video/*" hidden></label><button id="prev">上一帧</button><button id="next">下一帧</button><button id="replay">回放附近</button><span id="stamp"></span></section><div id="meta"></div><h2>人工复核</h2><ul id="notes"></ul></article>
+<aside><h2 id="count"></h2><div id="list"></div><button id="save">下载复核清单</button></aside></main>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id),v=$('preview'),s=data.stats,src='__FILM__';
+let mark=0,url;
+$('name').textContent=data.film;
+if(src)v.src=src;
+$('file').onchange=()=>{const f=$('file').files[0];if(f){if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);v.src=url}};
+const fmt=n=>Math.floor(n/60)+':'+(n%60).toFixed(2).padStart(5,'0');
+$('meta').textContent=[s.width+' × '+s.height,s.fps+' fps',s.frames+' 帧',s.LUFS!=null?s.LUFS+' LUFS':'',s.truePeak!=null?s.truePeak+' dBTP':'',s.changed?'两版画面差异共 '+s.changed.length+' 段':''].filter(Boolean).join('　/　');
+const seek=t=>{v.pause();v.currentTime=Math.max(0,t)};
+v.ontimeupdate=()=>$('stamp').textContent=fmt(v.currentTime);
+$('prev').onclick=()=>seek(v.currentTime-1/s.fps);$('next').onclick=()=>seek(v.currentTime+1/s.fps);
+$('replay').onclick=()=>{seek(mark-.7);v.play().catch(()=>{})};
+$('count').textContent=data.issues.length?'待查看 '+Object.values(data.counts).reduce((x,y)=>x+y,0)+' 处　·　点击定位':'未发现规则异常，仍需人工复核';
+for(const line of data.manual){const e=document.createElement('li');e.textContent=line;$('notes').append(e)}
+const rows=data.issues.concat((s.changed||[]).map(([at,end])=>({at,end,title:'版本差异',note:'点击查看不同的画面。',level:'diff'})));
+for(const row of rows){
+ const e=document.createElement('button'),time=document.createElement('time'),note=document.createElement('small');e.className=row.level;
+ time.textContent=fmt(row.at)+(row.end?' – '+fmt(row.end):'');note.textContent=row.note;
+ e.append(time,document.createTextNode(row.title),note);
+ e.onclick=()=>{document.querySelector('#list .active')?.classList.remove('active');e.classList.add('active');mark=row.at;seek(mark+.12/s.fps)};$('list').append(e)
+}
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[data.film,...rows.map(x=>fmt(x.at)+' '+x.title+' '+x.note),...data.manual].join('\n')],{type:'text/plain;charset=utf-8'}));a.download='审片复核.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+</script></html>

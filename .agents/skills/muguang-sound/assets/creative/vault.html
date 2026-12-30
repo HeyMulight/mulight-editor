@@ -1,0 +1,56 @@
+<nav id="lvTabs" aria-label="案例分类">
+ <button data-area="official">官方案例</button><button data-area="mine">我的案例</button><button data-area="reference">参考案例</button>
+ <button data-area="add" class="lvHot">＋ 收录案例</button>
+</nav>
+<div id="lvMain" hidden>
+ <div id="lvTip" role="status" hidden></div>
+ <div id="lvAdd" hidden>
+  <div id="lvDrop">
+   <strong>选择成片，自动拆解入库</strong><p>拖入一个或多个视频，或点击下方选择。支持 MP4、MOV、WebM 和本工具导出的 .mlcase 备份。</p>
+   <label class="lvHot">选择视频<input hidden multiple type="file" id="lvInput" accept="video/*,.mov,.m4v,.mp4,.webm,.mlcase"></label>
+   <button id="lvRecent" hidden>使用刚导出的成片</button>
+   <div id="lvQueue"></div>
+  </div>
+  <div class="lvForm">
+   <label>收录到<select id="lvArea"><option value="mine">我的案例</option><option value="reference">参考案例</option></select></label>
+   <label>创作模式<select id="lvMode"><option value="auto">按文件名与附件初选</option><option value="promo">商业宣传片</option><option value="talk">产品口播</option><option value="demo">软件实操演示</option></select></label>
+   <label>作品名<input id="lvName" maxlength="80" placeholder="默认用文件名，同名作品归为一组"></label>
+   <label>版本<input id="lvVersion" maxlength="56" placeholder="例如 初剪、修改后"></label>
+  </div>
+  <div id="lvSingle"><label>关联字幕、分轨或源文件<input type="file" multiple hidden id="lvAttach" accept=".srt,.vtt,.wav,.mp3,.m4a,.flac,.aac,.ogg,.mulight,.mu6,.blend,.jsx,.tsx,.js,.ts,.py,.json,.csv,.txt,.md,.mov"></label>
+   <small id="lvAttached">可选 · 单片支持 SRT、音轨、沐光工程、Blender 与 Remotion 源文件</small>
+   <textarea id="lvMemo" rows="2" maxlength="1200" placeholder="补充制作经验，例如开头为什么这样剪，返修解决了什么"></textarea>
+  </div>
+  <p id="lvPrivacy"></p><progress id="lvProgress" value="0" max="1" hidden></progress>
+  <div class="lvActions"><button id="lvStart" class="lvHot">开始拆解并入库</button><button id="lvCancel" hidden>停止</button></div>
+ </div>
+ <div id="lvShelf">
+  <div id="lvBar"><input id="lvSearch" type="search" placeholder="搜索作品、文件名或经验"><select id="lvFilter"><option value="">全部模式</option><option value="promo">商业宣传片</option><option value="talk">产品口播</option><option value="demo">软件实操演示</option></select>
+  <button id="lvArchive">旧版归档</button><small id="lvTotal"></small></div>
+  <div id="lvLayout">
+   <div id="lvList"></div>
+   <article id="lvRight">
+    <div id="lvHeader"><h3 id="lvTitle"></h3><select id="lvVersions" aria-label="选择版本"></select></div>
+    <div id="lvMetrics"></div>
+    <video id="lvMovie" controls preload="metadata" playsinline></video>
+    <small id="lvRelink" hidden>原片不可用，请重新选择对应的本地视频。<label>定位原片<input id="lvLocate" type="file" hidden accept="video/*"></label></small>
+    <div id="lvBand"><canvas id="lvWave" width="1080" height="76"></canvas></div>
+    <div id="lvMarks"></div>
+    <div class="lvActions">
+     <button id="lvUse" class="lvHot">采用这个方法</button>
+     <button id="lvEdit">编辑</button><button id="lvExport">导出拆解</button>
+     <button id="lvBackup">备份</button><button id="lvHide">归档</button>
+    </div>
+    <div id="lvEditBox" hidden>
+     <div class="lvForm"><label>名称<input id="lvEditTitle" maxlength="80"></label>
+     <label>模式<select id="lvEditMode"><option value="promo">商业宣传片</option><option value="talk">产品口播</option><option value="demo">软件实操演示</option></select></label>
+     <label>版本<input id="lvEditVersion" maxlength="80"></label>
+     <label>分类<select id="lvEditArea"><option value="mine">我的案例</option><option value="reference">参考案例</option></select></label></div>
+     <textarea rows="3" id="lvEditMemo" maxlength="1200" placeholder="制作心得、改动与结论"></textarea>
+     <div class="lvActions"><button id="lvSave">保存修改</button><button id="lvDelete">移除该版本</button></div>
+    </div>
+    <div id="lvNotes"></div>
+   </article>
+  </div>
+ </div>
+</div>

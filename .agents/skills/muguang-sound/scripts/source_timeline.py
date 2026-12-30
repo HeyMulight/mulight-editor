@@ -16,8 +16,60 @@ def number(x, low, high, whole=False):
         raise ValueError('无效的帧数或参数 '+repr(x))
     return x
 
-def build(plan, target):
-    data=json.loads(plan.read_text('utf-8-sig'))
+def creative(data, plan, rows, clips):
+    """Translate approved frame cues to the same fields used by the editor."""
+    cfg=data.get('creative',{})
+    if not isinstance(cfg,dict):
+        raise ValueError('创作模式设置无效')
+    mode=cfg.get('mode')
+    if mode not in (None,'promo','talk','demo'):
+        raise ValueError('创作模式无效')
+    words=[]
+    for cue in data.get('words',[]):
+        kind=cue.get('kind','captions')
+        text=cue['text']
+        if kind not in ('captions','pack') or not isinstance(text,str) or not 0<len(text)<=4000:
+            raise ValueError('字幕或标题无效')
+        frames=number(cue['frames'],1,2592000,True)
+        at=number(cue['start'],0,2592000-frames,True)/30
+        label=kind=='pack'
+        words.append(dict(text=text,kind=kind,at=at,d=frames/30,color='#ffffff',
+                          size=6.8 if label else 4.6,y=20 if label else 85))
+    if len(words)>15000:
+        raise ValueError('字幕数量超出上限')
+    end=round(max(x['at']+x['d'] for x in clips+words)*30)
+    key=cfg.get('ending','none')
+    names={'editor':'沐光剪辑台','lab':'沐光实验室','sfx':'沐光音效库'}
+    meta=dict(mode=mode,at=0,body=end/30,ending=key,endingFile='')
+    if cfg.get('caseId'):meta['caseId']=cfg['caseId']
+    if key=='none':
+        return words,meta
+    if key=='custom':
+        card=cfg['card']
+        source=(plan.parent/card['file']).resolve(strict=True)
+        if not source.is_file() or source.suffix.lower() not in ('.mov','.mp4','.m4v','.webm'):
+            raise ValueError('请选择本地片尾视频')
+        frames=number(card['frames'],1,2592000,True)
+        sound=card['audio']
+        if type(sound) is not bool:
+            raise ValueError('请标注片尾是否有声音')
+        name=meta['endingFile']=source.name
+    elif key in names:
+        source=(Path(__file__).resolve().parents[1]/'assets'/'creative'/(key+'.mp4')).resolve(strict=True)
+        frames,sound,name=120,True,names[key]+' · 品牌片尾.mp4'
+    else:
+        raise ValueError('片尾选项无效')
+    if end+frames>2592000 or source in rows:
+        raise ValueError('请核对时长，片尾素材无需在正文重复指定')
+    rows[source]=dict(id=uid(),name=name,size=source.stat().st_size,
+                      type=mimetypes.guess_type(name)[0] or 'video/mp4')
+    for track in ([0,3] if sound else [0]):
+        clips.append(dict(id=uid(),file=rows[source]['id'],l=track,at=end/30,d=frames/30,
+                          off=0,db=0,fi=0,fo=0,brandEnd=True,endKey=key))
+    return words,meta
+
+def build(plan, target, data=None):
+    if data is None:data=json.loads(plan.read_text('utf-8-sig'))
     rows={}
     clips=[]
     title=data['title']
@@ -49,10 +101,18 @@ def build(plan, target):
         clips.append(c)
         if linked:
             clips.append(dict(c,id=uid(),l=1))
-    if not last or len(rows)>4000 or len(clips)>50000:
+    if not last:
+        raise ValueError('需要至少一段画面')
+    ratio=data.get('ratio','auto')
+    if ratio not in ('auto','16:9','9:16','4:5','1:1'):
+        raise ValueError('不支持此画幅')
+    words,meta=creative(data,plan,rows,clips)
+    if len(rows)>4000 or len(clips)>50000:
         raise ValueError('需要至少一段画面，素材上限 4000，片段上限 50000')
-    doc=dict(pid=uid(),title=title,ratio='auto',quality=1080,clips=clips,words=[],notes=[],
+    doc=dict(pid=uid(),title=title,ratio=ratio,quality=1080,clips=clips,words=words,notes=[],
              tracks=[dict(lock=False,solo=False,mute=False) for _ in range(4)])
+    if 'creative' in data:
+        doc['creative']=meta
     raw=json.dumps(dict(format='MULIGHT-TIMELINE-1',doc=doc,rows=list(rows.values()),pos=0,zoom=1),
                    separators=(',',':'),allow_nan=False,ensure_ascii=False).encode()
     if len(raw)>16777216:

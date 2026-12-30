@@ -101,7 +101,8 @@ async function exportOffline({w,h}){
   await enc.flush();if(cancel)return;
   if(failure||!cfg||samples.length!==n||samples.some((x,i)=>x.ts!==Math.round(i*1e6/fps)))throw failure||Error('视频帧校验未通过');
   const blob=movie(samples,cfg,w,h,audio.list,audio.aac);
-  saveAs(blob,title()+'-'+w+'x'+h+(audio.aac?'.mp4':'.mov'));tell('已生成 '+w+' × '+h+' · '+n+' 帧')
+  const saveName=title()+'-'+w+'x'+h+(audio.aac?'.mp4':'.mov');
+  saveAs(blob,saveName);window.dispatchEvent(new CustomEvent('mulight-export-ready',{detail:{blob,name:saveName}}));tell('已生成 '+w+' × '+h+' · '+n+' 帧')
  }catch(e){if(!cancel)issue('未导出成片',e.message)}
  finally{if(enc&&enc.state!=='closed')enc.close();done();lastVideo='';seek(before)}
 }
