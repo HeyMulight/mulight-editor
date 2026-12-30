@@ -25,7 +25,7 @@ def inventory(root):
             yield f.relative_to(root)
 
 
-def check(skill, workspace, welcome=False):
+def check(skill, workspace, welcome=False, *, quiet=False):
     env = os.environ.copy()
     for key in ('MULIGHT_SOUND_BANK','PYTHONPATH','PYTHONHOME'):
         env.pop(key,None)
@@ -33,7 +33,7 @@ def check(skill, workspace, welcome=False):
     if welcome:
         cmd.extend(['--welcome-dir',str(workspace/'outputs')])
     result=subprocess.run(cmd,cwd=workspace,env=env,check=True,stdout=subprocess.PIPE,encoding='utf8')
-    print(result.stdout.rstrip())
+    if not quiet:print(result.stdout.rstrip())
     if '600 条 WAV' not in result.stdout:raise SystemExit('完整包须通过 600 条音效校验，安装中止')
 
 
@@ -79,7 +79,9 @@ def main():
     if hasattr(sys.stdout,'reconfigure'):sys.stdout.reconfigure(errors='replace')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--workspace',type=Path,default=Path.cwd(),help='输出指南的工作区根目录')
-    parser.add_argument('--project',action='store_true',help='仅安装到工作区，不访问个人安装目录')
+    scope=parser.add_mutually_exclusive_group()
+    scope.add_argument('--global',dest='user_only',action='store_true',help='全局安装到当前用户的技能目录，失败时不改装到项目')
+    scope.add_argument('--project',action='store_true',help='仅安装到工作区，不访问个人安装目录')
     parser.add_argument('--codex',action='store_true',help='为 Codex 内置浏览器启动本机面板')
     opts=parser.parse_args()
     workspace=opts.workspace.resolve()
@@ -87,15 +89,15 @@ def main():
     if not (SOURCE/'assets/sounds/pro/index.json').is_file():
         parser.error('请使用完整的 offline-600 分支 ZIP，保留 .agents 文件夹。')
     if not workspace.is_dir():parser.error('工作区目录不存在')
-    check(SOURCE,workspace)
+    check(SOURCE,workspace,quiet=opts.codex)
     dest=workspace/'.agents'/'skills'/NAME
     targets=[]
     if not opts.project:
         codex=Path(os.environ.get('CODEX_HOME') or Path.home()/'.codex')/'skills'/NAME
         standard=Path.home()/'.agents'/'skills'/NAME
         user=codex if os.environ.get('CODEX_HOME') or codex.exists() else standard
-        targets.append(('个人',user))
-    if not targets or targets[0][1].resolve()!=dest.resolve():
+        targets.append(('全局（当前用户）' if opts.user_only else '个人',user))
+    if not opts.user_only and (not targets or targets[0][1].resolve()!=dest.resolve()):
         targets.append(('项目',dest))
     for label,path in targets:
         try:
@@ -103,21 +105,32 @@ def main():
                 state='复用当前完整工作区'
             else:
                 state=install_at(path,workspace)
-        except (ValueError,PermissionError,NotADirectoryError,FileExistsError) as exc:
+        except (ValueError,OSError) as exc:
             print(label+'目录未替换。',exc)
             continue
-        print(label+'版',path,state)
-        check(path,workspace,True)
+        check(path,workspace,not opts.codex,quiet=opts.codex)
         break
     else:
+        if opts.user_only:
+            print('全局安装未完成。未改装到当前项目。请检查以上错误，处理后重试。如只需当前项目，可另选 --project。')
+            return 2
+        if opts.project:
+            print('项目安装未完成。未修改个人技能目录。')
+            return 2
         print('个人和项目技能目录均未安装，当前仅可直接读取离线工作区',SOURCE/'SKILL.md')
         check(SOURCE,workspace,True)
         return 2
     if opts.codex:
         env=os.environ.copy()
         for k in ('MULIGHT_SOUND_BANK','PYTHONPATH','PYTHONHOME'):env.pop(k,None)
-        subprocess.run([sys.executable,'-B','-X','utf8',str(path/'scripts/codex_studio.py'),'--start','--workspace',str(workspace)],env=env,cwd=workspace,check=True)
-    print('在 Codex 中按装好的 SKILL.md 打开 CODEX_PANEL 对应的内置剪辑台，展示七项任务和五份清单。项目版请在本工作区使用。')
+        result=subprocess.run([sys.executable,'-B','-X','utf8',str(path/'scripts/codex_studio.py'),'--start','--installed','--workspace',str(workspace)],env=env,cwd=workspace)
+        if result.returncode:
+            print(label+'版',path,state)
+            print('Skill 已就位，但本机面板未启动。请检查上方错误。')
+            return result.returncode
+    print(label+'版',path,state)
+    if opts.codex:
+        print('在 Codex 内置浏览器打开 CODEX_PANEL。回复从本机链接开始，保留七项任务和五份清单的链接。')
     return 0
 
 

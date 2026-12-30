@@ -91,7 +91,28 @@ def make_rows(root):
     return rows
 
 
-def generate(root, parent=None, *, reuse=False, checked=None):
+def panel_lines(url, count, pending, installed=False):
+    title='沐光剪辑台已安装完成' if installed else '沐光剪辑台已就绪'
+    if pending:title='沐光剪辑台 · 还有项目待检查'
+    draft='剪映草稿目录待检查' if '剪映草稿目录' in pending else '剪映草稿目录已识别'
+    lines=[f'**[🎬 打开沐光剪辑台 · Codex 工作区]({url})**',
+           f'[多轨精剪]({url}#multitrack) · [配音库]({url}#voices) · [音效库]({url}#sounds)',
+           f'[七项任务]({url}#tasks) · [我的清单]({url}#lists)',
+           f'### 🎬 {title}', f'{count} 条专业音效已校验，{draft}。']
+    if pending:lines.append('待检查项目包括'+'、'.join(pending)+'。')
+    lines.extend('①②③④⑤⑥⑦'[i]+' '+s for i,s in enumerate(OPTIONS))
+    lines.append('**直接上传素材，就可以开始了。**')
+    return lines
+
+
+def checklist_lines(guide, count):
+    from urllib.parse import quote
+    labels=['安装验收清单','功能清单','常用指令清单',f'{count} 条音效素材清单','使用入口清单']
+    return ['### 📋 五份清单']+[f'- [{label}]({quote((guide/name).as_posix(),safe="/:")})'
+                            for label,name in zip(labels,NAMES)]
+
+
+def generate(root, parent=None, *, reuse=False, checked=None, panel_url=None):
     """Call only after bank.verify. Write to a new folder even on repeated installs."""
     rows = make_rows(root)
     checks = checked or check_environment(rows)
@@ -108,8 +129,17 @@ def generate(root, parent=None, *, reuse=False, checked=None):
         None,
         ['在 Codex 里说「打开沐光剪辑台」「打开多轨时间线」「打开配音库」，或直接发素材。','## 其他入口']+[f'- [{name}]({url})　{note}' for name,url,note in LINKS]
     ]
+    links=LINKS
+    if panel_url:
+        local=panel_lines(panel_url,len(rows),pending)
+        shortcuts=['### 📋 五份清单']+[
+            f'- [{label}]({target})' for label,target in zip(
+            ['安装验收清单','功能清单','常用指令清单',f'{len(rows)} 条音效素材清单','使用入口清单'],
+            [*NAMES[:4],panel_url+'#entries'])]
+        text[4]=local+shortcuts+['在面板选好自动剪辑任务后，回到对话发送「按所选任务开始」和素材。','这些链接仅限本机使用。空闲两小时后，在 Codex 里说「打开沐光剪辑台」获取新入口。请勿公开转发。']+text[4][1:]
+        links=[('打开沐光剪辑台 · Codex 工作区',panel_url,'仅限本机，失效时请在 Codex 里说「打开沐光剪辑台」。')]+LINKS
     template = (SKILL/'assets/welcome.html').read_text('utf8')
-    payload = dict(title=title,summary=result,checks=checks,actions=ACTIONS,rows=rows,links=LINKS,files=NAMES)
+    payload = dict(title=title,summary=result,checks=checks,actions=ACTIONS,rows=rows,links=links,files=NAMES)
     logo = base64.b64encode((SKILL/'assets/branding/logo.png').read_bytes()).decode()
     page = template.replace('__LOGO__',logo).replace('__GUIDE__',json.dumps(payload,ensure_ascii=False).replace('<',r'\u003c'))
     folder = Path(parent or 'outputs').resolve()
@@ -137,8 +167,10 @@ def generate(root, parent=None, *, reuse=False, checked=None):
                 writer.writerow(HEAD)
                 writer.writerows(rows)
         else:
-            (dest/name).write_text('\n\n'.join(['# '+Path(name).stem[3:],top]+lines)+'\n',encoding='utf8')
+            header=[] if panel_url and name==NAMES[4] else ['# '+Path(name).stem[3:],top]
+            (dest/name).write_text('\n\n'.join(header+lines)+'\n',encoding='utf8')
     (dest/'欢迎.html').write_text(page,encoding='utf8')
+    if panel_url:return dest
     print(f'\n## {title}\n{top}\n{result}')
     for i,label in enumerate(OPTIONS):print('①②③④⑤⑥⑦'[i],label)
     print('直接上传素材，就可以开始了。')

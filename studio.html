@@ -172,7 +172,7 @@ body.intro #empty .row #newMulti{background:#ff9968;color:#21150e;border-color:#
 <path d="M-6 -9v18L9 0Z" fill="#ffb693"/></svg>
 <div class="cap"><small>MULIGHT　 /　 EDITOR　 6.1</small>
 <h1 id="codexTitle">手动剪辑与审片<br><em>从本地素材开始</em></h1>
-<span>当前为独立手动版。要用 Codex 自动剪辑，<br>请在 Codex 对话里说「打开沐光剪辑台」。</span></div><h1 id="emptyTitle">开始审片</h1><div id="emptyText">把视频拖到这里，或打开已有工程</div><div class="row"><button class="pill" id="startAuto" aria-haspopup="dialog" aria-controls="guide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z"/><path d="m7 9 3 3-3 3m6 0h4"/></svg>复制 Codex 安装指令<svg class="toGuide" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button><button class="pill white" id="pick"><i data-i="film"></i>选择视频</button><button class="pill" id="open"><i data-i="folder"></i>打开沐光工程</button></div></div>
+<span>当前为独立手动版。要用 Codex 自动剪辑，<br>请在 Codex 对话里说「打开沐光剪辑台」。</span></div><h1 id="emptyTitle">开始审片</h1><div id="emptyText">把视频拖到这里，或打开已有工程</div><div class="row"><button class="pill" id="startAuto" aria-haspopup="dialog" aria-controls="guide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z"/><path d="m7 9 3 3-3 3m6 0h4"/></svg>复制全局安装指令<svg class="toGuide" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button><button class="pill white" id="pick"><i data-i="film"></i>选择视频</button><button class="pill" id="open"><i data-i="folder"></i>打开沐光工程</button></div></div>
 </div>
 <div class="transport">
 <div class="tray"><button id="prev" title="上一镜" aria-label="上一镜"><i data-i="prev"></i></button><button id="go" title="播放或暂停 · 空格"></button><button id="next" title="下一镜" aria-label="下一镜"><i data-i="next"></i></button><span class="div"></span><button id="mute" title="静音 · M"></button></div>
@@ -196,7 +196,7 @@ body.intro #empty .row #newMulti{background:#ff9968;color:#21150e;border-color:#
 <div class="guideSteps"><button id="installTab" aria-pressed="true">01　安装 Skill</button><button id="tryTab" aria-pressed="false">02　开始试剪</button><button id="offlineTab" aria-pressed="false">备用下载</button></div>
 <div id="offlineFiles" hidden><a href="https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe" download="Mulight-Setup.exe" rel="noopener" target="_blank">Windows x64 · EXE</a><a href="https://github.com/HeyMulight/mulight-editor/archive/refs/heads/offline-600.zip" target="_blank" rel="noopener">完整离线包 · ZIP</a></div>
 <p id="recipeHint"></p><textarea readonly id="recipe" aria-label="给 Codex 的指令"></textarea>
-<div class="row"><button id="switchRecipe" class="pill">看试剪指令</button><div class="spacer"></div><button id="copyRecipe" class="pill" aria-live="polite">复制 Codex 安装指令</button></div>
+<div class="row"><button id="switchRecipe" class="pill">看试剪指令</button><div class="spacer"></div><button id="copyRecipe" class="pill" aria-live="polite">复制全局安装指令</button></div>
 <div class="guideHome"><span>装好后，对 Codex 说「打开沐光剪辑台」</span><a id="guideHome" href="#copy-start">复制启动口令 <span aria-hidden="true">→</span></a></div></dialog>
 </section>
 <aside id="drawer" hidden><div class="row"><h2>审片批注</h2><div class="spacer"></div><button id="close" title="收起"><i data-i="close"></i></button></div>
@@ -325,7 +325,7 @@ $('lens').onclick=()=>$('media').click();for(let i=0;i<96;i++){let path=document
 path.setAttribute('d','M 0 -186 Q 112 -126 72 0');path.setAttribute('transform','rotate('+((i%12)*2.15+Math.floor(i/12)*45)+')');$('iris').append(path)}
 $('homeLink').onclick=$('goHome').onclick=()=>{if(versions.length&&versions[0]!==cur)load(0);else load(-1)};
 $('startRef').onclick=()=>tool('ref');$('startEdit').onclick=()=>tool('create');
-const recipes=["请从 https://github.com/HeyMulight/mulight-editor/archive/refs/heads/offline-600.zip 安装沐光剪辑台。解压检查后用 Python 3.11+ 运行包内 install.py --codex --workspace 当前工作区绝对路径，保留工程和自定义文件。按安装后的 SKILL.md 在 Codex 内置浏览器打开返回的 CODEX_PANEL 本机地址，在对话里展示实际验收结果、七个选项和五份清单。", "用 $muguang-sound 把我附上的素材剪成一版短片。保留原对白，配乐保持原速，从沐光音效库按动作配音效。用原始镜头保留可调的常规变速。交付可重开的沐光工程和剪映专业版草稿，画面、人声、配乐分轨，每条音效都能独立调整。保留已有工程，剪好打开本次多轨工程。", "请解压并检查我提供的沐光完整 ZIP，用 Python 3.11+ 运行包内 install.py --codex --workspace 当前工作区绝对路径，保留工程和自定义文件。按安装后的 SKILL.md 在 Codex 内置浏览器打开返回的 CODEX_PANEL 本机地址，在对话里展示实际验收结果、七个选项和五份清单。"];
+const recipes=["请从 https://github.com/HeyMulight/mulight-editor/archive/refs/heads/offline-600.zip 为当前用户全局安装沐光剪辑台。解压到新目录并检查源码，用 Python 3.11+ 运行包内 install.py --global --codex --workspace \"当前工作区的实际绝对路径\"。保留工程和自定义文件。全局安装失败时说明原因，不改装到项目。校验 600 条音效及剪映环境。在 Codex 内置浏览器打开并核实 CODEX_PANEL。按安装器输出回复，首行放可点击的本机入口，保留多轨、配音、音效直达链接、真实验收结果、七项任务及五份可点击清单，末尾注明安装目录。", "用 $muguang-sound 把我附上的素材剪成一版短片。保留原对白，配乐保持原速，从沐光音效库按动作配音效。用原始镜头保留可调的常规变速。交付可重开的沐光工程和剪映专业版草稿，画面、人声、配乐分轨，每条音效都能独立调整。保留已有工程，剪好打开本次多轨工程。", "请用我提供的完整 ZIP 为当前用户全局安装沐光剪辑台。解压到新目录并检查源码，用 Python 3.11+ 运行包内 install.py --global --codex --workspace \"当前工作区的实际绝对路径\"。保留工程和自定义文件。全局安装失败时说明原因，不改装到项目。校验 600 条音效及剪映环境。在 Codex 内置浏览器打开并核实 CODEX_PANEL。按安装器输出回复，首行放可点击的本机入口，保留多轨、配音、音效直达链接、真实验收结果、七项任务及五份可点击清单，末尾注明安装目录。"];
 let recipe=0;
 function guide(i){
  $('offlineFiles').hidden=i!==2;
@@ -334,7 +334,7 @@ function guide(i){
  recipe=i;$('recipe').value=recipes[i];$('recipe').scrollTop=0;
  $('recipeHint').textContent=i===2?'Windows 可直接运行备用 EXE（未签名）。使用 ZIP 时，把文件和下方指令一起交给 Codex。两个包都带 600 条音效。':i?'新开 Codex 对话，附上素材并粘贴试剪指令。剪好后，到剪映专业版的本地草稿继续精剪。':'复制后粘贴到 Codex，发送即可。下载、解压和校验交给它，按需确认系统权限。';
  $('installTab').setAttribute('aria-pressed',String(!i));$('tryTab').setAttribute('aria-pressed',String(i===1));
- $('switchRecipe').textContent=i?'看安装指令':'看试剪指令';$('copyRecipe').textContent=i===2?'复制离线指令':i?'复制试剪指令':'复制 Codex 安装指令'
+ $('switchRecipe').textContent=i?'看安装指令':'看试剪指令';$('copyRecipe').textContent=i===2?'复制离线全局指令':i?'复制试剪指令':'复制全局安装指令'
 }
 $('guideHome').onclick=async e=>{e.preventDefault();try{await navigator.clipboard.writeText('打开沐光剪辑台');$('guideHome').textContent='已复制，粘贴到 Codex'}catch{$('recipe').value='打开沐光剪辑台';$('recipe').select()}};
 $('installTab').onclick=()=>guide(0);$('tryTab').onclick=()=>guide(1);
