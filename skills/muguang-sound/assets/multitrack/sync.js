@@ -76,25 +76,43 @@ async function mediaKey(blob){
 async function inspectDraft(io){
  const files=new Map(),get=async p=>{const b=await io.read(p);files.set(p,b?new Blob([await b.arrayBuffer()]):null);return jsonOf(files.get(p))};
  const old=await get(markDraft),root=await get(rootDraft),meta=await get(metaDraft),proj=await get('Timelines/project.json');
+ if(syncState?.assisted)throw Error('界面精剪已保护，请继续在剪映核对，避免覆盖。');
  const conflict=()=>{throw Error('剪映端内容或绑定已变，已停止写入。请先核对原草稿，未覆盖剪映的改动。')};
- if(!old){if(root||meta||proj)conflict();return {old:null,files}}
+ if(!old){if(root||meta||proj||syncState?.id)conflict();return {old:null,files}}
  if(old.initializing&&old.pid===doc.pid&&isUUID(old.id)&&!proj&&(!root||await hashBlob(files.get(rootDraft))===old.hash)&&(!meta||meta.draft_id===old.app))return {old:null,files};
- if(old.pid!==doc.pid||!Number.isSafeInteger(old.rev)||!root||!meta||root.id!==old.id||meta.draft_id!==old.app||!isUUID(old.id)||await hashBlob(files.get(rootDraft))!==old.hash)conflict();
- if(meta.draft_name!==old.title||meta.draft_fold_path?.replace(/\\/g,'/')!==io.folder+'/'+folderKey())conflict();
+ if(old.pid!==doc.pid||!Number.isSafeInteger(old.rev)||!root||!meta||root.id!==old.id||!isUUID(old.id))conflict();
+ const rootHash=await hashBlob(files.get(rootDraft));
+ let protectedEdit=old.protected||rootHash!==old.hash;
+ if(protectedEdit&&!old.base)conflict();
+ if(syncState?.id&&(syncState.id!==old.id||syncState.rev!==old.rev))conflict();
+ if(old.base&&!syncState?.id)throw Error('缺少上次同步记录，请打开同步后保存的 .mulight 文件。未覆盖原草稿。');
+ const expected=io.folder+'/'+folderKey();
+ if(old.path!==expected||meta.draft_fold_path?.replace(/\\/g,'/')!==expected)conflict();
+ // Jianying may register its own app ID and the folder name on first discovery.
+ // Accept only this transition, while the exact original timeline is still intact.
+ if(old.app!==meta.draft_id||meta.draft_name!==(old.registeredName||old.title)){
+  if(rootHash!==old.hash||old.app!==old.id||old.registeredName||!isUUID(meta.draft_id)||meta.tm_draft_create!==old.created||
+     meta.tm_duration!==root.duration||![folderKey(),old.title].includes(meta.draft_name))conflict();
+  old.app=meta.draft_id;old.registeredName=meta.draft_name
+ }else if(old.metaHash&&old.metaHash!==await hashBlob(files.get(metaDraft)))protectedEdit=true;
  let nested='';
  if(proj){
   if(proj.main_timeline_id!==old.id||proj.timelines?.length!==1)conflict();
   nested='Timelines/'+old.id+'/'+rootDraft;const timeline=await get(nested);
-  if(timeline?.id!==old.id||await hashBlob(files.get(nested))!==old.hash)conflict()
+  if(timeline?.id!==old.id||await hashBlob(files.get(nested))!==rootHash)conflict()
  }
  files.set('draft_cover.jpg',new Blob([await (await io.read('draft_cover.jpg')||new Blob()).arrayBuffer()]));
+ if(old.coverHash&&old.coverHash!==await hashBlob(files.get('draft_cover.jpg')))protectedEdit=true;
+ if(protectedEdit)return {merged:await mergeEffects(io,old,root,meta,files,nested)};
  return {old,files,nested}
 }
 const isUUID=id=>typeof id==='string'&&/^[A-F0-9]{8}-(?:[A-F0-9]{4}-){3}[A-F0-9]{12}$/.test(id);
 async function applyDraft(io){
  verify(doc,assets);
- const path=io.folder+'/'+folderKey(),{old,files:previous,nested}=await inspectDraft(io);
- const {data,meta,files,id,created}=prepareDraft(io.folder,path,old);
+ const path=io.folder+'/'+folderKey(),{old,files:previous,nested,merged}=await inspectDraft(io);
+ if(merged)return merged;
+ const {data,meta,files,id,created,mapping}=prepareDraft(io.folder,path,old);
+ if(old?.registeredName)meta.draft_name=old.registeredName;
  const media={},version=(old?.rev||0)+1,content=asBlob(data),hash=await hashBlob(content);
  if(!old){
   const init=asBlob({initializing:true,id,pid:doc.pid,app:meta.draft_id,hash});
@@ -109,26 +127,13 @@ async function applyDraft(io){
   else if(present!==blob.size||old?.media?.[name]&&old.media[name]!==key)throw Error('素材标识冲突，停止覆盖原文件')
  }
  meta.draft_timeline_materials_size=total;
- const state={pid:doc.pid,id,app:meta.draft_id,created,title:title(),path,rev:version,hash,media};
+ const state={pid:doc.pid,id,app:meta.draft_id,created,title:title(),registeredName:old?.registeredName,path,rev:version,hash,media,base:await fxBase(mapping)};
  const cover=await new Promise(resolve=>dim.toBlob(resolve,'image/jpeg',.86));if(!cover)throw Error('封面读取失败');
+ state.coverHash=await hashBlob(cover);state.metaHash=await hashBlob(asBlob(meta));
  const writes=new Map([['draft_cover.jpg',cover],[rootDraft,content],[metaDraft,asBlob(meta)]]);if(nested)writes.set(nested,content);writes.set(markDraft,asBlob(state));
  wait('同步分轨 · 校验草稿','核对剪映工程 ID、片段与素材',.92);
- if(old){
-  const dir='Mulight-backups/'+Date.now()+'/';
-  for(const [p,b] of previous)if(b)await io.write(dir+p,b)
- }
- await io.check();
- for(const [p,b] of previous)if(await hashBlob(await io.read(p))!==await hashBlob(b))throw Error('写入前检测到草稿变化，已取消');
- const touched=[];
- try{
-  for(const [p,b] of writes){await io.write(p,b);touched.push(p)}
-  for(const [p,b] of writes)if(await hashBlob(await io.read(p))!==await hashBlob(b))throw Error('文件回读不一致');
-  return {...state,count:data.tracks.length,segments:data.tracks.reduce((n,t)=>n+t.segments.length,0)}
- }catch(e){
-  let failed=false;
-  for(const p of touched.reverse())if(previous.get(p))try{await io.write(p,previous.get(p))}catch{failed=true}
-  throw Error(e.message+(failed?'。请检查草稿中的 Mulight-backups 备份。':''))
- }
+ await writeChecked(io,previous,writes,!!old);
+ return {...state,count:data.tracks.length,segments:data.tracks.reduce((n,t)=>n+t.segments.length,0)}
 }
 async function commitDraft(io){
  try{
@@ -136,9 +141,9 @@ async function commitDraft(io){
   const execute=()=>applyDraft(io);
   syncState=navigator.locks?await navigator.locks.request('mulight-'+doc.pid,execute):await execute();
   refreshTools();const r=syncState;done();
-  panel(r.rev===1?'已写入剪映草稿':'已更新原剪映草稿','<p>'+esc(r.title)+' · 第 '+r.rev+' 版　'+r.count+' 轨 / '+r.segments+' 个片段</p><small>'+esc(r.path)+'</small><p>重新打开剪映，在本地草稿中查看。请保存 .mulight 工程，继续修改后再点同步。</p><button class="hot" id="saveBound">保存沐光工程</button>');
+  panel(r.patched?'已在原草稿更新 '+r.patched+' 条音效':r.rev===1?'已写入剪映草稿':'已更新原剪映草稿','<p>'+esc(r.title)+' · 第 '+r.rev+' 版　'+r.count+' 轨 / '+r.segments+' 个片段</p><small>'+esc(r.path)+'</small><p>重新打开剪映，在本地草稿中查看。请保存 .mulight 工程，继续修改后再点同步。</p><button class="hot" id="saveBound">保存沐光工程</button>');
   $('saveBound').onclick=()=>{closeTool();save()}
- }catch(e){done();issue('未完成同步',e.message)}
+ }catch(e){done();await syncIssue(e)}
 }
 async function syncDraft(){
  if(busy)return;stop();
@@ -146,5 +151,5 @@ async function syncDraft(){
  if(!doc.clips.some(c=>!c.l))return issue('请先导入画面','时间线上至少需要一个画面片段。');
  try{
   if(isShell())await commitDraft(await shellStore());else await connectBrowser()
- }catch(e){issue('未完成同步',e.message)}
+ }catch(e){await syncIssue(e)}
 }

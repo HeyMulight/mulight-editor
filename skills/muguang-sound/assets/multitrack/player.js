@@ -14,7 +14,8 @@ function paint(){
  const c=picture(),v=c?assets.get(c.file).v:null;
  if(activeVideo!==v){activeVideo?.pause();activeVideo=v}
  if(!c){lastVideo='';drawFrame(null);return}
- const t=Math.min(v.duration-.001,Math.max(0,pos-c.at+c.off));
+ if(v.playbackRate!==rateOf(c))v.playbackRate=rateOf(c);
+ const t=Math.min(v.duration-.001,Math.max(0,srcAt(c,pos-c.at)));
  if(lastVideo!==c.id||Math.abs(v.currentTime-t)>(playing?.125:.008)){
   if(Math.abs(v.currentTime-t)>.005)v.currentTime=t;
   lastVideo=c.id;v.onseeked=()=>{if(v===activeVideo)drawFrame(v)}
@@ -33,7 +34,7 @@ function schedule(start){
  for(const c of doc.clips){
   const a=assets.get(c.file),track=doc.tracks[c.l];
   if(!c.l||!a.audio||track.mute||solo&&!track.solo||c.at+c.d<=pos)continue;
-  const offset=Math.max(0,pos-c.at),when=start+Math.max(0,c.at-pos),d=Math.min(c.d-offset,a.audio.duration-c.off-offset);
+  const offset=Math.max(0,pos-c.at),when=start+Math.max(0,c.at-pos),d=Math.min(c.d-offset,(a.audio.duration-c.off)/rateOf(c)-offset);
   if(d<=0)continue;
   const amp=ctx.createGain();amp.connect(bus);
   const gain=Math.pow(10,c.db/20),envelope=t=>gain*Math.max(0,Math.min(1,c.fi?t/c.fi:1,c.fo?(c.d-t)/c.fo:1));
@@ -41,14 +42,14 @@ function schedule(start){
   const times=[c.fi,c.d-c.fo,c.fi+c.fo>c.d?c.d*c.fi/(c.fi+c.fo):c.d,c.d];
   for(const t of times.sort((x,y)=>x-y))if(t>offset&&t<=c.d)amp.gain.linearRampToValueAtTime(envelope(t),when+t-offset);
   if(a.audio.stream){
-   const el=new Audio(a.url);el.preload='auto';el.currentTime=c.off+offset;
+   const el=new Audio(a.url);el.preload='auto';el.playbackRate=rateOf(c);el.preservesPitch=false;el.currentTime=srcAt(c,offset);
    const src=ctx.createMediaElementSource(el);src.connect(amp);
-   const startTimer=setTimeout(()=>{el.currentTime=c.off+offset+Math.max(0,ctx.currentTime-when);el.play().catch(()=>tell('音轨播放失败，请检查文件编码'))},Math.max(0,(when-ctx.currentTime)*1000));
+   const startTimer=setTimeout(()=>{el.currentTime=srcAt(c,offset+Math.max(0,ctx.currentTime-when));el.play().catch(()=>tell('音轨播放失败，请检查文件编码'))},Math.max(0,(when-ctx.currentTime)*1000));
    const stopTimer=setTimeout(()=>el.pause(),Math.max(0,(when+d-ctx.currentTime)*1000));
    nodes.push({stop(){clearTimeout(startTimer);clearTimeout(stopTimer);el.pause();el.removeAttribute('src');el.load()},disconnect(){src.disconnect();amp.disconnect()}})
   }else{
    const src=ctx.createBufferSource();src.buffer=a.audio;src.connect(amp);
-   src.start(when,c.off+offset,d);nodes.push(src)
+   src.playbackRate.value=rateOf(c);src.start(when,srcAt(c,offset),d*rateOf(c));nodes.push(src)
   }
  }
 }

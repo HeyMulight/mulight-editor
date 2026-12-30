@@ -1,8 +1,9 @@
 """Small local MCP client for explicitly reviewed editor requests. No automatic sends."""
 import json, os, queue, subprocess, threading, time, uuid, hashlib
 from pathlib import Path
-from draft import read_json
-from bridge import put,app_running,require
+def require(ok, why):
+    if not ok:
+        raise ValueError(why)
 NOTICE='剪映当前只提供工程状态和剪辑任务，无法回读逐条音效。'
 class Peer:
     def __init__(self):
@@ -56,6 +57,7 @@ class Peer:
         return doc
 
 def check(peer,b):
+    from bridge import app_running
     require(app_running(),'请先在剪映中打开「'+b['title']+'」')
     s=peer.call('get_jianying_state',kind='editor')
     require(s.get('ready') and s.get('projectId')==b['app_id'] and s.get('timelineId')==b['timeline'],'当前工程或时间线不符，请先打开「'+b['title']+'」')
@@ -64,6 +66,8 @@ def check(peer,b):
     require(row and row.get('updated_at_ms'),'无法核对剪映草稿的保存时间')
     return dict(ok=True,title=b['title'],updated=row['updated_at_ms'],agent=bool(s.get('agentReady') and s.get('agentSessionReady')))
 def command(p,body,lock):
+    from bridge import put,app_running
+    from draft import read_json
     require(body.get('action') in ('inspect','send','progress'),'无此操作')
     require(lock.acquire(blocking=False),'正在处理，请稍后再查')
     try:

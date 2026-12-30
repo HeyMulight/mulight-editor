@@ -9,7 +9,7 @@ def mount(page,base=None):
     read=lambda name:(folder/name).read_text(encoding='utf-8')
     body=read('workbench.html')
     brand='data:image/png;base64,'+b64encode((assets/'branding/logo.png').read_bytes()).decode('ascii')
-    code='\n'.join(read(f+'.js') for f in ('project','mp4audio','timeline','tools','render4k','draft','sync','player'))
+    code='\n'.join(read(f+'.js') for f in ('project','mp4audio','retime','timeline','tools','render4k','draft','delta','sync','player'))
     import json
     st=assets/'studio'
     layer=(st/'studio.html').read_text('utf8').replace('/*ENGINE6*/','\n'.join((st/(n+'.js')).read_text('utf8') for n in ('film','analyze','export','editor')))

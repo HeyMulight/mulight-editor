@@ -85,7 +85,7 @@ function saveAs(blob,name){let a=document.createElement('a'),url=URL.createObjec
 function title(){return (doc.title||'未命名工程').replace(/[\\/:*?"<>|\x00-\x1F]/g,'-').slice(0,80)}
 function save(){
  stop();const files=[...assets.values()],rows=files.map(a=>({id:a.id,name:a.name,type:a.file.type,size:a.file.size}));
- const raw=new TextEncoder().encode(JSON.stringify({format:'MULIGHT-TIMELINE-1',doc,rows,pos,zoom}));if(raw.length>16777216){tell('工程记录过大，无法保存');return false}
+ const raw=new TextEncoder().encode(JSON.stringify({format:'MULIGHT-TIMELINE-1',doc,rows,pos,zoom,binding:deltaReceipt(syncState)}));if(raw.length>16777216){tell('工程记录过大，无法保存');return false}
  const size=new DataView(new ArrayBuffer(4));size.setUint32(0,raw.length,true);
  saveAs(new Blob(['MLTRACK1',size.buffer,raw,...files.map(a=>a.file)],{type:'application/octet-stream'}),title()+'.mulight');
  changed(false);$('dirty').textContent='已导出工程';tell('已发起下载，工程文件包含原始素材');return true
@@ -107,7 +107,8 @@ function verify(o,map){
  for(const c of [...o.clips].sort((x,y)=>x.at-y.at)){
   check(id(c.id)&&!seen.has(c.id)&&id(c.file)&&map.has(c.file)&&Number.isInteger(c.l)&&num(c.l,0,3)&&validMediaTrack(map.get(c.file),c.l));seen.add(c.id);
   check(num(c.at,0,limit)&&num(c.d,.001,limit-c.at+.0001)&&num(c.off,0,limit)&&num(c.db,-60,12)&&num(c.fi,0,c.d)&&num(c.fo,0,c.d)&&(!c.link||id(c.link)));
-  check(c.off+c.d<=map.get(c.file).d+.15);
+  check((c.rate===undefined||num(c.rate,.25,4))&&srcAt(c,c.d)<=map.get(c.file).d+(rateOf(c)===1?.15:.0001));
+  if(c.l>1)check(rateOf(c)===1);
   if(!c.l){check(last<=c.at+.0001);last=c.at+c.d}
  }
 }
@@ -117,7 +118,7 @@ async function restore(f){
  const prefix=new DataView(await f.slice(0,12).arrayBuffer());
  if(await f.slice(0,8).text()!=='MLTRACK1')throw Error('请选择由新建多轨工程保存的 .mulight 文件');
  const length=prefix.getUint32(8,true);if(length>16777216)throw Error('工程头部过大');
- const {rows,doc:next,pos:t,zoom:z,format}=JSON.parse(await f.slice(12,12+length).text());
+ const {rows,doc:next,pos:t,zoom:z,format,binding}=JSON.parse(await f.slice(12,12+length).text());
  if(format!=='MULIGHT-TIMELINE-1'||!Array.isArray(rows)||rows.length>4000)throw Error('无法读取此工程');
  let cursor=12+length;
  for(const r of rows){
@@ -127,7 +128,7 @@ async function restore(f){
   map.set(r.id,await readAsset(file,r.id))
  }
  if(cursor!==f.size)throw Error('工程长度不匹配');
- if(next&&!('pid' in next))next.pid=(await sha(new Uint8Array(await f.slice(12,12+length).arrayBuffer()))).slice(0,20);verify(next,map);replaceAll(next,map,Number.isFinite(t)?cap(t,0,end(next.clips)):0,Number.isFinite(z)?cap(z,.2,6):1);map=null;tell('已恢复 '+doc.clips.length+' 个片段')
+ if(next&&!('pid' in next))next.pid=(await sha(new Uint8Array(await f.slice(12,12+length).arrayBuffer()))).slice(0,20);verify(next,map);replaceAll(next,map,Number.isFinite(t)?cap(t,0,end(next.clips)):0,Number.isFinite(z)?cap(z,.2,6):1);map=null;syncState=deltaReceipt(binding)||null;refreshTools();tell('已恢复 '+doc.clips.length+' 个片段')
  }catch(e){if(map)for(const a of map.values())release(a);tell('打开失败 · '+e.message)}
  finally{done()}
 }

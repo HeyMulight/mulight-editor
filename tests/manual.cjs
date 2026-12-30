@@ -26,10 +26,10 @@ async function check(){
    doc.clips.push({...c,id:uid(),db:-3,fi:.01});
    doc.words.push({kind:'captions',at:0,d:1,size:5,y:85,color:'#abcdef',text:'Subtitle'});
    select(v.id);seek(v.d/2);command('split');render();
-   const a=await applyDraft(io);done();
+   const a=syncState=await applyDraft(io);done();
    const first=await jsonOf(await io.read(rootDraft));
    select(v.id);command('remove');doc.title='Updated';render();
-   const b=await applyDraft(await store());done();
+   const b=syncState=await applyDraft(await store());done();
    const changed=await jsonOf(await io.read(rootDraft));
    const original=await hashBlob(await io.read(rootDraft));
    let rollback=false,guard=false;

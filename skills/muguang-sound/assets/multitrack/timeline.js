@@ -16,7 +16,7 @@ function listBin(){
 }
 function wave(canvas,a,c,w){
  canvas.width=cap(Math.ceil(w),4,5000);canvas.height=66;let p=canvas.getContext('2d');p.fillStyle=colors[c.l];const arr=a.wave;if(!arr)return;
- const st=c.off/a.audio.duration*arr.length,step=c.d/a.audio.duration*arr.length/canvas.width;
+ const st=c.off/a.audio.duration*arr.length,step=c.d*rateOf(c)/a.audio.duration*arr.length/canvas.width;
  for(let x=0;x<canvas.width;x+=2){let k=Math.floor(st+x*step),r=0;for(let j=k;j<k+Math.max(1,step*2);j++)r=Math.max(r,arr[j]||0);
  const t=x/canvas.width*c.d,en=Math.min(1,c.fi?t/c.fi:1,c.fo?(c.d-t)/c.fo:1),height=Math.max(1,Math.min(65,Math.pow(r,.65)*74*en*Math.pow(10,c.db/20)));p.fillRect(x,33-height/2,1.6,height)}
 }
@@ -37,7 +37,7 @@ function drawClips(){
    el.className='block'+(c.id===selection?' on':'')+(w<24?' tiny':'');el.dataset.id=c.id;
    el.style.cssText='left:'+c.at*scale+'px;width:'+w+'px;top:calc('+rows[j]*100/slots.length+'% + 4px);height:calc('+100/slots.length+'% - 8px)';
    el.title=a.name+'　'+tc(c.at)+' – '+tc(c.at+c.d);
-   el.innerHTML='<span class="ell">'+esc(a.name)+'</span>'+(i===0?'<div class="thumb"></div>':'<canvas></canvas>')+'<em class="left" data-edge="in"></em><em class="right" data-edge="out"></em>';
+   el.innerHTML='<span class="ell">'+(rateOf(c)!==1?+rateOf(c).toFixed(3)+'× · ':'')+esc(a.name)+'</span>'+(i===0?'<div class="thumb"></div>':'<canvas></canvas>')+'<em class="left" data-edge="in"></em><em class="right" data-edge="out"></em>';
    if(!i)el.querySelector('.thumb').style.backgroundImage='url("'+a.thumb+'")';else wave(el.querySelector('canvas'),a,c,w);
    el.onpointerdown=e=>begin(e,c);lane.append(el)
   })
@@ -76,7 +76,7 @@ function inspect(){
  const number=(k,label,min,max,step=.01)=>'<label>'+label+'<input type="number" id="m-'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+Number(c[k].toFixed(3))+'"></label>';
  a.innerHTML='<strong class="ell">'+esc(assets.get(c.file).name)+'</strong><div class="row">'+number('at','起点 / 秒',0,limit)+number('d','时长 / 秒',.033,limit)+'</div>'+
  (c.l?'<label>片段音量　<b id="dbVal">'+c.db+' dB</b><input id="m-db" type="range" min="-60" max="12" step="1" value="'+c.db+'"></label><div class="row">'+number('fi','淡入 / 秒',0,c.d)+number('fo','淡出 / 秒',0,c.d)+'</div>':'')+
- (c.link?'<button id="detach">解除音画关联</button>':'')+(blocked(c)?'<p>轨道已锁定</p>':'');
+ (!c.l?speedFields(c):'')+(c.link?'<button id="detach">解除音画关联</button>':'')+(blocked(c)?'<p>轨道已锁定</p>':'');
  for(const el of a.querySelectorAll('input,button'))el.disabled=blocked(c);
  for(const key of ['at','d','fi','fo','db']){const el=$('m-'+key);if(!el)continue;
  if(key==='db')el.oninput=()=>$('dbVal').textContent=el.value+' dB';
@@ -85,10 +85,11 @@ function inspect(){
   const last=structuredClone(doc);
   if(key==='at'||key==='d'){
    for(const x of linked(c)){x[key]=round(val);normalize(x)}
-   if(c.off+c.d>assets.get(c.file).d+.02||c.d<.03||overlaps(linked(c))){doc=last;tell('请检查片段边界，画面不能重叠');return render()}
+   if(c.at<0||c.at+c.d>limit||srcAt(c,c.d)>assets.get(c.file).d+.0001||c.d<.03||overlaps(linked(c))){doc=last;tell('请检查片段边界，画面不能重叠');return render()}
   }else c[key]=cap(val,key==='db'?-60:0,key==='db'?12:c.d);
   saveHistory(last);pos=c.at;render()
  }}
+ if(!c.l)bindSpeed(c);
  if(c.link)$('detach').onclick=()=>{if(barrier(c))return;stop();saveHistory();linked(c).forEach(k=>k.link='');render()}
 }
 function render(){
@@ -119,11 +120,11 @@ function motion(e){
    const need=p-base.at-edgePos;if(Math.abs(shift-need)<dist){dist=Math.abs(shift-need);shift=round(need)}
   }
  }
- if(edge==='in')shift=cap(shift,-Math.min(base.off,base.at),base.d-1/fps);
- else if(edge==='out')shift=cap(shift,1/fps-base.d,Math.max(0,Math.floor((assets.get(c.file).d-base.off-base.d+.00001)*fps)/fps));
+ if(edge==='in')shift=cap(shift,-Math.min(base.off/rateOf(base),base.at),base.d-1/fps);
+ else if(edge==='out')shift=cap(shift,1/fps-base.d,Math.max(0,Math.floor(((assets.get(c.file).d-base.off)/rateOf(base)-base.d+.00001)*fps)/fps));
  else shift=Math.max(-base.at,shift);
  for(const k of group){const init=orig.clips.find(z=>z.id===k.id);Object.assign(k,init);
- if(edge==='in'){k.at+=shift;k.off+=shift;k.d-=shift}
+ if(edge==='in'){k.at+=shift;k.off+=shift*rateOf(k);k.d-=shift}
  else if(edge==='out')k.d+=shift;
  else{k.at+=shift;if(!k.link&&k.l&&target>0&&!doc.tracks[target].lock)k.l=target}
  normalize(k)}
@@ -147,7 +148,7 @@ function command(type){
   const delta=group.some(k=>!k.l)?end(doc.clips.filter(k=>!k.l))-c.at:c.d;
   for(const k of group){
     let n={...k,id:uid(),link:id};
-    if(type==='split'){n.at+=d;n.off+=d;n.d-=d;k.d=d;k.fo=0;n.fi=0;normalize(n);normalize(k)}else n.at+=delta;
+    if(type==='split'){n.at+=d;n.off+=d*rateOf(k);n.d-=d;k.d=d;k.fo=0;n.fi=0;normalize(n);normalize(k)}else n.at+=delta;
     doc.clips.push(n);if(k===c)selection=n.id
   }
  }

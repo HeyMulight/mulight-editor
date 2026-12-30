@@ -66,13 +66,13 @@ namespace Mulight {
        if((File.Exists(p)||Directory.Exists(p))&&(File.GetAttributes(p)&FileAttributes.ReparsePoint)!=0)
           throw new IOException("拒绝通过链接写入草稿。");
     }
-    string DraftFolder(){
+    string DraftFolder(bool readOnly=false){
 #if SMOKE
        var dir=Path.Combine(root,"fixture","com.lveditor.draft");Directory.CreateDirectory(dir);
 #else
        var dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"JianyingPro","User Data","Projects","com.lveditor.draft");
        if(!Directory.Exists(dir))throw new IOException("未找到剪映默认草稿目录。自定义目录请用 Chrome 或 Edge 网页版选择。");
-       foreach(var p in System.Diagnostics.Process.GetProcessesByName("JianyingPro")){
+       if(!readOnly)foreach(var p in System.Diagnostics.Process.GetProcessesByName("JianyingPro")){
          p.Dispose();throw new IOException("请先保存并完全退出剪映，再点击同步。不会关闭或覆盖正在编辑的草稿。");
        }
 #endif
@@ -81,6 +81,30 @@ namespace Mulight {
     static byte[] Utf(string value){return System.Text.Encoding.UTF8.GetBytes(value);}
     byte[] DraftOp(string pid,string op,string rel,string payload){
        if(!Match(pid,"[a-f0-9]{20}"))throw new IOException("工程标识错误");
+       // A running editor only permits a local hand-off. Never expose a write
+       // to the draft through this branch, even when it is a readable project.
+       if(op=="review"||op=="receipt"){
+          if(!Match(rel,"[a-f0-9]{20}"))throw new IOException("请求标识错误");
+          string owned=Path.Combine(DraftFolder(true),"Mulight-"+pid),mark=Path.Combine(owned,"mulight-binding.json");
+          Safe(owned);Safe(mark);
+          if(!File.Exists(mark))throw new IOException("找不到绑定记录");
+          string profile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MulightEditor");
+          string queue=Path.Combine(profile,"Review");
+          Safe(profile);Safe(queue);Directory.CreateDirectory(queue);
+          string item=Path.Combine(queue,pid+"-"+rel+".json"),receipt=item+".result";
+          Safe(item);Safe(receipt);
+          if(op=="receipt"){
+             if(!File.Exists(receipt))return null;
+             if(new FileInfo(receipt).Length>100)throw new IOException("回执异常");
+             string status=File.ReadAllText(receipt);
+             if(status!="verified"&&status!="blocked")throw new IOException("回执错误");
+             return Utf(status);
+          }
+          if(payload.Length>100000)throw new IOException("变更过多，请分批核对");
+          byte[] data=Convert.FromBase64String(payload);
+          using(var stream=File.Open(item,FileMode.CreateNew,FileAccess.Write,FileShare.None))stream.Write(data,0,data.Length);
+          return Utf("queued");
+       }
        var folder=DraftFolder();
        if(op=="root")return Utf(folder.Replace('\\','/'));
        const string names=@"(?:draft_content\.json|draft_meta_info\.json|draft_cover\.jpg|mulight-binding\.json|Timelines/(?:project\.json|[0-9A-F-]{36}/draft_content\.json))";

@@ -23,7 +23,7 @@ function refreshTools(){
  $('quality').value=doc.quality;
  const {w,h}=outputSize();$('export').title=w+' × '+h+' · '+fps+' fps';
  const bound=syncState?.pid===doc.pid;
- $('binding').textContent=bound?'已绑定 · 第 '+syncState.rev+' 版':'工程 '+doc.pid.slice(-6);
+ $('binding').textContent=bound?(syncState.assisted?'剪映界面已复核':'已绑定 · 第 '+syncState.rev+' 版'):'工程 '+doc.pid.slice(-6);
  $('sync').textContent=bound?'更新剪映草稿':'同步到剪映'
 }
 function overlay(g,t){
@@ -89,7 +89,7 @@ function report(){
  for(const c of current){
   const before=old.get(c.id);old.delete(c.id);
   if(JSON.stringify(before)===JSON.stringify(c))continue;
-  const detail=x=>tc(x.at)+' · '+(+x.d.toFixed(3))+'s'+(x.file?' / 源 '+tc(x.off)+' / '+x.db+'dB / 淡入 '+x.fi+'s 淡出 '+x.fo+'s':' / '+x.size+'% / '+x.color+' / 位置 '+x.y+'%')+' '+x.name;
+  const detail=x=>tc(x.at)+' · '+(+x.d.toFixed(3))+'s'+(x.file?' / 源 '+tc(x.off)+' / '+(+rateOf(x).toFixed(5))+'× / '+x.db+'dB / 淡入 '+x.fi+'s 淡出 '+x.fo+'s':' / '+x.size+'% / '+x.color+' / 位置 '+x.y+'%')+' '+x.name;
   items.push((before?'修改':'新增')+' '+(ids[c.l]||'文字')+' '+(before?detail(before)+' → ':'')+detail(c))
  }
  for(const c of old.values())items.push('删除 '+tc(c.at)+' '+c.name);

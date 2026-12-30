@@ -43,7 +43,7 @@ async function mixOffline(frames){
   const at=t=>Math.pow(10,c.db/20)*Math.max(0,Math.min(1,c.fi?t/c.fi:1,c.fo?(c.d-t)/c.fo:1));
   amp.gain.setValueAtTime(at(0),c.at);
   for(const t of [c.fi,c.d-c.fo,c.fi+c.fo>c.d?c.d*c.fi/(c.fi+c.fo):c.d,c.d].sort((a,b)=>a-b))if(t>0&&t<=c.d)amp.gain.linearRampToValueAtTime(at(t),c.at+t);
-  src.start(c.at,c.off,c.d)
+  src.playbackRate.value=rateOf(c);src.start(c.at,c.off,c.d*rateOf(c))
  }
  return ctx.startRendering()
 }
@@ -87,7 +87,7 @@ async function exportOffline({w,h}){
    if(cancel)return;if(failure)throw failure;
    pos=i/fps;const c=picture();g.fillStyle='#000';g.fillRect(0,0,w,h);
    if(c){
-    const v=assets.get(c.file).v,t=cap(c.off+pos-c.at+.00001,0,v.duration-.001);v.pause();
+    const v=assets.get(c.file).v,t=cap(srcAt(c,pos-c.at)+.00001,0,v.duration-.001);v.pause();
     if(Math.abs(v.currentTime-t)>.0001||v.seeking){const ready=mounted(v,'seeked',20000);v.currentTime=t;await ready}
     const r=Math.min(w/v.videoWidth,h/v.videoHeight),dw=v.videoWidth*r,dh=v.videoHeight*r;g.drawImage(v,(w-dw)/2,(h-dh)/2,dw,dh)
    }
