@@ -33,6 +33,16 @@
  });
  panel.oncancel=e=>{e.preventDefault();child.contentWindow.postMessage({kind:'request-close'},'*')};
  window.addEventListener('beforeunload',e=>{if(panel.open&&changed){e.preventDefault();e.returnValue=''}});
+ const recoverManual=()=>launch({kind:'ml-recover-manual'});
+ window.addEventListener('ml-open-last',recoverManual);
+ if(location.hash==='#recover-manual')setTimeout(recoverManual,0);
+ try{
+   if(home&&localStorage.getItem('ml-manual-latest')&&location.hash!=='#recover-manual'){
+     const q=document.createElement('button');q.textContent='继续上次手剪';q.id='ml-manual-recover';q.className='pill';
+     q.onclick=recoverManual;
+     const host=$m('introTools')||$m('empty');host.append(q);
+   }
+ }catch{}
  const openFile=file=>file&&launch({kind:'load-mulight-file',file});
  sourceInput.onchange=()=>{openFile(sourceInput.files[0]);sourceInput.value=''};
  const btn=document.createElement('button');btn.id='newMulti';btn.title='新建多轨工程';btn.setAttribute('aria-label',btn.title);btn.className=home?'pill':'';

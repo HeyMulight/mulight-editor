@@ -13,6 +13,7 @@ def inject(html,lib):
     change('let d=v.currentTime-cur/hz;', 'let d=v.currentTime-mlVideoTime();')
     change("let c=get();$('split').disabled", "mlMark();if(mlSel())return;let c=get();$('split').disabled")
     change('ctx.restore();\n let last;', 'ctx.restore();mlDraw(ht);\n let last;')
+    change('function updated(){','function updated(){if(window.mlSaveNow)window.mlSaveNow();')
     change('function inspect(){','function inspect(){mlInspect();if(mlSel())return;')
     change('function splitAt(){','function splitAt(){if(mlSel())return mlSplit();')
     change('function drop(){','function drop(){if(mlSel())return mlDelete();')
@@ -23,7 +24,7 @@ def inject(html,lib):
     change('check(c.s,0,N)||!check(c.e,c.s+1,N)', 'check(c.s,0,fileEnd)||!check(c.e,c.s+1,fileEnd)')
     change('check(c.fi,0,N)||!check(c.fo,0,N)','check(c.fi,0,fileEnd)||!check(c.fo,0,fileEnd)')
     change('pause();stash();model=d;serial=',"""pause();stash();if(p.sourcePackaging?.frames===mlBaseFrames&&Array.isArray(p.sourcePackaging.titles)&&Array.isArray(p.sourcePackaging.lines)){localStorage.setItem(mlKey,JSON.stringify(p.sourcePackaging));mlLayer?.update(mlRead())}model=d;serial=""")
-    change('boot();setInterval(checkLatest', (lib/'v1.js').read_text('utf8')+'\nboot();setInterval(checkLatest')
+    change('boot();setInterval(checkLatest', (lib.parent/'continuity/desk.js').read_text('utf8')+'\n'+(lib/'v1.js').read_text('utf8')+'\nboot();setInterval(checkLatest')
     change('<div id="preview" class="monitor">','<div id="preview" class="monitor"><div id="ml-layer"></div>')
     change('<div id="selected">','''<div id="ml-visual" hidden>
     <div class="between"><div class="row clipname"><span>V1</span><b id="ml-title"></b></div><small id="ml-start"></small></div>

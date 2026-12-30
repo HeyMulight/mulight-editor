@@ -187,6 +187,9 @@ async function mlSwap(file){
   if(asset.frames<o.end-o.start){URL.revokeObjectURL(asset.url);return toast('素材过短，需要至少 '+((o.end-o.start)/mlF).toFixed(2)+' 秒')}
   if(o.c!==mlSel()?.c){URL.revokeObjectURL(asset.url);return}
   const id=file.name+'-'+file.size+'-'+file.lastModified
+  asset.file=file
+  if(window.mlKeepAsset)await window.mlKeepAsset(id,file)
+  if(o.c!==mlSel()?.c){URL.revokeObjectURL(asset.url);return}
   mlAssets.set(id,asset);stash()
   Object.assign(o.c,{asset:id,file:file.name,bytes:file.size,off:0,label:file.name})
   mlFinish(o.start,o.c.key);toast('已替换画面，保留原声音。交付时请附替换文件。')
@@ -209,7 +212,7 @@ function mlValid(list){
  if(total>mlBaseFrames)throw Error('超出底片长度')
  return mlF2S(total)
 }
-function mlMount(){
+async function mlMount(){
  if(!ready)return setTimeout(mlMount,100)
  const node=$('ml-layer')
  v.removeAttribute('poster')
@@ -250,8 +253,10 @@ function mlMount(){
   mlCards=mlRead();mlLayer?.update(mlCards);requestAnimationFrame(()=>{mlMark();mlTextLane()})
  })
  window.addEventListener('storage',e=>{if(e.key===mlKey){mlCards=mlRead();mlLayer?.update(mlCards);requestAnimationFrame(()=>{mlMark();mlTextLane()})}})
+ if(window.mlRecover)await window.mlRecover()
  try{let autosave=JSON.parse(localStorage.getItem(mlStorage))
-  if(autosave&&autosave.v1&&mlValid(autosave.v1)&&autosave.clips?.every(c=>Number.isInteger(c.buf)&&sources[c.buf]&&c.s>=0&&c.e<=seed.video.n&&c.e>c.s)) {
+  const end=autosave?.v1&&mlValid(autosave.v1)
+  if(end&&autosave.clips?.every(c=>Number.isInteger(c.buf)&&sources[c.buf]&&c.s>=0&&c.e<=end&&c.e>c.s)) {
    model=autosave;serial=Math.max(serial,...model.clips.map(c=>c.id));invalidate();mlReset();updated()
   }
  }catch{}
@@ -261,9 +266,11 @@ function mlMount(){
   }
  },true)
  mlChoose(mlItems[0].c.key,0)
+ window.mlMounted=true;window.dispatchEvent(new Event("ml-mounted"))
 }
 function mlAuto(){
  if(!ready)return
+ if(window.mlSaveNow){window.mlSaveNow();return}
  try{if(!model.v1.some(c=>c.asset))localStorage.setItem(mlStorage,JSON.stringify(model))}catch{}
 }
 seed.data.v1=mlBuild()

@@ -3,6 +3,7 @@ import argparse, base64, hashlib, http.client, json, os, re, secrets, subprocess
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
+import continuity
 import bank, multi, soundlib, welcome, history_panel
 
 HERE=Path(__file__).resolve().parent
@@ -65,6 +66,8 @@ def identity(workspace=None):
     if book:h.update(book.read_bytes())
     for item in ['scripts/packdesk.py','scripts/visual.py','scripts/render.py','assets/packaging/v1.js','assets/packaging/hooks.html','assets/packaging/panel.js','assets/packaging/overlay.js','assets/packaging/rhythm/editor.css','assets/packaging/rhythm/editor.js','assets/desk/output.js']:
         h.update((ASSETS.parent/item).read_bytes())
+    h.update((HERE/'continuity.py').read_bytes())
+    for f in sorted((ASSETS/'continuity').glob('*')):h.update(f.read_bytes())
     h.update(str(bank.target.resolve()).encode())
     return h.hexdigest()
 
@@ -134,12 +137,16 @@ def serve(workspace,installed=False,monitor_id=None):
             print('个人案例索引无法读取，保留原文件。')
     files={'':('text/html; charset=utf-8',body),'icon':('image/x-icon',(ASSETS/'branding/mulight.ico').read_bytes())}
     sounds={'audio/'+str(i):soundlib.path_of(root,r) for i,r in soundlib.load(root).items()}
-    token='/'+secrets.token_hex(20)+'/'
+    port,token,scope=continuity.endpoint(path.parent)
+    recovery=continuity.Resume(workspace)
     status={'studio':'mulight','option':0,'at':0}
     last=[time.monotonic()]
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):pass
         def reply(self,kind,payload,code=200):
+            if kind.startswith('text/html') and not getattr(self,'package_frame',False) and b'</head>' in payload:
+                loader=('<script defer src="'+token+'reconnect.js"></script>').encode()
+                payload=payload.replace(b'</head>',loader+b'</head>',1)
             self.send_response(code)
             self.send_header('Content-Type',kind)
             self.send_header('Content-Length',str(len(payload)))
@@ -156,9 +163,15 @@ def serve(workspace,installed=False,monitor_id=None):
             return self.headers.get('Host')==address and self.path.startswith(token) and self.headers.get('Sec-Fetch-Site') not in ('cross-site','same-site')
         def do_GET(self):
             self.package_frame=False
-            if not self.valid():return self.send_error(404)
+            # A user-activated bookmark or chat link may arrive from another site.
+            nav=(self.headers.get('Host')==address and self.path in (token,token+'resume')
+                 and self.headers.get('Sec-Fetch-Mode')=='navigate'
+                 and self.headers.get('Sec-Fetch-Dest')=='document'
+                 and self.headers.get('Sec-Fetch-User')=='?1')
+            if not self.valid() and not nav:return self.send_error(404)
             key=self.path[len(token):]
             last[0]=time.monotonic()
+            if key in ('resume','health','reconnect.js','offline.js') or key.startswith('recover/'):return recovery.get(self,key)
             if key in ('projects','follow') or key.startswith('projects/'):
                 return history_panel.handle(self,key,workspace)
             if key in files:return self.reply(*files[key])
@@ -168,6 +181,11 @@ def serve(workspace,installed=False,monitor_id=None):
                 if f.is_file() and f.resolve()==f and f.stat().st_size<64*1024**2:return self.reply('audio/wav',f.read_bytes())
             self.send_error(404)
         def do_POST(self):
+            if self.path.startswith(token+'recover/'):
+                if (not self.valid() or self.headers.get('Origin')!='http://'+address
+                        or self.headers.get('X-Mulight')!='recovery' or self.headers.get_content_type()!='application/json'):
+                    return self.send_error(403)
+                return recovery.save(self,self.path[len(token):])
             if self.path==token+'creative':
                 if (not self.valid() or self.headers.get('Origin')!='http://'+address
                         or self.headers.get('X-Mulight')!='brief' or self.headers.get_content_type()!='application/json'):
@@ -187,10 +205,25 @@ def serve(workspace,installed=False,monitor_id=None):
             last[0]=time.monotonic()
             status.update(option=int(val),at=int(time.time()),creative=None)
             self.reply('application/json',json.dumps(status).encode())
-    with ThreadingHTTPServer(('127.0.0.1',0),Handler) as server:
+    class PanelServer(ThreadingHTTPServer):
+        # Exclusive on Windows, so another program cannot acquire a live address.
+        allow_reuse_address=os.name!='nt'
+        def server_bind(self):
+            import socket
+            if os.name=='nt':self.socket.setsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1)
+            super().server_bind()
+    with PanelServer(('127.0.0.1',port),Handler) as server:
         address='127.0.0.1:'+str(server.server_port)
         url='http://'+address+token
-        guide=welcome.generate(root,workspace/'outputs',checked=checks,panel_url=url)
+        continuity.atom(path.parent/'endpoint.json',dict(url=url,scope=scope))
+        continuity.link(workspace,Path(__file__).resolve())
+        old=history_panel.read(path)
+        guide=Path(old.get('guide',''))
+        if (old.get('url')!=url or old.get('version')!=identity(workspace)
+            or guide.resolve().parent!=workspace/'outputs' or not history_panel.plain(guide)
+            or not all((guide/n).is_file() and history_panel.plain(guide/n) for n in welcome.NAMES)):
+            guide=welcome.generate(root,workspace/'outputs',checked=checks,panel_url=url)
+
         for i,n in enumerate(welcome.NAMES):
             files['list/'+str(i)]=('text/csv; charset=utf-8' if i==3 else 'text/plain; charset=utf-8',(guide/n).read_bytes())
         state=dict(url=url,guide=guide.as_posix(),version=identity(workspace),count=len(rows),
@@ -205,7 +238,7 @@ def serve(workspace,installed=False,monitor_id=None):
             tmp.replace(path)
             report(state,installed,monitor_id)
             print('PANEL_READY 本机首页和状态检查通过。请保持当前命令会话运行。',flush=True)
-            while worker.is_alive() and time.monotonic()-last[0]<7200:worker.join(4)
+            while worker.is_alive():worker.join(4)
         except KeyboardInterrupt:pass
         finally:server.shutdown()
 
@@ -219,10 +252,19 @@ def main():
     action.add_argument('--selection',action='store_true',help='Read a recent click, without running a job')
     action.add_argument('--check',action='store_true',help='Check a live local panel without starting one')
     action.add_argument('--start',action='store_true',help='Start a local panel in the background')
+    action.add_argument('--child',action='store_true',help=argparse.SUPPRESS)
+    ap.add_argument('--open-last',action='store_true',help='仅在手动运行固定入口时使用系统浏览器')
     args=ap.parse_args()
+    if args.open_last and not args.start:ap.error('--open-last needs --start')
+    if args.child:continuity.watch_parent()
+    def show(info):
+        report(info,args.installed,monitor_id)
+        if args.open_last:
+            import webbrowser
+            webbrowser.open(info['url']+'resume')
     workspace=args.workspace.resolve(strict=True)
     path=state_at(workspace)
-    session=live(path)
+    session=None if args.child else live(path)
     if args.selection:
         if not session or time.time()-session[1]['at']>1800 or not session[1]['option']:
             print('当前工作区没有最近 30 分钟的选择。')
@@ -263,11 +305,15 @@ def main():
         try:return info['url'] in (guide/welcome.NAMES[4]).read_text('utf8',errors='replace')
         except OSError:return False
     if ready(session):
-        report(session[0],args.installed,monitor_id)
+        show(session[0])
         print('PANEL_REUSED 已复用本工作区的面板，首页和状态检查通过。',flush=True)
         return
     if args.check:raise SystemExit('PANEL_OFFLINE 本工作区没有可复用的面板。请用 --serve 启动，无需重装。')
-    if not args.start:return serve(workspace,args.installed,monitor_id)
+    if args.child:return serve(workspace,args.installed,monitor_id)
+    if not args.start:
+        extra=['--installed'] if args.installed else []
+        if args.monitor:extra+=['--monitor',str(args.monitor)]
+        return continuity.supervise(workspace,Path(__file__).resolve(),extra)
     path.parent.mkdir(parents=True,exist_ok=True)
     log=path.parent/('startup-'+secrets.token_hex(5)+'.log')
     kwargs={'creationflags':subprocess.CREATE_NO_WINDOW} if os.name=='nt' else {'start_new_session':True}
@@ -277,7 +323,7 @@ def main():
         if proc.poll() is not None:break
         if path.exists():
             active=live(path)
-            if ready(active):report(active[0],args.installed,monitor_id);return
+            if ready(active):show(active[0]);return
         time.sleep(.15)
     raise SystemExit('启动尚未确认，请查看 '+str(log)+'，必要时在当前会话运行 --serve。')
 if __name__=='__main__':main()

@@ -11,6 +11,7 @@ def workbench(base=None):
           .replace('<!--CREATIVE_PANEL-->',(studio/'panel.html').read_text('utf8').replace('<!--CASE_VAULT-->',(studio/'vault.html').read_text('utf8'))))
     brand='data:image/png;base64,'+b64encode((assets/'branding/logo.png').read_bytes()).decode('ascii')
     code='\n'.join(read(f+'.js') for f in ('project','mp4audio','retime','timeline','tools','voices','render4k','draft','delta','sync','player'))
+    code+='\n'+(assets/'continuity/manual.js').read_text('utf8')
     import json
     cards={n:b64encode((studio/(n+'.mp4')).read_bytes()).decode('ascii')
            for n in ('editor','sfx','lab')}

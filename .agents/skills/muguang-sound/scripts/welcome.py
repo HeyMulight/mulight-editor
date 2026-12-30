@@ -97,7 +97,7 @@ def panel_lines(url, count, pending, installed=False):
     draft='剪映草稿目录待检查' if '剪映草稿目录' in pending else '剪映草稿目录已识别'
     lines=[f'**[🎬 打开沐光剪辑台 · Codex 工作区]({url})**',
            f'[制作监看]({url}#monitor) · [多轨精剪]({url}#multitrack) · [配音库]({url}#voices) · [音效库]({url}#sounds)',
-           f'[七项任务]({url}#tasks) · [我的清单]({url}#lists)',
+           f'[继续上次剪辑]({url}resume) · [七项任务]({url}#tasks) · [我的清单]({url}#lists)',
            f'### 🎬 {title}', f'{count} 条专业音效已校验，{draft}。']
     if pending:lines.append('待检查项目包括'+'、'.join(pending)+'。')
     lines.extend('①②③④⑤⑥⑦'[i]+' '+s for i,s in enumerate(OPTIONS))
@@ -136,9 +136,9 @@ def generate(root, parent=None, *, reuse=False, checked=None, panel_url=None):
             f'- [{label}]({target})' for label,target in zip(
             ['安装验收清单','功能清单','常用指令清单',f'{len(rows)} 条音效素材清单','使用入口清单'],
             [*NAMES[:4],panel_url+'#entries'])]
-        text[4]=local+shortcuts+['在面板选好自动剪辑任务后，回到对话发送「按所选任务开始」和素材。','这些链接仅限本机使用。空闲两小时后，在 Codex 里说「打开沐光剪辑台」获取新入口。请勿公开转发。']+text[4][1:]
+        text[4]=local+shortcuts+['在面板选好自动剪辑任务后，回到对话发送「按所选任务开始」和素材。','这些链接仅限本机，请勿转发。断线时请保留页面。若整个服务关闭，在 Windows 双击工作区 outputs 里的「打开沐光剪辑台.cmd」后返回原浏览器。']+text[4][1:]
         text[4].insert(1,'[制作监看与历史工程]('+panel_url+'#monitor)　开剪时在 Codex 内置浏览器查看，完成后从首页再次打开。')
-        links=[('打开沐光剪辑台 · Codex 工作区',panel_url,'仅限本机，失效时请在 Codex 里说「打开沐光剪辑台」。')]+LINKS
+        links=[('打开沐光剪辑台 · Codex 工作区',panel_url,'仅限本机，断线后会尝试自动重连。')]+LINKS
     template = (SKILL/'assets/welcome.html').read_text('utf8')
     payload = dict(title=title,summary=result,checks=checks,actions=ACTIONS,rows=rows,links=links,files=NAMES)
     logo = base64.b64encode((SKILL/'assets/branding/logo.png').read_bytes()).decode()

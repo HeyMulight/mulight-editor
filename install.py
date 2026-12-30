@@ -28,9 +28,11 @@ def inventory(root):
 def check_layers(skill):
     import hashlib, json
     manifest=json.loads((skill/'release.json').read_text('utf8'))
-    if manifest['version']!='6.1-600-r7':
+    if manifest['version']!='6.1-600-r8':
         raise ValueError('组件版本与安装器不一致。请使用同一份完整包。')
-    required={'SKILL.md','scripts/native_layers.py','scripts/render.py','scripts/packdesk.py',
+    required={'SKILL.md','scripts/continuity.py','assets/continuity/desk.js','assets/continuity/manual.js',
+              'assets/continuity/offline.js','assets/continuity/reconnect.js','assets/continuity/resume.html',
+              'scripts/native_layers.py','scripts/render.py','scripts/packdesk.py',
               'scripts/codex_studio.py','scripts/history_panel.py','scripts/visual.py',
               'assets/packaging/hooks.html','assets/packaging/v1.js','assets/packaging/panel.js',
               'assets/packaging/overlay.js','assets/creative/panel.js'}
@@ -45,7 +47,7 @@ def check_layers(skill):
             data=data.replace(b'\r\n',b'\n')
         if hashlib.sha256(data).hexdigest()!=digest:
             raise ValueError('组件损坏或版本不一致 '+name)
-    print('沐光 6.1 r7 · 分层剪辑组件校验通过',flush=True)
+    print('沐光 6.1 r8 · 断线恢复与分层剪辑组件校验通过',flush=True)
 
 
 def check(skill, workspace, welcome=False, *, quiet=False):
