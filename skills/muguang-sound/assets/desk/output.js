@@ -145,6 +145,9 @@ function checkLatest(){
  s.onload=()=>{
    s.remove();const r=window.MULIGHT_REV;
    if(r&&r.id===seed.project&&r.rev>seed.rev){
+       if(window.mlSaveNow&&(!window.mlMounted||JSON.stringify(mlRead())!==JSON.stringify(mlSeed.job)||document.querySelector('#ml-pack-overlay:not([hidden])'))){
+         window.mlSaveNow();newer=true;toast('已有新版本，请先保存本页包装和参数');return
+       }
      if(!going&&!drag&&!one('dialog[open]')&&JSON.stringify(model)===JSON.stringify(seed.data)){location.reload();return}
      if(JSON.stringify(model)===JSON.stringify(seed.data))return;
      newer=true;one('.tag').textContent='已有 v'+r.rev+' · 请先保存当前参数';toast('Codex 已提交新版，当前编辑已保留，保存后再刷新')

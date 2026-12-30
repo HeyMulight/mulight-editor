@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>继续上次剪辑 · 沐光</title><style>body{background:#101114;color:#f1ece5;font:16px system-ui;text-align:center;padding:28vh 1em}a{color:#ffa875}</style></head><body><p>正在打开上次的工程…</p><a href="./">剪辑台首页</a><script>
+(async()=>{
+ let last='__LAST__',local=''
+ try{local=localStorage.getItem('ml-last-v8')||''}catch{}
+ if(local==='manual'&&localStorage.getItem('ml-manual-latest'))return location.replace('./#recover-manual')
+ if(/^[a-f0-9]{24}$/.test(local))last=local
+ if(last){
+   let projects=await (await fetch('projects',{cache:'no-store'})).json()
+   if(projects.some(p=>p.id===last&&p.edit))return location.replace('projects/'+last+'/沐光剪辑台.html#desk')
+ }
+ location.replace('./')
+})().catch(()=>document.querySelector('p').textContent='工程暂时无法读取，请返回首页。')
+</script></body></html>
