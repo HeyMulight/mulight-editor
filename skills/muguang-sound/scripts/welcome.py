@@ -1,0 +1,135 @@
+"""Create local onboarding files after bank verification. No draft or project writes."""
+import base64
+import csv
+import datetime as dt
+import importlib
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+import sys
+import tempfile
+
+import soundlib
+
+SKILL = Path(__file__).resolve().parents[1]
+HOME = 'https://heymulight.com/mulight-editor/'
+REPO = 'https://github.com/HeyMulight/mulight-editor'
+LINKS = [
+    ('打开沐光剪辑台', HOME, '进入首页，选择自动剪辑或打开工程。'),
+    ('新建多轨工程', HOME+'#multitrack', '从空白时间线开始，自己导入素材。'),
+    ('Codex 试剪', HOME+'#codex-try', '复制试剪指令，附上自己的素材发给 Codex。'),
+    ('安装或更新 Skill', HOME+'#codex', '在新电脑上复制安装指令。'),
+    ('下载 Windows 桌面版', 'https://raw.githubusercontent.com/HeyMulight/mulight-editor/main/downloads/Mulight-6.1-Windows-x64.zip', '完整解压后，双击 Mulight.exe。'),
+    ('在线音效库', 'https://heymulight.com/mulight-sfx/', '试听和查阅素材说明。'),
+    ('GitHub 仓库', REPO, '查看源码、使用说明和下载校验值。'),
+]
+# Pair examples with capabilities so the two lists cannot drift apart.
+ACTIONS = [
+    ('打开剪辑台','打开首页。若要继续上次的剪辑，另附工程文件或工程目录。','打开沐光剪辑台。'),
+    ('文案成片','安排分镜、标题、旁白和配乐。素材授权和声音工具需可用。','用这段文案做一条 30 秒产品短片，先列出可用素材，字幕和旁白按句保留。'),
+    ('视频配音效','按画面动作匹配音效，输出落点表和独立音轨。','给这条视频配音效，保留画面和原对白，音乐原速，每条音效独立可调。'),
+    ('多素材自动剪辑','挑镜头、去重、调节奏。保留镜头来源和可重开的时间线。','用这些素材剪一版 30 秒商业短片，避免重复镜头，保留对白和原速配乐。剪完打开本次多轨工程。'),
+    ('参考片拆解','提取切点与节奏模板，套用自己的素材。','拆解参考片的节奏，只用我自己的素材试剪，交付可复用的节奏模板。'),
+    ('字幕和动态包装','编辑文字与包装，保留分层源文件。渲染进剪映的动效不能直接还原内部图层。','给产品出场加动态标题，字幕按句拆开，保留可修改文字的包装源文件。'),
+    ('手动精剪','从空白时间线开始，也可重开 .mulight 文件，逐轨锁定、裁剪和混音。','打开沐光剪辑台，进入空白多轨时间线，不创建剪映草稿。'),
+    ('按截图返修','按时间码拆成修改项，核对前后版本并标记未完成项。','按我发的修改意见截图逐条返修并验收。保留原工程，先给我看对照结果。'),
+    ('分轨交付剪映','用可用的源素材分轨。首次新建草稿，后续按工程 ID 核对，精剪冲突时停止。','把本次沐光工程分轨交付剪映，画面、人声、配乐分开，每条音效单独可调。不要覆盖已有草稿。'),
+]
+NAMES = ['01-安装验收清单.md','02-功能清单.md','03-常用指令清单.md','04-音效素材清单.csv','05-使用入口清单.md']
+HEAD = ['编号','分类','名称','用途','时长（秒）','动作落点（秒）','标签','库内路径','来源','许可标注','来源链接']
+
+
+def check_ffmpeg():
+    exe = shutil.which('ffmpeg') or str(Path(os.environ.get('ProgramFiles','C:/Program Files'))/'ffmpeg/bin/ffmpeg.exe')
+    if not Path(exe).is_file():
+        return False, '未找到。请将 FFmpeg 加入 PATH。'
+    try:
+        def run(*args):
+            return subprocess.run([exe,'-nostdin','-v','error',*args],capture_output=True,timeout=18,check=True).stdout
+        version = run('-version').split()[2].decode(errors='replace')
+        with tempfile.TemporaryDirectory() as tmp:
+            test = str(Path(tmp)/'sample.mp4')
+            run('-f','lavfi','-i','color=s=160x90:r=25:d=0.4','-f','lavfi','-i','anullsrc=r=48000:cl=stereo',
+                '-t','0.4','-c:v','libx264','-pix_fmt','yuv420p','-c:a','aac',test)
+            run('-i',test,'-map','0:v','-map','0:a','-f','null','-')
+        return True, f'{version} · H.264 + AAC 编解码通过'
+    except (OSError,subprocess.SubprocessError,IndexError) as exc:
+        return False, f'编解码未通过（{type(exc).__name__}），请检查 libx264 和 AAC。'
+
+
+def check_environment(rows):
+    checks = [['沐光剪辑台',True,'6.1 · muguang-sound'],
+              ['Python',sys.version_info >= (3,11),platform.python_version()+' · 要求 3.11+']]
+    for name,module in [('NumPy','numpy'),('Pillow','PIL')]:
+        try:
+            version = importlib.import_module(module).__version__
+            if module == 'PIL':
+                importlib.import_module('PIL.Image')
+            checks.append([name,True,version])
+        except Exception as exc:
+            checks.append([name,False,f'加载失败（{type(exc).__name__}），请检查当前 Python 环境。'])
+    checks.append(['FFmpeg',*check_ffmpeg()])
+    custom = os.getenv('MULIGHT_DRAFT_DIR')
+    local = os.getenv('LOCALAPPDATA')
+    drafts = Path(custom) if custom else (Path(local)/'JianyingPro/User Data/Projects/com.lveditor.draft' if local else None)
+    found = bool(drafts and drafts.is_dir())
+    detail = ('自定义' if custom else '默认')+'目录存在，未写入草稿' if found else '未找到，请检查剪映专业版或设置 MULIGHT_DRAFT_DIR。'
+    checks.append(['剪映草稿目录',found,detail])
+    edition = '完整版' if len(rows)==600 else '基础版，可用 --fetch 扩容到 600 条'
+    checks.append(['音效库',True,f'{len(rows)} 条 · {len({r[1] for r in rows})} 类 · 48 kHz 双声道，文件、PCM 和落点已验证（{edition}）'])
+    return checks
+
+
+def make_rows(root):
+    rows = []
+    for r in sorted(soundlib.load(root).values(), key=lambda x:(x.get('group',0),x['id'])):
+        rows.append([r['id'],r.get('kind') or '基础库',r['name'],r.get('use',''),r['duration'],r['anchor'],
+                     ' / '.join(r.get('tags',[])),soundlib.path_of(root.resolve(),r).relative_to(root.resolve()).as_posix(),
+                     r.get('source','沐光'),r.get('license','见原库说明'),r.get('source_url','')])
+    return rows
+
+
+def generate(root, parent=None):
+    """Call only after bank.verify. Write to a new folder even on repeated installs."""
+    rows = make_rows(root)
+    checks = check_environment(rows)
+    pending = [name for name,ok,_ in checks if not ok]
+    title = '沐光剪辑台安装完成' if not pending else '沐光剪辑台 · 还有项目待检查'
+    result = f'{len(rows)} 条音效已校验。' + ('待检查项目为'+'、'.join(pending)+'。' if pending else '已找到剪映草稿目录。')
+    top = f'[{LINKS[0][0]}]({HOME})　·　在 Codex 里直接说「打开沐光剪辑台」。'
+    text = [
+        [f'## {title}',result] + [f'- {"通过" if ok else "待检查"}　**{name}**　{detail}' for name,ok,detail in checks] +
+        ['只检查草稿目录存在。尚未测试剪映写入、声音生成权限或实际剪辑。'],
+        [f'- **{name}**　{desc}' for name,desc,_ in ACTIONS],
+        ['新开 Codex 对话，附上对应素材，再发送下方任一指令。需要明确指定技能时，可在指令前加 $muguang-sound。'] +
+        [f'### {name}\n\n> {prompt}' for name,_,prompt in ACTIONS],
+        None,
+        [f'- [{name}]({url})　{note}' for name,url,note in LINKS] + ['网页只提供指令。自动剪辑请将素材和要求发到 Codex 对话中。']
+    ]
+    template = (SKILL/'assets/welcome.html').read_text('utf8')
+    payload = dict(title=title,summary=result,checks=checks,actions=ACTIONS,rows=rows,links=LINKS,files=NAMES)
+    logo = base64.b64encode((SKILL/'assets/branding/logo.png').read_bytes()).decode()
+    page = template.replace('__LOGO__',logo).replace('__GUIDE__',json.dumps(payload,ensure_ascii=False).replace('<',r'\u003c'))
+    folder = Path(parent or 'outputs').resolve()
+    folder.mkdir(parents=True,exist_ok=True)
+    stamp = dt.datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+    dest = folder/('沐光使用指南-'+stamp)
+    dest.mkdir()
+    for name,lines in zip(NAMES,text):
+        if lines is None:
+            with (dest/name).open('x',encoding='utf-8-sig',newline='') as f:
+                writer = csv.writer(f)
+                writer.writerow(HEAD)
+                writer.writerows(rows)
+        else:
+            (dest/name).write_text('\n\n'.join(['# '+Path(name).stem[3:],top]+lines)+'\n',encoding='utf8')
+    (dest/'欢迎.html').write_text(page,encoding='utf8')
+    print(f'\n## {title}\n{top}\n{result}')
+    print('发文案做短片，发素材自动剪辑或配音效，发参考片拆节奏，发截图逐条返修。也可以手动精剪，再分轨交付剪映。')
+    print('试剪时附上素材，说「'+ACTIONS[3][2]+'」')
+    for name in ['欢迎.html',*NAMES]:
+        print(f'- [{Path(name).stem}]({(dest/name).as_posix().replace(" ","%20")})')
+    return dest

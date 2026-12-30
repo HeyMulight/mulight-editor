@@ -4,7 +4,7 @@
 
 **让 Codex 剪第一版，在剪映里精剪。** 给 Codex 文案或素材，拿到可继续编辑的剪映草稿。画面、人声、配乐分别成轨，单条音效可以独立调整。
 
-**[用 Codex 自动剪辑](https://heymulight.com/mulight-editor/#codex)**　·　[已安装，直接看试剪指令](https://heymulight.com/mulight-editor/#codex-try)　·　[安装说明](#安装)
+**[打开沐光剪辑台](https://heymulight.com/mulight-editor/)**　·　**[用 Codex 自动剪辑](https://heymulight.com/mulight-editor/#codex)**　·　[已安装，直接看试剪指令](https://heymulight.com/mulight-editor/#codex-try)　·　[安装说明](#安装)
 
 [下载 Windows 桌面版 · x64](https://raw.githubusercontent.com/HeyMulight/mulight-editor/main/downloads/Mulight-6.1-Windows-x64.zip)　·　[在线新建多轨工程](https://heymulight.com/mulight-editor/#multitrack)　·　[下载离线网页版](https://raw.githubusercontent.com/HeyMulight/mulight-editor/main/downloads/Mulight-6.1-Web.zip)　·　[校验值](downloads/SHA256SUMS.txt)
 
@@ -118,9 +118,25 @@ Windows 便携版从首页新建或打开多轨文件，自动使用默认的本
 
 ## 安装
 
-把下面这段话发给 Codex 即可。
+**装过了？** 在 Codex 新对话里说「打开沐光剪辑台」，也可以直接点 [打开沐光剪辑台](https://heymulight.com/mulight-editor/)。想自己剪，从 [空白多轨时间线](https://heymulight.com/mulight-editor/#multitrack) 开始。
 
-> 请安装 https://github.com/HeyMulight/mulight-editor 里的 skills/muguang-sound。先备份已有同名 Skill，再运行该技能的 scripts/bank.py 校验本机音效库。运行 scripts/bank.py --fetch，从作者的沐光音效库安装或升级 600 条音效并校验。保留我的自定义文件。检查 Python、NumPy、Pillow、FFmpeg 和剪映草稿目录。不要覆盖我的项目。
+第一次使用，把下面这段话发给 Codex。
+
+~~~text
+请安装 https://github.com/HeyMulight/mulight-editor 中的 skills/muguang-sound。已有同名技能先备份，保留自定义文件和工程。检查 Python 3.11+、NumPy、Pillow、FFmpeg 和剪映草稿目录。从工作区运行技能的 scripts/bank.py --fetch，校验 600 条音效。按 SKILL.md 的「安装后的欢迎引导」在本次回复展示实测结果、试剪口令、欢迎页和五份清单链接，首行放 [打开沐光剪辑台](https://heymulight.com/mulight-editor/)。
+~~~
+
+按上方指令安装，Codex 会在对话中显示欢迎引导。脚本校验后，在当前工作区的 outputs 下生成一个新目录，包含可搜索的「欢迎.html」和五份清单。下次要重新生成，直接说「给我沐光剪辑台的五份清单」。
+
+| 清单 | 你能查到什么 |
+| --- | --- |
+| 安装验收 | Python、NumPy、Pillow、FFmpeg 编解码、剪映草稿目录及音效校验结果 |
+| 功能 | 从文案、素材、参考片或反馈截图开始，可以交付哪些内容 |
+| 常用指令 | 可直接复制的试剪、配音效、改字幕、返修等口令 |
+| 音效素材 | 完整库 600 条、22 类，含用途、时长、动作落点、相对路径与来源标注 |
+| 使用入口 | 网页、桌面下载、Codex 试剪、音效库和 GitHub |
+
+手动复制文件不会触发安装脚本。已有音效库时可用 `scripts/bank.py --welcome` 离线生成清单。仅运行 `scripts/bank.py` 只校验音效。检查到目录不等于验证了剪映同步。
 
 手动安装时，解压[仓库 ZIP](https://github.com/HeyMulight/mulight-editor/archive/refs/heads/main.zip)，把 `skills/muguang-sound` 放在 `%USERPROFILE%\.codex\skills` 下。自定义 `CODEX_HOME` 时使用其 `skills` 子目录。旧版保留相同的调用名和工程启动入口。已有同名目录请先备份，再把原有的 `assets/sounds` 留给新版使用。
 

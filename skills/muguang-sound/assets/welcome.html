@@ -1,0 +1,97 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>沐光剪辑台 · 欢迎使用沐光剪辑台</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1170px;background:#121315;color:#f7f6f4;font:15px/1.65 "Microsoft YaHei UI",sans-serif;padding:28px 5% 64px}
+header,nav,.flex,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}
+header{padding-bottom:22px;border-bottom:1px solid #323337}
+header img{width:166px}small,p,footer,summary{color:#b0b3bc}h1{font-size:clamp(27px,4.2vw,40px);line-height:1.28;margin:34px 0 8px}h1 b{color:#ff995f}p{margin:0 0 18px}a,button,input,select{font:inherit;font-size:14px;color:inherit;text-decoration:none;border:1px solid #393b42;border-radius:8px;padding:9px 15px;background:#212327}a,button,summary{cursor:pointer}a:hover,button:hover{border-color:#ff995f}.accent{background:#ff995f;color:#18181a;border-color:#ff995f;font-weight:700}nav{margin:32px 0 18px;gap:22px;border-bottom:1px solid #343539}nav button{background:none;border:0;padding:10px 0 13px;border-radius:0;color:#a8adb4;border-bottom:2px solid transparent;font-weight:bold}nav button[aria-pressed=true]{color:#ff995f;border-color:#ff995f}
+.item{display:grid;grid-template-columns:180px minmax(0,1fr) max-content;align-items:start;gap:20px;padding:19px 0;border-bottom:1px solid #303235;overflow-wrap:anywhere}
+.item b{font-size:16px}
+.item div{color:#d3d5da}
+.item span{font:13px/1.7 Consolas,monospace;color:#9fe1c6;display:block}
+.item button{padding:6px 14px}summary{font-size:13px;margin-top:5px}code{font-size:12px;color:#bbbfc7}footer{margin-top:22px;font-size:13px}input{flex:1;min-width:160px}.grid{overflow:auto;max-height:490px;margin-top:12px}table{border-collapse:collapse;font-size:14px;width:100%;min-width:630px}th,td{padding:10px 8px;border-bottom:1px solid #303236;text-align:left}th{background:#202226;position:sticky;top:0}th:nth-child(n+5),td:nth-child(n+5){text-align:right;font-variant-numeric:tabular-nums}td:first-child,td:nth-child(2){color:#b3b7c0}td:nth-child(3){font-weight:bold}.bar{margin-bottom:12px}#status{color:#ff995f}#fallback{width:100%;height:120px;background:#26272c;color:#fff;font:inherit}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ff995f}
+@media(max-width:680px){body{padding:20px 16px}
+header img{width:137px}small{font-size:11px}nav{gap:8px;margin-top:22px}nav button{font-size:13px}
+.item{grid-template-columns:1fr max-content;gap:7px}
+.item div{grid-row:2;grid-column:1/-1}
+.item span{display:inline;margin-left:10px}input{min-width:100%}a,button{padding:9px 11px}}
+
+nav{gap:20px}.wait{color:#ffae81!important}
+.item a{padding:6px 12px}
+#file{font-size:13px;color:#ffae81;background:none;border:none;padding:0}
+.bar{margin-top:18px}
+@media(max-width:650px){nav{display:grid;grid-template-columns:repeat(5,1fr);gap:1px}nav button{font-size:13px}h1{font-size:25px}#heading{max-width:90%}
+.item a{grid-row:1;grid-column:2}input,select{max-width:100%}}
+@media(max-width:350px){nav button{font-size:12px}}
+</style>
+<header><img src="data:image/png;base64,__LOGO__" alt="沐光剪辑台"><small>CODEX　/　6.1</small></header>
+<h1 id="heading">欢迎使用沐光剪辑台</h1>
+<p><span id="summary"></span> 下次在 Codex 里直接说<strong>「打开沐光剪辑台」</strong>。</p>
+<div class="flex">
+<a class="accent" href="https://heymulight.com/mulight-editor/" target="_blank" rel="noopener">打开沐光剪辑台 ↗</a>
+<button id="try">复制试剪指令</button>
+<a href="https://heymulight.com/mulight-editor/#multitrack" target="_blank" rel="noopener">空白时间线 ↗</a>
+</div>
+<nav aria-label="五份清单"><button>安装验收</button><button>功能清单</button><button>常用指令</button><button>音效素材</button><button>使用入口</button></nav>
+<div class="bar"><a id="file" download></a><small id="status" role="status"></small></div>
+<textarea id="fallback" readonly hidden aria-label="手动复制指令"></textarea>
+<section><div id="checks"></div><footer>这是安装时的本机检查结果。本次没有写入剪映草稿，也没有测试配音、音乐生成权限。</footer></section>
+<section hidden><div id="features"></div></section>
+<section hidden><div id="prompts"></div><footer>首次安装后建议新开 Codex 对话。把指令和对应素材一起发给 Codex。续剪时请附上原工程文件或目录。</footer></section>
+<section hidden><div class="bar"><input id="query" type="search" placeholder="搜名称、场景、编号或标签" aria-label="搜索音效"><select id="kind" aria-label="音效分类"><option value="">所有分类</option></select><small id="count"></small></div>
+<div class="grid"><table><thead><tr><th>编号</th><th>分类</th><th>音效</th><th>推荐场景</th><th>时长 / 秒</th><th>落点 / 秒</th></tr></thead><tbody id="list"></tbody></table></div>
+<footer>落点是音效文件内部的动作同步位置。让落点对齐画面中的撞击或切点，片段起点需向前移动相应秒数。</footer></section>
+
+<section hidden><div id="links"></div></section>
+<script>
+const guide=__GUIDE__, data=guide.rows, el=id=>document.getElementById(id)
+el('heading').textContent=guide.title
+el('summary').textContent=guide.summary
+function node(tag,text){const n=document.createElement(tag);if(text!=null)n.textContent=text;return n}
+async function copy(text){
+ el('fallback').hidden=true
+ try{await navigator.clipboard.writeText(text);el('status').textContent='已复制，粘贴到 Codex 对话即可。'}
+ catch{const f=el('fallback');f.hidden=false;f.value=text;f.select();el('status').textContent='浏览器未允许复制，请手动复制下方文字。'}
+}
+
+function addRow(container,title,body,action){
+ const row=node('div');row.className='item'
+ row.append(title,node('div',body));if(action)row.append(action)
+ el(container).append(row)
+}
+function copyButton(body){
+ const btn=node('button','复制');btn.onclick=()=>copy(body);return btn
+}
+el('try').onclick=()=>copy(guide.actions[3][2])
+for(const [name,desc,cmd] of guide.actions){
+ addRow('features',node('b',name),desc)
+ addRow('prompts',node('b',name),cmd,copyButton(cmd))
+}
+for(const [name,ok,body] of guide.checks){
+ const title=node('b',name),label=node('span',ok?'通过':'待检查')
+ if(!ok)label.className='wait'
+ title.append(label);addRow('checks',title,body)
+}
+for(const [name,url,note] of guide.links){
+ const a=node('a','前往 ↗');a.href=url;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label',name)
+ addRow('links',node('b',name),note,a)
+}
+const buttons=[...document.querySelectorAll('nav button')],sections=[...document.querySelectorAll('section')]
+function select(i){
+ buttons.forEach((n,j)=>{n.setAttribute('aria-pressed',i===j);sections[j].hidden=i!==j})
+ el('file').href=guide.files[i];el('file').textContent='↓ '+guide.files[i].slice(3)
+ el('fallback').hidden=true;el('status').textContent=''
+ if(i===3)show()
+}
+buttons.forEach((b,i)=>b.onclick=()=>select(i));select(0)
+for(const kind of new Set(data.map(r=>r[1])))el('kind').add(new Option(kind,kind))
+function show(){
+ const k=el('kind').value,q=el('query').value.trim().toLowerCase(),rows=data.filter(r=>(!k||k===r[1])&&[r[0],r[1],r[2],r[3],r[6]].join(' ').toLowerCase().includes(q));
+ el('count').textContent=rows.length+' / '+data.length+' 条';const fragment=document.createDocumentFragment();
+ for(const row of rows){const tr=node('tr');row.slice(0,6).forEach(t=>tr.append(node('td',t)));fragment.append(tr)}
+ el('list').replaceChildren(fragment);el('list').closest('.grid').scrollTop=0
+}
+el('kind').onchange=el('query').oninput=show
+</script></html>

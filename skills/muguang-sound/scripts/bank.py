@@ -122,6 +122,8 @@ def main():
     mode.add_argument('--from-dir',type=Path,help='从本地 62 条或 600 条目录安装')
     mode.add_argument('--from-zip',type=Path,help='从 600 条压缩包离线安装')
     parser.add_argument('--base-only',action='store_true',help='与 --fetch 或 --from-dir 合用，仅补齐 62 条基础库')
+    parser.add_argument('--welcome',action='store_true',help='校验后重新生成欢迎页和五份清单，不指定 --fetch 时无需下载')
+    parser.add_argument('--welcome-dir',type=Path,help='在指定目录下生成新版使用指南，默认在当前工作目录的 outputs 下')
     a=parser.parse_args()
     if a.base_only and not (a.fetch or a.from_dir):parser.error('--base-only 搭配 --fetch 或 --from-dir')
     if a.from_dir:
@@ -147,4 +149,7 @@ def main():
                 from_zip(target,f)
     count=verify(target)
     if (a.from_zip or (a.fetch and not a.base_only)) and count!=600:raise ValueError('扩展包缺失')
+    if a.fetch or a.from_zip or a.from_dir or a.welcome or a.welcome_dir:
+        import welcome
+        welcome.generate(target,a.welcome_dir)
 if __name__=='__main__':main()
