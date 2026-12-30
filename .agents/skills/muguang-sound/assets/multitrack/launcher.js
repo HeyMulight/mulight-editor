@@ -39,20 +39,41 @@
  btn.innerHTML=home?'<svg height="17" width="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M10 3v14M3 10h14"/></svg>新建多轨工程':'＋ 新建<span>多轨工程</span>';btn.onclick=()=>launch();
  const showCreative=mode=>launch({kind:'show-creative',mode});
  if($m('empty')&&$m('pick')){
-  const target=$m('pick').closest('.row');
+  const tools=$m('introTools');
   const link=document.createElement('button');
   link.id='goCreative';link.type='button';
   link.title='商业宣传片、产品口播、软件实操演示、品牌片尾';
   const strip=document.createElement('div');
   strip.id='mlCreativeLinks';
-  strip.style.cssText='z-index:3;display:flex;position:relative;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:4px 12px;margin:18px 0 0;text-align:left;max-width:100%';
+  strip.setAttribute('role','group');strip.setAttribute('aria-label','沐光创作室快捷入口');
   link.textContent='✦ 沐光创作室';link.onclick=()=>showCreative('promo');
   strip.append(link);
   for(const [key,txt] of [['promo','宣传片'],['talk','产品口播'],['demo','软件实操'],['ending','品牌片尾'],['cases','案例库'],['mine','我的案例'],['collect','＋ 收录案例'],['audit','自动审片']]){
    const b=document.createElement('button');b.textContent=txt;b.dataset.create=key;b.onclick=()=>showCreative(key);strip.append(b)
   }
-  css.textContent+='#mlCreativeLinks button{border:none;display:inline-flex;align-items:center;justify-content:center;height:33px;min-height:0;padding:0 3px;line-height:1;color:#d8dadd;background:transparent;font-size:13px;cursor:pointer}#mlCreativeLinks #goCreative{font-size:14px;color:#ffab76;font-weight:650;border-right:1px solid #626167;border-radius:0;padding-right:15px}#mlCreativeLinks button:hover{color:#ff9858} @media(max-width:620px){#mlCreativeLinks #goCreative{width:100%;justify-content:flex-start;border:none}#mlCreativeLinks{margin-top:9px!important;gap:2px 6px!important}}';
-  if(target)target.after(strip);
+  css.textContent+=`
+  #mlCreativeLinks{display:none}
+  body.intro #mlCreativeLinks{display:grid;grid-template-columns:auto repeat(8,minmax(0,1fr));align-items:center;box-sizing:border-box;gap:4px;width:100%;margin:16px 0 0;padding:9px 12px;background:linear-gradient(98deg,#28201d 0%,#1b1c1f 24%,#191b1e);border:1px solid #353337;border-radius:12px}
+  body.intro #mlCreativeLinks+#introTools{padding-top:16px}
+  #mlCreativeLinks button{min-width:0;display:flex;align-items:center;justify-content:center;min-height:38px;height:auto;line-height:1.45;border:0;border-radius:7px;background:transparent;white-space:nowrap;gap:5px;color:#e5e5e6;font-weight:500;padding:7px 4px;cursor:pointer;font-size:14px}
+  #mlCreativeLinks #goCreative{color:#ffab76;font-size:15px;font-weight:650;padding:7px 19px 7px 10px;margin-right:7px;box-shadow:10px 0 0 -9px #685046}
+  #mlCreativeLinks button:hover{background:#38302c;color:#ffb487}
+  #mlCreativeLinks button:focus-visible{outline:2px solid #ffa56e;outline-offset:1px}
+  @media(min-width:781px){body.intro #empty #lens{width:42%;height:100%;right:0;top:50%}}
+  @media(min-width:781px) and (max-width:1080px){body.intro #empty #lens{width:39%}}
+  @media(max-width:780px){
+   body.intro #empty #lens{width:32%;max-width:186px;height:27%;top:22%;right:1%;opacity:.65}
+   body.intro #empty .cap span{max-width:100%;text-wrap:balance}
+   body.intro #empty .cap small{letter-spacing:.06em}
+  }
+  @media(max-width:365px){body.intro #empty .cap span br{display:none}body.intro #empty #lens{width:27%;right:1%;top:20%}}
+  @media(min-width:981px){body.intro .stage:has(#startAuto){height:clamp(362px,45vh,484px)}}
+  @media(max-width:1080px){body.intro #mlCreativeLinks{grid-template-columns:auto repeat(4,minmax(0,1fr));gap:2px 6px}#mlCreativeLinks #goCreative{grid-row:span 2}#mlCreativeLinks button{min-height:35px}}
+  @media(max-width:780px){body.intro #mlCreativeLinks{padding:9px;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-top:12px}body.intro #mlCreativeLinks+#introTools{padding-top:12px}#mlCreativeLinks #goCreative{grid-column:1/-1;grid-row:auto;box-shadow:none;justify-content:start;margin:0;padding:4px 7px;min-height:30px}#mlCreativeLinks button{font-size:13px;padding:7px 1px;min-height:36px;background:#222427}}
+  @media(max-width:390px){body.intro #mlCreativeLinks{grid-template-columns:repeat(3,minmax(0,1fr))}#mlCreativeLinks #goCreative{grid-column:auto;justify-content:center;padding:4px 0;font-size:13px}}
+  @media(max-width:345px){#mlCreativeLinks #goCreative,#mlCreativeLinks button{font-size:12px}}
+  `;
+  if(tools)tools.before(strip);else $m('stage')?.after(strip);
   const routes={'#creative':'promo','#promo':'promo','#talk':'talk','#demo':'demo','#ending':'ending','#cases':'cases','#mine':'mine','#collect':'collect','#references':'references','#audit':'audit'};
   const route=()=>{if(routes[location.hash])showCreative(routes[location.hash]);else if(location.hash.startsWith('#cases/'))showCreative('cases')};
   window.addEventListener('hashchange',route);route()
