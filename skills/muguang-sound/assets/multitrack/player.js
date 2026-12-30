@@ -103,7 +103,7 @@ $('export').onclick=async()=>{
  }catch(e){cancelled=true;if(rec?.state==='recording')rec.stop();clean();tell('导出未完成 · '+e.message)}
 };
 document.addEventListener('keydown',e=>{
- if(busy||$('toolbox').open||$('muLayers').open||$('confirm').open||e.target.matches('input,select,textarea')||e.altKey)return;
+ if(busy||$('creator').open||$('toolbox').open||$('muLayers').open||$('confirm').open||e.target.matches('input,select,textarea')||e.altKey)return;
  const mod=e.ctrlKey||e.metaKey,key=e.key.toLowerCase();
  const action=mod?({z:e.shiftKey?'redo':'undo',y:'redo',s:'save',d:'copy',o:'open'})[key]:({' ':'play',s:'split',delete:'remove',backspace:'remove',arrowleft:'prev',arrowright:'next',home:'home',escape:'esc'})[key];
  if(!action)return;e.preventDefault();

@@ -1,0 +1,59 @@
+<dialog id="creator" aria-labelledby="creatorTitle">
+ <div class="crTop"><span class="crSymbol" aria-hidden="true">✦</span><h2 id="creatorTitle">沐光创作室</h2><span class="crSp"></span><button id="crBrowse">案例库</button><button id="crAudit">自动审片</button><button id="crDismiss" aria-label="关闭创作室">✕</button></div>
+ <div class="crTabs" aria-label="创作模式" id="crModes"></div>
+ <div class="crGrid">
+  <div class="crForm">
+   <div class="crSheet" id="crSheet">
+    <div class="crPair"><label>片名<input id="crTitle" maxlength="65" placeholder="给作品起个名字"></label><label>画幅<select id="crRatio"><option value="auto">跟随原片</option><option>16:9</option><option>9:16</option><option>1:1</option><option>4:5</option></select></label></div>
+    <label>创作要求（交给 Codex 时使用）<input id="crGoal" maxlength="360"></label>
+    <label><span id="crScriptLabel"></span><textarea id="crScript" rows="3" maxlength="3200"></textarea></label>
+    <div class="crRow"><label class="crPick" id="crPick">＋ 添加视频<input type="file" accept="video/*,.mp4,.mov,.webm" multiple id="crVideo"></label><span class="crSp"></span><label id="crTiming">每镜最长<select id="crMax"><option value="2">2 秒</option><option value="4" selected>4 秒</option><option value="6">6 秒</option><option value="0">完整保留</option></select></label></div>
+    <div id="crMedia"></div>
+    <label class="crCheck" id="crMatchLine" hidden><input id="crMatchCase" type="checkbox">按案例镜头时长试剪，素材不足时缩短</label>
+    <div id="crTriple" hidden>
+     <label class="crCheck"><input id="crRepeat" type="checkbox">用同一镜头做三次配声对照</label>
+     <div id="crTriFiles" hidden><small>选一段画面和三条音效。相同画面和配乐重复三次，音效各自独立。落点单位为秒，按音效起点对齐。</small><div class="crRow">
+      <input id="crA" aria-label="第一条音效" type="file" accept="audio/*"><input id="crB" aria-label="第二条音效" type="file" accept="audio/*"><input id="crC" aria-label="第三条音效" type="file" accept="audio/*"></div>
+      <label>每遍的声音起点<input id="crHit" type="number" step="0.01" min="0" value="0"></label></div>
+    </div>
+    <div id="crCaption" class="crRow" hidden><label class="crPick">导入定时字幕<input id="crSrt" type="file" accept=".srt" hidden></label><small id="crSrtInfo">可选 SRT，保留原始时间码</small><button id="crDropSrt" hidden>清除</button></div>
+    <div id="crCompare" hidden><button id="crDiff">并排查看初剪与返修</button>　<small>拖动同一时间线逐帧比对</small></div>
+    <div class="crRow crAudio"><label>人声<input type="file" id="crVoice" accept="audio/*,.wav,.mp3,.m4a"></label><button id="crClearVoice" title="清除人声" aria-label="清除人声" hidden>×</button><label>配乐<input type="file" id="crMusic" accept="audio/*,.wav,.mp3,.m4a"></label><button id="crClearMusic" title="清除配乐" aria-label="清除配乐" hidden>×</button></div>
+    <label class="crCheck"><input id="crNatural" type="checkbox">保留视频原声</label>
+   </div>
+   <div id="crTailGuide" hidden><h3>把品牌留在最后</h3><p>为时间线添加一段独立片尾。已有正文、字幕、音乐都保持原位，片尾声音放在音效轨。</p><p id="crExisting"></p><button id="crRemove">移除已加片尾</button></div>
+  </div>
+  <div class="crReview">
+   <div id="crOutline"><div class="crRow"><button id="crChosen">从案例库选方法</button><button id="crResetCase" hidden>取消</button></div><strong id="crHeading"></strong><ol id="crSteps"></ol></div>
+   <label>品牌片尾<select id="crEnd"><option value="none">不加片尾</option><option value="editor">沐光剪辑台</option><option value="sfx">沐光音效库</option><option value="lab">沐光实验室</option><option value="custom">我的片尾视频…</option></select></label>
+   <input id="crOwn" type="file" accept="video/*,.mp4,.mov,.webm" hidden>
+   <video id="crPreview" playsinline preload="metadata" hidden></video>
+   <button id="crPlay" hidden>▶　播放片尾</button>
+   <small id="crInfo"></small>
+   <button id="crChange" hidden>更换片尾文件</button>
+  </div>
+ </div>
+ <div id="crStatus" role="status"></div>
+ <div class="crFoot"><button id="crPlan">保存制作单</button><button id="crCodex">复制给 Codex</button><span class="crSp"></span><button id="crBuild">生成初剪</button></div>
+</dialog>
+<dialog id="crDesk" aria-labelledby="crDeskTitle">
+ <div class="cdHead"><h2 id="crDeskTitle"></h2><span id="crDeskNote"></span><button id="crDeskClose" aria-label="返回创作室">返回创作室</button></div>
+ <section id="crGallery">
+  <!--CASE_VAULT-->
+  <div id="crFilters"></div>
+  <div class="cdGrid"><div id="crLibrary"></div>
+   <article id="crDetails"><div id="crReading"><div id="crArt"></div><div id="crStudy"></div></div><div class="crApplyBar"><button id="crApply">采用这个方法</button><small>只带入方法，不复制素材</small></div></article>
+  </div>
+ </section>
+ <section id="crScreen" hidden>
+  <div class="cdTools"><button id="crCheckDoc">检查当前工程</button><label>选择成片快检<input id="crFilm" type="file" accept="video/*" hidden></label><label>载入逐帧报告<input id="crReport" type="file" accept=".json" hidden></label><button id="crSaveNotes">保存复核清单</button></div>
+  <div id="crScreenMsg" role="status"></div>
+  <div class="cdGrid"><div><video id="crViewer" controls playsinline hidden></video><div id="crFacts"></div><div id="crHuman"></div></div><div id="crFindings"></div></div>
+ </section>
+ <section id="crPairReview" hidden>
+  <div class="cdGrid"><div><label>选择初剪<input type="file" id="crBefore" accept="video/*" hidden></label><video id="crVBefore" muted playsinline></video></div>
+   <div><label>选择返修<input type="file" id="crAfter" accept="video/*" hidden></label><video id="crVAfter" muted playsinline></video></div></div>
+  <input id="crScrub" aria-label="同步查看" type="range" min="0" value="0" max="0" step="0.001">
+  <div class="cdTools"><button id="crMinus">− 1 帧</button><button id="crPlus">＋ 1 帧</button><span id="crPairTime">载入两段视频，按 30 帧时间线对照。</span></div>
+ </section>
+</dialog>

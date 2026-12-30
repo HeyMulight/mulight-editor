@@ -54,7 +54,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ff
 <section class="hero"><div class="flag">Windows　/　Codex 剪辑 Skill</div>
 <h1>在 Codex 里剪片，<br><em>到剪映里精剪。</em></h1>
 <p>把文案或素材发给 Codex，自动选镜头、配乐、配音效。画面、人声、音乐和音效分轨，逐条可改。</p>
-<div class="actions"><button id="primary"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg>复制全局安装指令</button><a href="#codex">查看完整指令 ↓</a></div>
+<div class="actions"><button id="primary"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg>复制全局安装指令</button><a href="#codex">查看完整指令 ↓</a><a href="studio.html#cases" style="color:#ffb389;font-weight:600">观看创作室案例 ↗</a></div>
 <small id="status" role="status">粘贴到 Codex 并发送。安装和音效都从官网下载，按需确认写入权限。</small>
 <button id="launch">已安装？复制打开指令，不重装 →</button>
 </section>
@@ -67,7 +67,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ff
 <div class="copybar"><button id="copyScope">复制全局安装指令</button><small id="hint" role="status">复制后发给 Codex。开剪时在右侧查看进度。剪完后从首页「制作监看」查历史工程。</small></div>
 </section>
 <details id="help"><summary>已安装但打不开，或提示拒绝访问</summary><p>先点上方「复制打开指令」，发给 Codex。已安装的版本会直接启动，无需重新下载。若提示 WinError 5，请确认 Codex 对个人技能目录的写入请求。未获授权时安装会停止。</p><p>安装时由终端读取 <a href="https://heymulight.com/mulight-editor/setup.txt">Python 安装源码</a>。若本机服务已就绪但内置浏览器连不上，可在同一台电脑的浏览器打开本机链接。会话结束后重说「打开沐光剪辑台」。</p></details>
-<details id="offline"><summary>离线安装与下载</summary><p>如果 Codex 无法联网，把官网完整包和离线指令一起发给它。完整包约 86 MB，含 600 条音效。手动解压请使用 Python 3.11+ 的 zipfile 或 7-Zip。</p><div class="links"><a href="https://heymulight.com/mulight-editor/6.1-600-r4/Mulight-6.1-600.zip">官网完整包 · ZIP</a><button id="offlineCopy">复制离线全局安装指令</button><a href="https://heymulight.com/mulight-editor/SHA256SUMS.txt">校验值</a></div><p>可选的 <a href="https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe">Windows x64 桌面版（GitHub）</a> 尚未签名。用 Codex 安装无需运行 EXE。完整剪辑需要 NumPy、Pillow 和 FFmpeg。</p></details>
+<details id="offline"><summary>离线安装与下载</summary><p>如果 Codex 无法联网，把官网完整包和离线指令一起发给它。完整包包含创作室、制作方法和 600 条音效。手动解压请使用 Python 3.11+ 的 zipfile 或 7-Zip。</p><div class="links"><a href="https://heymulight.com/mulight-editor/6.1-600-r5/Mulight-6.1-600.zip">官网完整包 · ZIP</a><button id="offlineCopy">复制离线全局安装指令</button><a href="https://heymulight.com/mulight-editor/SHA256SUMS.txt">校验值</a></div><p>可选的 <a href="https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe">Windows x64 桌面版（GitHub）</a> 尚未签名。用 Codex 安装无需运行 EXE。完整剪辑需要 NumPy、Pillow 和 FFmpeg。</p></details>
 <details id="codex-try"><summary>已经安装，试剪一条片子</summary><p>把视频和下面的指令一起发给 Codex。</p><textarea id="trial" readonly aria-label="试剪指令">用 $muguang-sound 把我附上的素材剪成一版短片。保留原对白，配乐保持原速，从沐光音效库按动作配音效。用原始镜头保留可调的常规变速。交付可重开的沐光工程和剪映专业版草稿，画面、人声、配乐分轨，每条音效都能独立调整。保留已有工程，剪好打开本次多轨工程。</textarea><div class="links"><button id="try">复制试剪指令</button></div></details>
 <textarea id="fallback" hidden readonly aria-label="手动复制"></textarea>
 </main>
@@ -113,7 +113,7 @@ el('offlineCopy').onclick=e=>copy(e.currentTarget,"请用 Python 3.11+ 的 zipfi
 el('try').onclick=e=>copy(e.currentTarget,el('trial').value,'试剪指令');
 function route(){
  const h=location.hash.slice(1);
- if(['voices','multitrack'].includes(h)){location.replace('studio.html#'+h);return}
+ if(['voices','multitrack','creative','cases','mine','collect','audit','demo','promo','talk','ending'].includes(h)){location.replace('studio.html#'+h);return}
  if(['codex','global','project'].includes(h)){choose(h==='project');el('codex').scrollIntoView({block:'start'});return}
  if(['offline','codex-try'].includes(h)){el(h).open=true;el(h).scrollIntoView()}
 }

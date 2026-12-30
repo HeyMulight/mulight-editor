@@ -1,0 +1,120 @@
+#tools #creativeEntry{color:#ffb586;background:#32231b;border-color:#5e3b25;font-weight:650}
+#creator{width:min(935px,96vw);max-width:none;max-height:94dvh;margin:auto;padding:22px 26px 20px;background:#16191d;color:#f3f2ef;border:1px solid #393e46;border-radius:19px;box-shadow:0 35px 100px #000b;overflow:auto;text-align:left;font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
+#creator::backdrop{background:#06080bc9;backdrop-filter:blur(6px)}
+#creator [hidden]{display:none!important}
+#creator :is(button,input,textarea,select){font:inherit;color:inherit;min-width:0;margin:0}
+#creator :is(button,.crPick){cursor:pointer;padding:8px 14px;min-height:37px;height:auto;border-radius:8px;border:1px solid #43474f;background:#24282d}
+#creator :is(button,.crPick):hover{border-color:#d99565;background:#32261f}
+#creator :focus-visible{outline:2px solid #ff9958;outline-offset:2px}
+#creator :is(.crTop,.crRow,.crFoot,.crFile,.crCheck){display:flex;align-items:center;gap:10px}
+#creator .crSp{flex:1}#creator .crTop h2{margin:0;font-size:20px;letter-spacing:.04em}
+#creator .crSymbol{font-size:25px;color:#ff9958}
+#creator #crDismiss{font-size:16px;background:none;border:none;padding:6px;color:#b4b7bf}
+#creator .crTabs{margin:16px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#creator .crTabs button{display:block;text-align:left;background:#1d2025;padding:12px 14px;font-size:15px;font-weight:650;white-space:normal;border-color:#333840}
+#creator .crTabs button[aria-pressed=true]{background:linear-gradient(135deg,#402c20,#271f1b);color:#ffb780;border-color:#ef9559}
+#creator .crTabs small{display:block;color:#adb1b9;margin-top:4px;font-size:12px;font-weight:400}
+#creator .crGrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px}
+#creator :is(.crForm,.crReview,.crSheet,.crPair,label){display:flex;flex-direction:column;gap:6px;min-width:0;align-items:stretch}
+#creator .crPair{display:grid;grid-template-columns:1fr 115px;gap:12px}
+#creator .crSheet,#creator .crReview{gap:12px}
+#creator label{font-size:13px;color:#cdd0d5}
+#creator :is(textarea,input:not([type=checkbox]),select){width:100%;padding:9px 11px;line-height:1.45;background:#0e1014;color:#f4f3ee;border:1px solid #363a42;border-radius:7px;height:auto}
+#creator textarea{resize:vertical;min-height:68px;max-height:25vh}
+#creator :is(.crCheck,#crTiming){display:flex;align-items:center;flex-direction:row;gap:8px;white-space:nowrap}
+#creator input[type=checkbox]{accent-color:#ff955c}
+#creator #crTiming select{width:auto}#creator .crPick{color:#ffb385;text-align:center;font-weight:600}
+#creator .crPick input{position:absolute;width:1px;height:1px;padding:0;opacity:0}
+#creator #crMedia{max-height:140px;overflow:auto}
+#creator .crFile{border-bottom:1px solid #32353c;padding:5px 0}
+#creator .crFile span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#creator .crFile button{font-size:13px;min-height:26px;padding:2px 9px}
+#creator .crAudio label{flex:1}#creator input[type=file]{font-size:12px}
+#creator input::file-selector-button{color:#c1c6cc;padding:3px 8px;background:#282b32;border:0;border-radius:4px;cursor:pointer}
+#creator .crReview{padding:18px;border-radius:13px;border:1px solid #32363b;background:linear-gradient(155deg,#23272d,#15181c);align-self:start}
+#creator #crHeading{font-size:18px}#creator ol{margin:12px 0 5px;padding:0;list-style:none}
+#creator li{display:flex;gap:12px;align-items:center;font-size:14px;padding:6px 0;color:#e2e3e5}
+#creator li b{font:600 12px Consolas;color:#ff9d61}
+#creator video{width:100%;max-height:205px;aspect-ratio:16/9;object-fit:contain;border-radius:7px;background:#08090b}
+#creator #crInfo,#creator p{font-size:13px;color:#b7bcc6;line-height:1.65}
+#creator #crStatus{color:#b7bbc4;font-size:13px;line-height:1.6;padding:14px 0;min-height:47px;overflow-wrap:anywhere}
+#creator #crStatus.error{color:#ffad79}
+#creator .crFoot{border-top:1px solid #373b40;padding-top:15px;flex-wrap:wrap}
+#creator #crBuild{background:#ff995f;color:#20140c;font-weight:bold;border:0;padding:10px 26px}
+#creator #crTailGuide{padding:7px}#creator #crTailGuide h3{font-size:22px;margin:12px 0}
+@media(max-width:740px){#creator{padding:14px}#creator .crGrid{grid-template-columns:1fr}#creator .crTabs{grid-template-columns:1fr 1fr;gap:6px}#creator .crTabs button{padding:9px}#creator .crFoot button{flex:1;padding:8px 10px}#creator .crFoot .crSp{display:none}}
+#creator .crAudio button{padding:0 6px;min-width:24px;align-self:end;color:#b9bec4}
+#creator .crAudio input{max-width:100%;overflow:hidden}
+#creator .crAudio input::file-selector-button{cursor:pointer}
+#creator #crPlay{align-self:flex-start;font-size:12px;min-height:0;height:28px;color:#ffb687}
+#creator :is(#crBrowse,#crAudit,#crChosen,#crResetCase){padding:4px 12px;font-size:13px;min-height:30px}
+#creator #crChosen{color:#ffb481;background:#31261f;border-color:#66442c}
+#creator #crOutline strong{display:block;margin-top:10px}
+#creator :is(#crCaption,#crCompare,#crTriple){padding:9px 10px;background:#20242a;border-radius:9px}
+#creator #crCaption small{flex:1;overflow-wrap:anywhere}
+#creator #crTriple input[type=file]{width:32%;padding:2px}
+#creator #crTriFiles{display:grid;gap:8px}
+#creator #crTriple label{display:flex;justify-content:start}
+#creator :is(#crDiff,#crDropSrt){font-size:13px;padding:5px 9px}
+#crDesk{width:min(998px,96vw);max-width:98vw;max-height:95dvh;overflow:auto;padding:24px;background:#15181c;color:#f3f4f6;border:1px solid #43464e;border-radius:18px;font:14px/1.55 "Microsoft YaHei",sans-serif}
+#crDesk::backdrop{background:#050709d9;backdrop-filter:blur(6px)}
+#crDesk [hidden]{display:none!important}
+#crDesk .cdHead,#crDesk .cdTools,#crFilters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+#crDesk h2{font-size:22px;margin:0}
+#crDesk :is(button,label){border:1px solid #383e45;background:#23272c;color:#eceef1;font:inherit;cursor:pointer;border-radius:9px;padding:7px 13px;height:auto;white-space:normal;display:inline-block}
+#crDesk :is(button,label):hover,#crDesk .selected{background:#33271f;border-color:#e18f56;color:#ffb275}
+#crDeskClose{margin-left:auto}
+#crDesk .cdGrid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+#crGallery .cdGrid{grid-template-columns:0.85fr 1.35fr}
+#crDesk #crLibrary,#crFindings{display:grid;gap:8px;max-height:62vh;overflow:auto}
+#crDesk :is(#crLibrary,#crFindings) button{display:block;text-align:left;width:100%;padding:12px 14px}
+#crDesk :is(#crLibrary,#crFindings) b{display:block;margin:3px 0;font-size:16px}
+#crDesk small,#crDeskNote,#crDesk p,#crFacts,#crScreenMsg{color:#b6bec6;line-height:1.65;font-size:13px}
+#crDesk #crDetails{border-radius:14px;border:1px solid #373c43;background:#1b1f24;overflow:hidden}
+#crArt svg{width:100%;display:block}
+#crStudy{padding:14px 18px 2px}
+#crStudy strong{font-size:18px}#crStudy p{margin:7px 0 12px}
+#crDesk #crApply{background:#ffa465;color:#1d1511;font-weight:650;margin:4px 18px 17px}
+#crDesk video{margin:12px 0;width:100%;background:#080a0d;aspect-ratio:16/9;object-fit:contain;border-radius:10px}
+#crDesk #crScrub{width:100%;accent-color:#ff995c;margin-bottom:14px}
+#crDesk #crFacts{padding:14px;background:#23282d;border-radius:10px}
+#crScreenMsg{margin:10px 0}
+#crDesk #crFindings button{font-size:13px;overflow-wrap:anywhere}
+#crDesk time{font:14px Consolas;color:#ffac75;margin-right:14px}
+#crDesk .cdGrid>*{min-width:0}
+@media(max-width:740px){#crDesk{padding:13px}#crDesk .cdGrid,#crGallery .cdGrid{grid-template-columns:1fr}#crDesk #crLibrary{max-height:26vh}#creator .crTop{gap:4px;flex-wrap:wrap}#creator :is(#crBrowse,#crAudit){padding:4px 8px}#creator .crSymbol{display:none}}
+#creator .crFoot{position:sticky;bottom:-20px;margin:0 -4px -20px;padding:12px 4px 16px;background:#16191d;z-index:1}
+#creator{scroll-padding-bottom:86px}
+#crDesk{margin:auto;box-shadow:0 30px 110px #000c}
+@media(max-width:740px){#creator .crFoot{bottom:-14px;margin-bottom:-14px}}
+#crArt svg{height:auto;aspect-ratio:510/122;stroke:none;stroke-width:0}
+#crDesk section{display:block;border:0;overflow:visible;background:transparent}
+#crDesk #crLibrary{max-height:68dvh}
+#crDesk #crLibrary button{padding:9px 13px}
+#crDesk #crLibrary b{margin:1px 0}
+#crStudy small{display:block;margin:2px 0 10px}
+#crDesk #crDeskTitle{letter-spacing:.02em}
+#crScreen .cdGrid{grid-template-columns:1.2fr 1fr}
+#crDesk #crViewer{margin-top:0}
+@media(max-width:740px){#crDesk #crLibrary{max-height:28dvh}#crScreen .cdGrid{grid-template-columns:1fr}}
+#crDesk #crLibrary button{display:flex;align-items:center;gap:12px;padding:10px}
+#crDesk #crLibrary button img{width:31%;max-width:115px;border-radius:5px;aspect-ratio:16/9;object-fit:cover}
+#crDesk #crLibrary button span{font-size:12px;color:#c5c9ce}
+#crDesk #crLibrary button b{font-size:15px;line-height:1.35}
+#crDesk #crDetails{max-height:62vh;display:flex;flex-direction:column}
+#crDesk #crReading{overflow-y:auto;min-height:0;scrollbar-width:thin}
+#crDesk .crApplyBar{background:#202429;border-top:1px solid #393d40;display:flex;align-items:center;flex-wrap:wrap;flex-shrink:0;padding:10px 14px;gap:6px 16px}
+#crArt .crFilm{position:relative;isolation:isolate;background:#080a0b}
+#crDesk .crFilm video{display:block;position:static;aspect-ratio:16/9;width:100%;height:auto;max-height:37vh;object-fit:contain}
+#crDesk .crFilm .crWatch{position:absolute;z-index:2;bottom:14px;left:16px;background:#111317e8;backdrop-filter:blur(10px);border:1px solid #ffffff48;color:white;border-radius:22px;font-weight:650}
+#crDesk .crFilm .crWatch:hover{background:#ffa465;color:#181514}
+#crArt .crChapters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:10px 12px 0}
+#crDesk .crChapters button{font-size:13px;line-height:1.3;text-align:left;padding:6px 8px}
+#crDesk .crChapters small{display:block;color:#ffae73;font:12px/1.6 Consolas,monospace}
+#crArt>small{display:block;padding:10px 16px 0;color:#ffbb8a}
+#crDesk #crApply{margin:0}
+#crDesk #crStudy{padding-bottom:6px}
+@media(max-width:740px){#crDesk #crDetails{max-height:none}#crDesk #crReading{overflow:visible}#crDesk #crLibrary button{padding:6px 9px}#crArt .crChapters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#crArt .crWebHint{display:flex;align-items:center;gap:12px;padding:10px 12px 0}
+#crDesk .crWebHint button{flex-shrink:0;color:#ffad77}
+@media(max-width:540px){#crDeskNote{display:none}#crDesk .cdHead,#crFilters{margin-bottom:10px}#crFilters{gap:5px}#crDesk #crFilters button{font-size:12px;padding:6px 7px}#crDesk #crLibrary{max-height:21vh}#crDesk #crGallery .cdGrid{gap:12px}#crArt .crWebHint{display:block}}

@@ -14,6 +14,51 @@
 - 旧工程没有日志时只显示已有信息。网页版和其他目录用 **选择工程目录** 在本机查看历史记录与已有预览，文件不会上传。
 - 面板只读取当前工作区 outputs 的直接子目录。监看和查看记录不会写入剪映。说「打开制作监看」可重新进入。
 
+## 沐光创作室
+
+打开本目录的 `studio.html`，从首页或多轨时间线进入 **创作室**。本地初剪使用你选择的素材。把创作要求交给 Codex，可继续做选镜、配音、动态包装和配音效。
+
+| 选择 | 本地初剪 |
+| --- | --- |
+| 商业宣传片 | 从每段视频挑选动作和细节较清晰的一段，按顺序排列，可加大字和原速配乐 |
+| 产品口播 | 按人声长度分配画面，逐行生成可编辑字幕。有独立录音时参考附近停顿 |
+| 软件实操演示 | 保留完整录屏顺序和原声，按每段录屏添加步骤标题 |
+
+**品牌片尾** 可单独使用。内置剪辑台、音效库、实验室三款 4 秒横版片尾，也能导入自己的视频。选好后点击「播放片尾」，再点「生成初剪」或「插入片尾」。原工程追加的内容放在片尾之前，可撤销。声音在 A3，画面在 V1。保存工程会包含原始素材，分享前请检查文件内容。
+
+**成功标志**　时间线出现独立片段，保存的 `.mulight` 文件可以重开。字幕时间需试听复核。画面短于配音时补充画面，改片尾时先解锁相应轨道。只有文案时，选「复制给 Codex」或「保存制作单」并附素材。已连接的本机面板可点「交给 Codex」，回到原对话发送「按所选任务开始」。制作单包含文字、选项和文件名，不含素材本身。
+
+开发时修改 `skills/muguang-sound/assets/creative` 后，在仓库根目录运行 `python -B -X utf8 skills/muguang-sound/scripts/build_editor.py` 更新独立版。用 `node tests/creative.cjs` 测试本地初剪，已准备 600 条音效库时可运行 `node tests/creative_panel.cjs` 验证 Codex 本机面板。需要 FFmpeg、Chrome 和 Playwright。
+
+### 案例库、制作与审片
+
+[打开创作室](https://heymulight.com/mulight-editor/studio.html#creative)　·　[观看 6 部完整案例](https://heymulight.com/mulight-editor/studio.html#cases)　·　[收录自己的成片](https://heymulight.com/mulight-editor/studio.html#collect)
+
+| 商业宣传片 | 产品口播 | 软件实操 |
+| --- | --- | --- |
+| [![沐光音效库](skills/muguang-sound/assets/creative/posters/sfx600.webp)](https://heymulight.com/mulight-editor/studio.html#cases/sfx600) | [![听球猜材质](skills/muguang-sound/assets/creative/posters/guess.webp)](https://heymulight.com/mulight-editor/studio.html#cases/guess) | [![卡带广告怎么剪成飞车片](skills/muguang-sound/assets/creative/posters/reframe.webp)](https://heymulight.com/mulight-editor/studio.html#cases/reframe) |
+| [沐光音效库 · 36 秒](https://heymulight.com/mulight-editor/studio.html#cases/sfx600) | [听球猜材质 · 33 秒](https://heymulight.com/mulight-editor/studio.html#cases/guess) | [卡带广告怎么剪成飞车片 · 43 秒](https://heymulight.com/mulight-editor/studio.html#cases/reframe) |
+| [MULIGHT 品牌片尾 · 16 秒](https://heymulight.com/mulight-editor/studio.html#cases/detail) | [生死27秒 · 56 秒](https://heymulight.com/mulight-editor/studio.html#cases/rewind) | [只改一个地方 · 48 秒](https://heymulight.com/mulight-editor/studio.html#cases/one-change) |
+
+在浏览器点封面或时间点播放完整案例。点「采用方法」把做法带入新片。Windows 桌面版保持离线，可复制成片地址到浏览器观看。另有《剪完还能改》《一镜三声》《改哪儿了》三份方法拆解。选择案例不会把原片放进新工程。阅读 [9 个案例的制作经验](skills/muguang-sound/references/case-lessons.md)。
+
+在剪辑台首页点「案例库」，选案例，再点「采用方法」。三种模式共用同一套案例资料。制作单带上创作方向、素材名称、案例和片尾，原视频需要另附。完整案例由官网按需播放，安装包只带封面和方法。
+
+- 宣传片可用「同一镜头做三次配声对照」，导入一段画面与三条音效，每次回放用同一段底乐。普通初剪配有音乐且设置每镜上限时会在上限附近找重音。
+- 产品口播可导入 UTF-8 SRT。成功后字幕位置遵循原时间码。时间码超出画面时原工程保留。
+- 软件实操可选初剪和返修视频，两边同步拖动。用 Codex 制作时还能在独立的本地编辑器里采集 A3 音量调整步骤，保留工程副本。
+- 「自动审片」检查当前时间线，也可对本地成片抽样。交付前让 Codex 运行 [逐帧审片](skills/muguang-sound/references/auto-review.md)。打开输出的审片.html 或在剪辑台载入审片.json，点击时间查看提示。
+
+[创作 Skill 说明](skills/muguang-sound/references/creative.md) 包含制作单、实际选段、音效同步点、渲染和审片的运行方法。审片依赖 Python、NumPy、FFmpeg 和 ffprobe。自动操作和渲染还需要 Node、Playwright 及 Chrome 或 Edge。新功能可用 `node tests/studio.cjs 新测试目录` 验证。
+
+### 把自己的作品放进案例库
+
+打开「案例库」内的「＋ 收录案例」，拖入成片，选择「我的案例」或「参考案例」，点「开始拆解并入库」。可以一次放入多条视频。单条还可以附上 SRT 字幕、分轨音频、沐光工程或源文件。把不同版本的作品名设为相同即可归组。
+
+出现带缩略图的案例卡即为成功。点时间跳看候选切点、声音强段和停顿，选「采用这个方法」带入创作室。商业宣传片可以按候选镜头时长试剪新素材。抽样可能把闪光当作切点。请对照原片复看。
+
+新收录的副本只保存在当前浏览器或桌面版的数据中。需要换设备、清理数据或切换入口时，先点「备份」，再在新入口选择 `.mlcase` 恢复。备份包含视频和附件，请妥善保管。若打不开原片，试用 H.264 视频和 AAC 音频的 MP4，或为磁盘索引重新定位原片。更多用法见 [私人案例库](skills/muguang-sound/references/casebook.md)。
+
 ## 在 Codex 中使用
 
 装好后直接说 **打开沐光剪辑台**。对话里会显示真实验收结果、七个选项和五份清单。右侧内置浏览器打开本机工作区。无需另开网站或桌面程序。
@@ -170,7 +215,7 @@ Windows 便携版从首页新建或打开多轨文件，自动使用默认的本
 
 ### 备用下载
 
-[Windows x64 EXE](https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe)　·　[完整离线 ZIP](https://heymulight.com/mulight-editor/6.1-600-r1/Mulight-6.1-600.zip)　·　[安装源码](install.py)　·　[EXE 源码](desktop/Setup.cs)　·　[校验值](downloads/SHA256SUMS.txt)
+[Windows x64 EXE](https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe)　·　[完整离线 ZIP](https://heymulight.com/mulight-editor/6.1-600-r5/Mulight-6.1-600.zip)　·　[安装源码](install.py)　·　[EXE 源码](desktop/Setup.cs)　·　[校验值](downloads/SHA256SUMS.txt)
 
 两个包都含剪辑台、Skill、600 条音效和来源说明。Windows EXE 未签名，解包到本机 LocalAppData 下独立的 HeyMulight 目录，校验后尝试用本机 Python 安装 Skill，添加开始菜单快捷方式并启动桌面版。桌面版需要 WebView2。缺少 Python 时仍可使用桌面剪辑台。无需运行 EXE 就能用 Codex 安装。
 

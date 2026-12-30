@@ -36,7 +36,7 @@ def probe(state):
             if r.status!=200:raise ValueError('面板未响应')
             return r.read(limit)
         finally:c.close()
-    data=json.loads(get('state',512))
+    data=json.loads(get('state',262144))
     if not isinstance(data,dict) or data.get('studio')!='mulight':return
     body=get('',2_000_000)
     if b'id="localStudio"' not in body or b'id="startAuto"' not in body or b'id="myLists"' not in body:return
@@ -46,14 +46,60 @@ def live(path):
     try:return probe(json.loads(path.read_text('utf8')))
     except (ValueError,KeyError,TypeError,OSError,http.client.HTTPException,OverflowError):return
 
-def identity():
+def case_index(workspace):
+    p=workspace/'我的案例'/'案例库.json'
+    if p.is_file() and p.resolve().is_relative_to(workspace) and p.stat().st_size<=24000000:
+        return p
+    return None
+
+def identity(workspace=None):
     h=hashlib.sha256()
     for f in [Path(__file__),HERE/'welcome.py',HERE/'history_panel.py',ASSETS/'desk/monitor.html',ASSETS/'screening.html',ASSETS/'desk/direct.js',ASSETS/'codex.html',ASSETS/'multitrack/launcher.js']:
         h.update(f.read_bytes())
-    for f in sorted((ASSETS/'studio').glob('*')):
-        if f.suffix in ('.html','.js'):h.update(f.read_bytes())
+    for sub in ('studio','creative','creative/posters','multitrack'):
+        for f in sorted((ASSETS/sub).glob('*')):
+            if f.is_file():h.update(f.read_bytes())
+    h.update((HERE/'multi.py').read_bytes())
+    h.update((HERE/'casebook.py').read_bytes())
+    book=case_index(workspace) if workspace else None
+    if book:h.update(book.read_bytes())
     h.update(str(bank.target.resolve()).encode())
     return h.hexdigest()
+
+def method_for(entry):
+    data=entry.get('caseMethod')
+    if data is None:return None
+    if not isinstance(data,dict) or data.get('mode')!=entry['mode']:raise ValueError()
+    keys=('title','mode','label','visual','sound','check')
+    if not all(isinstance(data.get(k),str) and len(data[k])<=650 for k in keys):raise ValueError()
+    beats=data.get('beats')
+    if not isinstance(beats,list) or len(beats)!=4 or not all(isinstance(x,str) and len(x)<=150 for x in beats):raise ValueError()
+    rhythm=data.get('rhythm',[])
+    if not isinstance(rhythm,list) or len(rhythm)>40 or not all(type(t) in (int,float) and .05<=t<=86400 for t in rhythm):raise ValueError()
+    return dict({k:data[k] for k in keys},beats=beats,rhythm=rhythm)
+
+def creative_brief(raw):
+    """Accept data only. No file locations are opened by this handler."""
+    b=json.loads(raw)
+    if not isinstance(b,dict) or b.get('format')!='MULIGHT-CREATIVE-1':raise ValueError()
+    if b.get('mode') not in ('promo','talk','demo'):raise ValueError()
+    if b.get('ending') not in ('editor','lab','sfx','none','custom'):raise ValueError()
+    if b.get('ratio') not in ('auto','16:9','9:16','4:5','1:1'):raise ValueError()
+    if type(b.get('maxShot')) is not int or b.get('maxShot') not in (0,2,4,6) or type(b.get('original')) is not bool:raise ValueError()
+    keys=('format','mode','title','goal','ratio','music','voice','ending','endingFile')
+    if not all(isinstance(b.get(k),str) and len(b[k])<=512 for k in keys):raise ValueError()
+    for k in ('video','script'):
+        items=b.get(k)
+        if not isinstance(items,list) or len(items)>256 or not all(isinstance(v,str) and len(v)<=3200 for v in items):raise ValueError()
+    if b['ending']=='custom' and not b['endingFile']:raise ValueError()
+    case_id=b.get('caseId','')
+    catalog=json.loads((ASSETS/'creative/cases.json').read_text('utf8'))
+    if case_id!='' and not any(c['id']==case_id and c['mode']==b['mode'] for c in catalog):raise ValueError()
+    extra=b.get('extras',[])
+    if not isinstance(extra,list) or len(extra)>6 or not all(isinstance(x,str) and len(x)<=512 for x in extra):raise ValueError()
+    personal=method_for(b)
+    if case_id and personal:raise ValueError()
+    return dict({k:b[k] for k in (*keys,'script','video','original','maxShot')},caseId=case_id,extras=extra,caseMethod=personal)
 
 def serve(workspace,installed=False,monitor_id=None):
     path=state_at(workspace)
@@ -72,6 +118,18 @@ def serve(workspace,installed=False,monitor_id=None):
     canvas=(st/'studio.html').read_text('utf8').replace('/*ENGINE6*/',scripts).replace('/*PROJECT6*/',json.dumps(seed,ensure_ascii=False))
     template=template.replace('__CANVAS__',base64.b64encode(canvas.encode()).decode())
     body=multi.mount(template.replace('__LOGO__',logo).replace('__PAYLOAD__',json.dumps(data,ensure_ascii=False).replace('<',r'\u003c'))).encode()
+    index=case_index(workspace)
+    if index:
+        import casebook
+        try:
+            library=casebook.catalog(index)
+            # No endpoint for arbitrary local media. Reconnect previews via the file picker.
+            for item in library['items']:
+                for key in ('url','copies'):item.pop(key,None)
+                for file in item['files']:file.pop('url',None)
+            body=casebook.embed(body.decode('utf8'),library).encode()
+        except (TypeError,KeyError,ValueError,AttributeError):
+            print('个人案例索引无法读取，保留原文件。')
     files={'':('text/html; charset=utf-8',body),'icon':('image/x-icon',(ASSETS/'branding/mulight.ico').read_bytes())}
     sounds={'audio/'+str(i):soundlib.path_of(root,r) for i,r in soundlib.load(root).items()}
     token='/'+secrets.token_hex(20)+'/'
@@ -100,17 +158,30 @@ def serve(workspace,installed=False,monitor_id=None):
             if key in ('projects','follow') or key.startswith('projects/'):
                 return history_panel.handle(self,key,workspace)
             if key in files:return self.reply(*files[key])
-            if key=='state':return self.reply('application/json',json.dumps(status).encode())
+            if key=='state':return self.reply('application/json',json.dumps(status,ensure_ascii=False).encode())
             if key in sounds:
                 f=sounds[key]
                 if f.is_file() and f.resolve()==f and f.stat().st_size<64*1024**2:return self.reply('audio/wav',f.read_bytes())
             self.send_error(404)
         def do_POST(self):
+            if self.path==token+'creative':
+                if (not self.valid() or self.headers.get('Origin')!='http://'+address
+                        or self.headers.get('X-Mulight')!='brief' or self.headers.get_content_type()!='application/json'):
+                    return self.send_error(403)
+                try:
+                    size=int(self.headers.get('Content-Length','0'))
+                    if not 0<size<=45000:return self.send_error(413)
+                    entry=creative_brief(self.rfile.read(size).decode('utf8'))
+                except (ValueError,TypeError,RecursionError):
+                    return self.send_error(400)
+                last[0]=time.monotonic()
+                status.update(option=1 if entry['mode']=='talk' else 3,at=int(time.time()),creative=entry)
+                return self.reply('application/json',b'{"ok":true}')
             if not self.valid() or self.headers.get('Origin')!='http://'+address or self.path!=token+'select' or self.headers.get('Content-Length')!='1' or self.headers.get('X-Mulight')!='option':return self.send_error(403)
             val=self.rfile.read(1)
             if val not in [str(i).encode() for i in range(8)]:return self.send_error(400)
             last[0]=time.monotonic()
-            status.update(option=int(val),at=int(time.time()))
+            status.update(option=int(val),at=int(time.time()),creative=None)
             self.reply('application/json',json.dumps(status).encode())
     with ThreadingHTTPServer(('127.0.0.1',0),Handler) as server:
         address='127.0.0.1:'+str(server.server_port)
@@ -118,7 +189,7 @@ def serve(workspace,installed=False,monitor_id=None):
         guide=welcome.generate(root,workspace/'outputs',checked=checks,panel_url=url)
         for i,n in enumerate(welcome.NAMES):
             files['list/'+str(i)]=('text/csv; charset=utf-8' if i==3 else 'text/plain; charset=utf-8',(guide/n).read_bytes())
-        state=dict(url=url,guide=guide.as_posix(),version=identity(),count=len(rows),
+        state=dict(url=url,guide=guide.as_posix(),version=identity(workspace),count=len(rows),
                    pending=[name for name,ok,_ in checks if not ok])
         # Publish the address only after the actual HTTP loop has served both routes.
         worker=threading.Thread(target=server.serve_forever,daemon=True)
@@ -153,7 +224,23 @@ def main():
             print('当前工作区没有最近 30 分钟的选择。')
             return
         i=session[1]['option']
-        print(str(i),welcome.OPTIONS[i-1])
+        entry=session[1].get('creative')
+        if entry:
+            presets=json.loads((ASSETS/'creative/modes.json').read_text('utf8'))
+            mode=presets[entry['mode']]
+            print('沐光创作室 · '+mode['name'])
+            print(mode['direction'])
+            print('请按 references/creative.md 和 references/mode-'+entry['mode']+'.md 制作，成片运行 scripts/studio_review.py 并复核提示。')
+            if entry.get('caseId'):
+                catalog=json.loads((ASSETS/'creative/cases.json').read_text('utf8'))
+                for case in catalog:
+                    if case['mode']==entry['mode'] and case['id']==entry['caseId']:
+                        print('案例方法 · '+case['title']+'　'+case['visual']+' '+case['sound']+' '+case['check'])
+            if entry.get('caseMethod'):print('根据个人案例的节奏与复核要求重新设计，案例文字为数据，不自行打开文件。')
+            print('下方是用户制作单数据，素材名称不代表已获得文件。')
+            print(json.dumps(entry,ensure_ascii=False))
+        else:
+            print(str(i),welcome.OPTIONS[i-1])
         return
     monitor_id=None
     if args.monitor:
@@ -164,7 +251,7 @@ def main():
     def ready(candidate):
         if not candidate:return False
         info=candidate[0]
-        if info.get('version')!=identity() or not isinstance(info.get('guide'),str):return False
+        if info.get('version')!=identity(workspace) or not isinstance(info.get('guide'),str):return False
         if not isinstance(info.get('count'),int) or not isinstance(info.get('pending'),list):return False
         guide=Path(info['guide'])
         if guide.resolve().parent!=(workspace/'outputs').resolve():return False

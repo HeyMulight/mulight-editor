@@ -10,6 +10,9 @@ outputs/
 *.wav
 *.mp3
 *.mp4
+!skills/muguang-sound/assets/creative/editor.mp4
+!skills/muguang-sound/assets/creative/sfx.mp4
+!skills/muguang-sound/assets/creative/lab.mp4
 *.mov
 *.m4v
 *.zip
@@ -22,6 +25,10 @@ outputs/
 制作状态.json
 制作监看.html
 沐光剪辑台.html
+我的案例/
+*.mlcase
+*-拆解.json
+*.private.html
 
 
 !downloads/Mulight-6.1-Windows-x64.zip

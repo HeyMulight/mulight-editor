@@ -37,6 +37,26 @@
  sourceInput.onchange=()=>{openFile(sourceInput.files[0]);sourceInput.value=''};
  const btn=document.createElement('button');btn.id='newMulti';btn.title='新建多轨工程';btn.setAttribute('aria-label',btn.title);btn.className=home?'pill':'';
  btn.innerHTML=home?'<svg height="17" width="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M10 3v14M3 10h14"/></svg>新建多轨工程':'＋ 新建<span>多轨工程</span>';btn.onclick=()=>launch();
+ const showCreative=mode=>launch({kind:'show-creative',mode});
+ if($m('empty')&&$m('pick')){
+  const target=$m('pick').closest('.row');
+  const link=document.createElement('button');
+  link.id='goCreative';link.type='button';
+  link.title='商业宣传片、产品口播、软件实操演示、品牌片尾';
+  const strip=document.createElement('div');
+  strip.id='mlCreativeLinks';
+  strip.style.cssText='z-index:3;display:flex;position:relative;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:4px 12px;margin:18px 0 0;text-align:left;max-width:100%';
+  link.textContent='✦ 沐光创作室';link.onclick=()=>showCreative('promo');
+  strip.append(link);
+  for(const [key,txt] of [['promo','宣传片'],['talk','产品口播'],['demo','软件实操'],['ending','品牌片尾'],['cases','案例库'],['mine','我的案例'],['collect','＋ 收录案例'],['audit','自动审片']]){
+   const b=document.createElement('button');b.textContent=txt;b.dataset.create=key;b.onclick=()=>showCreative(key);strip.append(b)
+  }
+  css.textContent+='#mlCreativeLinks button{border:none;display:inline-flex;align-items:center;justify-content:center;height:33px;min-height:0;padding:0 3px;line-height:1;color:#d8dadd;background:transparent;font-size:13px;cursor:pointer}#mlCreativeLinks #goCreative{font-size:14px;color:#ffab76;font-weight:650;border-right:1px solid #626167;border-radius:0;padding-right:15px}#mlCreativeLinks button:hover{color:#ff9858} @media(max-width:620px){#mlCreativeLinks #goCreative{width:100%;justify-content:flex-start;border:none}#mlCreativeLinks{margin-top:9px!important;gap:2px 6px!important}}';
+  if(target)target.after(strip);
+  const routes={'#creative':'promo','#promo':'promo','#talk':'talk','#demo':'demo','#ending':'ending','#cases':'cases','#mine':'mine','#collect':'collect','#references':'references','#audit':'audit'};
+  const route=()=>{if(routes[location.hash])showCreative(routes[location.hash]);else if(location.hash.startsWith('#cases/'))showCreative('cases')};
+  window.addEventListener('hashchange',route);route()
+ }
  if($m('codexDesk')){
   const pick=document.createElement('input');pick.type='file';pick.accept='.mulight';pick.multiple=false;
   pick.onchange=()=>{openFile(pick.files[0]);pick.value=''};
