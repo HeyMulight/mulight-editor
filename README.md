@@ -143,7 +143,13 @@ Windows 便携版从首页新建或打开多轨文件，自动使用默认的本
 **全局安装 · 当前账户跨项目使用**　复制下面这句话发给 Windows 上的 Codex，也可以到[官网](https://heymulight.com/mulight-editor/)点橙色的「复制全局安装指令」。需要时确认下载或写入权限。
 
 ~~~text
-请从 https://github.com/HeyMulight/mulight-editor/archive/refs/heads/offline-600.zip 为当前用户全局安装沐光剪辑台。解压到新目录并检查源码，用 Python 3.11+ 运行包内 install.py --global --codex --workspace "当前工作区的实际绝对路径"。保留工程和自定义文件。全局安装失败时说明原因，不改装到项目。校验 600 条音效及剪映环境。在 Codex 内置浏览器打开并核实 CODEX_PANEL。按安装器输出回复，首行放可点击的本机入口，保留多轨、配音、音效直达链接、真实验收结果、七项任务及五份可点击清单，末尾注明安装目录。
+请为当前用户全局安装沐光剪辑台。用终端跟随重定向下载，连接超时设为 15 秒。若沙箱限制联网，先申请联网权限，获准后重试。
+① 先下载 https://github.com/HeyMulight/mulight-editor/archive/refs/heads/offline-600.zip
+② 域名解析失败、连接超时、下载失败或 ZIP 无效时，自动改用 https://codeload.github.com/HeyMulight/mulight-editor/zip/refs/heads/offline-600
+③ 两个 ZIP 都失败时，自动下载官网备用脚本 https://heymulight.com/mulight-editor/recover-600-64f0ddc.py
+仅在脚本 SHA-256 与 2f22020749c09dc2dbca547344b4215f9c791d1092b27779aab59b0342d7b808 一致且已审查源码后，才在新临时目录用 Python 3.11+ 运行它，从官网和 CDN 逐个下载并校验文件，使用输出的 PACKAGE_DIR。
+每个 ZIP 都要检查完整性和路径安全，解压到新目录并保留 .agents。若缺少 install.py 或 WAV 数量不等于 600，继续下一条路径。仅当三条路径都失败时，说明各自原因并请我提供完整离线 ZIP。
+检查安装源码后，用 Python 3.11+ 运行包内 install.py --global --codex --workspace "当前工作区的实际绝对路径"。保留工程和自定义文件。全局安装失败时说明原因，不改装到项目。校验 600 条音效及剪映环境。在 Codex 内置浏览器打开并核实 CODEX_PANEL。按安装器输出回复，首行放可点击的本机入口，保留多轨、配音、音效直达链接、真实验收结果、七项任务及五份可点击清单，末尾注明安装目录。
 ~~~
 
 只装到当前工作区时，请复制[项目安装指令](https://heymulight.com/mulight-editor/#project)。全局模式使用 `--global`，写入失败会停止。项目模式使用 `--project`，两者不能同时使用。
@@ -164,7 +170,7 @@ Windows 便携版从首页新建或打开多轨文件，自动使用默认的本
 
 两个包都含剪辑台、Skill、600 条音效和来源说明。Windows EXE 未签名，解包到本机 LocalAppData 下独立的 HeyMulight 目录，校验后尝试用本机 Python 安装 Skill，添加开始菜单快捷方式并启动桌面版。桌面版需要 WebView2。缺少 Python 时仍可使用桌面剪辑台。无需运行 EXE 就能用 Codex 安装。
 
-命令行无法下载时，把完整 ZIP 和这句话一起发给 Codex。
+安装指令会自动尝试 GitHub、[备用 ZIP 直链](https://codeload.github.com/HeyMulight/mulight-editor/zip/refs/heads/offline-600)，再尝试从官网和 CDN 逐个下载并校验文件。仅当自动下载都失败时，把完整 ZIP 和这句话一起发给 Codex。
 
 ~~~text
 请用我提供的完整 ZIP 为当前用户全局安装沐光剪辑台。解压到新目录并检查源码，用 Python 3.11+ 运行包内 install.py --global --codex --workspace "当前工作区的实际绝对路径"。保留工程和自定义文件。全局安装失败时说明原因，不改装到项目。校验 600 条音效及剪映环境。在 Codex 内置浏览器打开并核实 CODEX_PANEL。按安装器输出回复，首行放可点击的本机入口，保留多轨、配音、音效直达链接、真实验收结果、七项任务及五份可点击清单，末尾注明安装目录。

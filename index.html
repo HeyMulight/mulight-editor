@@ -55,7 +55,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ff
 <h1>在 Codex 里剪片，<br><em>到剪映里精剪。</em></h1>
 <p>把文案或素材发给 Codex，自动选镜头、配乐、配音效。画面、人声、音乐和音效分轨，逐条可改。</p>
 <div class="actions"><button id="primary"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg>复制全局安装指令</button><a href="#codex">查看完整指令 ↓</a></div>
-<small id="status" role="status">粘贴到 Codex 并发送。安装一次，跨项目使用。</small>
+<small id="status" role="status">粘贴到 Codex 并发送。下载失败时会自动切换备用地址。</small>
 <button id="launch">已安装？复制「打开沐光剪辑台」 →</button>
 </section>
 <section class="demo"><div class="head"><strong>安装后，在 Codex 里任选一项</strong><small>01 — 07</small></div><ol><li>发一段文案，自动制作视频</li><li>发一条视频，自动配乐和音效</li><li>发一堆素材，自动剪辑成片</li><li>发一条参考片，学习它的剪辑节奏</li><li>发甲方修改截图，逐条返修验收</li><li>打开多轨时间线，手动精剪</li><li>分轨导入剪映，继续编辑</li></ol></section>
@@ -63,10 +63,16 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ff
 <section id="codex" aria-labelledby="scopeTitle">
 <div class="top"><h2 id="scopeTitle">全局安装指令</h2><div class="modes" role="group" aria-label="安装范围"><button id="all" aria-pressed="true">全局安装</button><button id="one" aria-pressed="false">仅当前项目</button></div></div>
 <p id="scopeNote">装到当前用户的 Skill 目录，换项目也能用。需要写入权限时按提示确认。全局安装失败会提示原因。</p>
-<pre id="cmd" tabindex="0" aria-labelledby="scopeTitle">请从 https://github.com/HeyMulight/mulight-editor/archive/refs/heads/offline-600.zip 为当前用户全局安装沐光剪辑台。解压到新目录并检查源码，用 Python 3.11+ 运行包内 install.py --global --codex --workspace &quot;当前工作区的实际绝对路径&quot;。保留工程和自定义文件。全局安装失败时说明原因，不改装到项目。校验 600 条音效及剪映环境。在 Codex 内置浏览器打开并核实 CODEX_PANEL。按安装器输出回复，首行放可点击的本机入口，保留多轨、配音、音效直达链接、真实验收结果、七项任务及五份可点击清单，末尾注明安装目录。</pre>
+<pre id="cmd" tabindex="0" aria-labelledby="scopeTitle">请为当前用户全局安装沐光剪辑台。用终端跟随重定向下载，连接超时设为 15 秒。若沙箱限制联网，先申请联网权限，获准后重试。
+① 先下载 https://github.com/HeyMulight/mulight-editor/archive/refs/heads/offline-600.zip
+② 域名解析失败、连接超时、下载失败或 ZIP 无效时，自动改用 https://codeload.github.com/HeyMulight/mulight-editor/zip/refs/heads/offline-600
+③ 两个 ZIP 都失败时，自动下载官网备用脚本 https://heymulight.com/mulight-editor/recover-600-64f0ddc.py
+仅在脚本 SHA-256 与 2f22020749c09dc2dbca547344b4215f9c791d1092b27779aab59b0342d7b808 一致且已审查源码后，才在新临时目录用 Python 3.11+ 运行它，从官网和 CDN 逐个下载并校验文件，使用输出的 PACKAGE_DIR。
+每个 ZIP 都要检查完整性和路径安全，解压到新目录并保留 .agents。若缺少 install.py 或 WAV 数量不等于 600，继续下一条路径。仅当三条路径都失败时，说明各自原因并请我提供完整离线 ZIP。
+检查安装源码后，用 Python 3.11+ 运行包内 install.py --global --codex --workspace &quot;当前工作区的实际绝对路径&quot;。保留工程和自定义文件。全局安装失败时说明原因，不改装到项目。校验 600 条音效及剪映环境。在 Codex 内置浏览器打开并核实 CODEX_PANEL。按安装器输出回复，首行放可点击的本机入口，保留多轨、配音、音效直达链接、真实验收结果、七项任务及五份可点击清单，末尾注明安装目录。</pre>
 <div class="copybar"><button id="copyScope">复制全局安装指令</button><small id="hint" role="status">发给 Codex 即可。剪辑需要 Python 3.11+、NumPy、Pillow 和 FFmpeg。</small></div>
 </section>
-<details id="offline"><summary>备用下载 · 仅在无法直接安装时使用</summary><div class="links"><a href="https://github.com/HeyMulight/mulight-editor/archive/refs/heads/offline-600.zip">完整离线 ZIP</a><button id="offlineCopy">复制离线全局安装指令</button><a href="https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe">Windows EXE</a></div><p>ZIP 可直接交给 Codex。EXE 为单独的 Windows x64 桌面版，尚未签名，使用内置剪辑台无需安装 EXE。</p></details>
+<details id="offline"><summary>手动下载 · 仅在自动下载全部失败时使用</summary><div class="links"><a href="https://github.com/HeyMulight/mulight-editor/archive/refs/heads/offline-600.zip">完整离线 ZIP</a><a href="https://codeload.github.com/HeyMulight/mulight-editor/zip/refs/heads/offline-600">备用 ZIP 直链</a><button id="offlineCopy">复制离线全局安装指令</button><a href="https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe">Windows EXE</a></div><p>优先使用上方指令。两个 ZIP 地址都不可用时，Codex 还会尝试从官网和 CDN 分文件下载。已有完整 ZIP 可直接交给 Codex。EXE 为单独的 Windows x64 桌面版，尚未签名，使用内置剪辑台无需安装 EXE。</p></details>
 <details id="codex-try"><summary>已经安装，试剪一条片子</summary><p>把视频和下面的指令一起发给 Codex。</p><textarea id="trial" readonly aria-label="试剪指令">用 $muguang-sound 把我附上的素材剪成一版短片。保留原对白，配乐保持原速，从沐光音效库按动作配音效。用原始镜头保留可调的常规变速。交付可重开的沐光工程和剪映专业版草稿，画面、人声、配乐分轨，每条音效都能独立调整。保留已有工程，剪好打开本次多轨工程。</textarea><div class="links"><button id="try">复制试剪指令</button></div></details>
 <textarea id="fallback" hidden readonly aria-label="手动复制"></textarea>
 </main>
@@ -74,7 +80,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ff
 <script>
 const el=id=>document.getElementById(id);
 const globalCmd=el('cmd').textContent;
-const projectCmd="请从 https://github.com/HeyMulight/mulight-editor/archive/refs/heads/offline-600.zip 仅为当前项目安装沐光剪辑台。解压到新目录并检查源码，用 Python 3.11+ 运行包内 install.py --project --codex --workspace \"当前工作区的实际绝对路径\"。保留工程和自定义文件。不要写入个人技能目录。校验 600 条音效及剪映环境。在 Codex 内置浏览器打开并核实 CODEX_PANEL。按安装器输出回复，首行放可点击的本机入口，保留多轨、配音、音效直达链接、真实验收结果、七项任务及五份可点击清单，末尾注明安装目录。";
+const projectCmd="请仅为当前项目安装沐光剪辑台。用终端跟随重定向下载，连接超时设为 15 秒。若沙箱限制联网，先申请联网权限，获准后重试。\n① 先下载 https://github.com/HeyMulight/mulight-editor/archive/refs/heads/offline-600.zip\n② 域名解析失败、连接超时、下载失败或 ZIP 无效时，自动改用 https://codeload.github.com/HeyMulight/mulight-editor/zip/refs/heads/offline-600\n③ 两个 ZIP 都失败时，自动下载官网备用脚本 https://heymulight.com/mulight-editor/recover-600-64f0ddc.py\n仅在脚本 SHA-256 与 2f22020749c09dc2dbca547344b4215f9c791d1092b27779aab59b0342d7b808 一致且已审查源码后，才在新临时目录用 Python 3.11+ 运行它，从官网和 CDN 逐个下载并校验文件，使用输出的 PACKAGE_DIR。\n每个 ZIP 都要检查完整性和路径安全，解压到新目录并保留 .agents。若缺少 install.py 或 WAV 数量不等于 600，继续下一条路径。仅当三条路径都失败时，说明各自原因并请我提供完整离线 ZIP。\n检查安装源码后，用 Python 3.11+ 运行包内 install.py --project --codex --workspace \"当前工作区的实际绝对路径\"。保留工程和自定义文件。不要写入个人技能目录。校验 600 条音效及剪映环境。在 Codex 内置浏览器打开并核实 CODEX_PANEL。按安装器输出回复，首行放可点击的本机入口，保留多轨、配音、音效直达链接、真实验收结果、七项任务及五份可点击清单，末尾注明安装目录。";
 const notes=[el('scopeNote').textContent,'只在当前工作区使用，安装到项目的 .agents/skills 目录。换项目时需另行安装。'];
 const feedbackDefault=el('hint').textContent;
 function choose(project){
