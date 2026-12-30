@@ -2,8 +2,9 @@
 (async()=>{
  let last='__LAST__',local=''
  try{local=localStorage.getItem('ml-last-v8')||''}catch{}
- if(local==='manual'&&localStorage.getItem('ml-manual-latest'))return location.replace('./#recover-manual')
- if(/^[a-f0-9]{24}$/.test(local))last=local
+ if(local==='manual'&&localStorage.getItem('ml-manual-pending'))return location.replace('./#recover-manual')
+ if(last==='manual'||(!last&&local==='manual'))return location.replace('./#recover-manual')
+ if(!last&&/^[a-f0-9]{24}$/.test(local))last=local
  if(last){
    let projects=await (await fetch('projects',{cache:'no-store'})).json()
    if(projects.some(p=>p.id===last&&p.edit))return location.replace('projects/'+last+'/沐光剪辑台.html#desk')

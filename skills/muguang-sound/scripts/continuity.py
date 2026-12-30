@@ -1,8 +1,9 @@
 """Loopback-only workspace supervisor and revision-scoped recovery copies."""
-import os,sys,json,secrets,time,threading,re,hashlib,subprocess,http.client
+import os,sys,json,secrets,time,threading,re,hashlib,subprocess,http.client,shutil
 from urllib.parse import urlsplit
 from pathlib import Path
 import history_panel as hp
+import desktop_entry
 
 def atom(file,data):
     if file.resolve()!=file:raise ValueError('恢复目录不能是链接')
@@ -115,6 +116,7 @@ class Resume:
         self.ws=workspace
         self.dir=workspace/'work/mulight-codex/recovery'
         self.lock=threading.Lock()
+        self.transfers=threading.Semaphore(2)
         self.nonce=secrets.token_hex(10)
     def project(self,key):
         match=re.fullmatch('recover/([a-f0-9]{24})',key)
@@ -125,12 +127,61 @@ class Resume:
         st=hp.read(p/'工程.json')
         name=hashlib.sha256(hp.encoded([ident,st['id'],st['rev']])).hexdigest()
         return ident,st,self.dir/(name+'.json')
+    def media(self,h,key,write=False):
+        # No source paths or filenames from requests. Only immutable local recovery objects.
+        m=re.fullmatch('recover/blob/([a-f0-9]{64})',key)
+        if not m:return h.send_error(400)
+        f=self.dir/'sources'/m[1]
+        if not hp.plain(f) or (f.exists() and not f.is_file()):return h.send_error(409)
+        if not write:
+            if not f.is_file():return h.send_error(404)
+            if h.headers.get('X-Mulight')!='recovery':return h.send_error(403)
+            with f.open('rb') as src:
+                h.send_response(200)
+                h.send_header('Content-Type','application/octet-stream')
+                h.send_header('X-Content-Type-Options','nosniff')
+                h.send_header('Content-Length',str(f.stat().st_size))
+                h.send_header('Cache-Control','no-store')
+                h.end_headers()
+                try:shutil.copyfileobj(src,h.wfile,1024*512)
+                except OSError:pass
+            return
+        try:size=int(h.headers.get('Content-Length','0'))
+        except ValueError:return h.send_error(400)
+        if not 0<size<=4*1024**3:return h.send_error(413)
+        with self.transfers:
+            f.parent.mkdir(parents=True,exist_ok=True)
+            if not hp.plain(f) or shutil.disk_usage(f.parent).free<2*size+1024**3:return h.send_error(507)
+            tmp=f.with_suffix('.'+secrets.token_hex(10))
+            try:
+                h.connection.settimeout(20)
+                with tmp.open('xb') as dst:
+                    left=size
+                    while left:
+                        b=h.rfile.read(min(512*1024,left))
+                        if not b:raise OSError('未完成传输')
+                        dst.write(b)
+                        left-=len(b)
+                    dst.flush();os.fsync(dst.fileno())
+                with self.lock:
+                    if not f.exists():os.replace(tmp,f)
+                    if f.stat().st_size!=size:return h.send_error(409)
+            except OSError:return h.send_error(507)
+            finally:tmp.unlink(missing_ok=True)
+        return h.reply(hp.JSON,b'{"ok":true}')
     def get(self,h,key):
+        if key.startswith('recover/blob/'):return self.media(h,key)
+        if key=='recover/manual':
+            last=hp.read(self.dir/'last.json')
+            pid=last.get('pid','')
+            if not re.fullmatch('[a-f0-9]{20}',pid):return h.reply(hp.JSON,b'{}')
+            return h.reply(hp.JSON,hp.encoded(hp.read(self.dir/('manual-'+pid+'.json'))))
         if key=='health':return h.reply(hp.JSON,hp.encoded(dict(pid=os.getpid(),instance=self.nonce)))
         if key=='resume':
             last=hp.read(self.dir/'last.json')
             ident=last.get('id','')
-            try:self.project('recover/'+ident)
+            try:
+                if ident!='manual':self.project('recover/'+ident)
             except (ValueError,KeyError,TypeError):ident=''
             text=(hp.ASSETS/'continuity'/'resume.html').read_text('utf8')
             return h.reply(hp.HTML,text.replace('__LAST__',ident).encode())
@@ -146,17 +197,31 @@ class Resume:
             return h.reply(hp.JSON,hp.encoded(doc))
         except (TypeError,ValueError,OSError,KeyError):return h.send_error(409)
     def save(self,h,key):
+        if key.startswith('recover/blob/'):return self.media(h,key,True)
         try:
             length=int(h.headers.get('Content-Length','0'))
             if not 0<length<=4*1024*1024:return h.send_error(413)
             h.connection.settimeout(6)
             data=json.loads(h.rfile.read(length))
-            ident,st,file=self.project(key)
-            if data.get('project')!=st['id'] or data.get('rev')!=st['rev']:return h.send_error(409)
+            if key=='recover/manual':
+                d=data['payload']
+                pid=d['doc']['pid']
+                if (not re.fullmatch('[a-f0-9]{20}',pid) or not isinstance(d['doc']['clips'],list)
+                    or not isinstance(d['rows'],list) or len(d['rows'])>4000):return h.send_error(400)
+                for row in d['rows']:
+                    code=row['code']
+                    if not re.fullmatch('[a-f0-9]{64}',code):return h.send_error(400)
+                    obj=self.dir/'sources'/code
+                    if not hp.plain(obj) or not obj.is_file() or obj.stat().st_size!=row['size']:return h.send_error(400)
+                ident='manual'
+                file=self.dir/('manual-'+pid+'.json')
+            else:
+                ident,st,file=self.project(key)
+                if data.get('project')!=st['id'] or data.get('rev')!=st['rev']:return h.send_error(409)
             with self.lock:
                 if 'payload' in data:
                     d=data['payload']
-                    if (not isinstance(d['model']['clips'],list) or not isinstance(d['model']['v1'],list)
+                    if ident!='manual' and (not isinstance(d['model']['clips'],list) or not isinstance(d['model']['v1'],list)
                         or not isinstance(d['job']['titles'],list) or not isinstance(d['job']['lines'],list)):
                         raise ValueError()
                     prev=hp.read(file)
@@ -168,7 +233,9 @@ class Resume:
                     data['version']=secrets.token_hex(12)
                     if prev:atom(file.with_suffix('.previous.json'),prev)
                     atom(file,data)
-                if data.get('active'):atom(self.dir/'last.json',dict(id=ident))
+                if data.get('active'):
+                    atom(self.dir/'last.json',dict(id=ident,pid=pid if ident=='manual' else ''))
+                    desktop_entry.remember(self.ws)
             return h.reply(hp.JSON,hp.encoded({'version':data.get('version','')}))
         except (KeyError,ValueError,TypeError,AttributeError,OSError,OverflowError,RecursionError):return h.send_error(400)
 

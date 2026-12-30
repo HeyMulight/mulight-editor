@@ -25,7 +25,7 @@
    id=t;fail=0
   }catch{
    fail++;note.hidden=false
-   note.textContent=fail<8?'连接中断 · 自动重连中，请保留当前页':'仍在重连 · 若已关闭服务，请双击「打开沐光剪辑台」'
+   note.textContent=fail<8?'连接中断 · 自动重连中，请保留当前页':'仍在重连 · 若已关闭服务，请双击桌面「沐光剪辑台」'
   }finally{waiting=false;clearTimeout(out);clearTimeout(timer);timer=setTimeout(health,fail?1600:4500)}
  }
  for(let name of ['online','offline','focus','pageshow'])window.addEventListener(name,health)

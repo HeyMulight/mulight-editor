@@ -13,6 +13,7 @@ import sys
 import tempfile
 
 import soundlib
+import desktop_entry
 
 SKILL = Path(__file__).resolve().parents[1]
 HOME = 'https://heymulight.com/mulight-editor/'
@@ -130,13 +131,14 @@ def generate(root, parent=None, *, reuse=False, checked=None, panel_url=None):
         ['在 Codex 里说「打开沐光剪辑台」「打开多轨时间线」「打开配音库」，或直接发素材。','## 其他入口']+[f'- [{name}]({url})　{note}' for name,url,note in LINKS]
     ]
     links=LINKS
+    if desktop_entry.note():text[4].insert(1,desktop_entry.note())
     if panel_url:
         local=panel_lines(panel_url,len(rows),pending)
         shortcuts=['### 📋 五份清单']+[
             f'- [{label}]({target})' for label,target in zip(
             ['安装验收清单','功能清单','常用指令清单',f'{len(rows)} 条音效素材清单','使用入口清单'],
             [*NAMES[:4],panel_url+'#entries'])]
-        text[4]=local+shortcuts+['在面板选好自动剪辑任务后，回到对话发送「按所选任务开始」和素材。','这些链接仅限本机，请勿转发。断线时请保留页面。若整个服务关闭，在 Windows 双击工作区 outputs 里的「打开沐光剪辑台.cmd」后返回原浏览器。']+text[4][1:]
+        text[4]=local+shortcuts+['在面板选好自动剪辑任务后，回到对话发送「按所选任务开始」和素材。','这些链接仅限本机，请勿转发。断线时请保留页面。Windows 桌面双击沐光图标继续上次剪辑。若无图标，可使用工作区 outputs 里的「打开沐光剪辑台.cmd」。']+text[4][1:]
         text[4].insert(1,'[制作监看与历史工程]('+panel_url+'#monitor)　开剪时在 Codex 内置浏览器查看，完成后从首页再次打开。')
         links=[('打开沐光剪辑台 · Codex 工作区',panel_url,'仅限本机，断线后会尝试自动重连。')]+LINKS
     template = (SKILL/'assets/welcome.html').read_text('utf8')

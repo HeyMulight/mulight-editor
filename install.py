@@ -28,7 +28,7 @@ def inventory(root):
 def check_layers(skill):
     import hashlib, json
     manifest=json.loads((skill/'release.json').read_text('utf8'))
-    if manifest['version']!='6.1-600-r8':
+    if manifest['version']!='6.1-600-r9':
         raise ValueError('组件版本与安装器不一致。请使用同一份完整包。')
     required={'SKILL.md','scripts/continuity.py','assets/continuity/desk.js','assets/continuity/manual.js',
               'assets/continuity/offline.js','assets/continuity/reconnect.js','assets/continuity/resume.html',
@@ -36,6 +36,7 @@ def check_layers(skill):
               'scripts/codex_studio.py','scripts/history_panel.py','scripts/visual.py',
               'assets/packaging/hooks.html','assets/packaging/v1.js','assets/packaging/panel.js',
               'assets/packaging/overlay.js','assets/creative/panel.js'}
+    required.update({'assets/branding/mulight.ico','scripts/desktop_entry.py'})
     if not required.issubset(manifest['files']):
         raise ValueError('缺少分层剪辑组件清单。')
     for name,digest in manifest['files'].items():
@@ -47,7 +48,7 @@ def check_layers(skill):
             data=data.replace(b'\r\n',b'\n')
         if hashlib.sha256(data).hexdigest()!=digest:
             raise ValueError('组件损坏或版本不一致 '+name)
-    print('沐光 6.1 r8 · 断线恢复与分层剪辑组件校验通过',flush=True)
+    print('沐光 6.1 r9 · 桌面入口、断线恢复与分层剪辑组件校验通过',flush=True)
 
 
 def check(skill, workspace, welcome=False, *, quiet=False):
@@ -152,6 +153,12 @@ def main():
         print('个人和项目技能目录均未安装，当前仅可直接读取离线工作区',SOURCE/'SKILL.md')
         check(SOURCE,workspace,True)
         return 2
+    if os.name=='nt':
+        try:
+            subprocess.run([sys.executable,'-I','-B','-X','utf8',str(path/'scripts/desktop_entry.py'),'--install',str(workspace)],
+                           cwd=path,check=True,timeout=35)
+        except (OSError,subprocess.SubprocessError):
+            print('DESKTOP_SKIPPED 未能创建桌面快捷方式。可在工作区 outputs 里双击「打开沐光剪辑台.cmd」。',flush=True)
     if opts.prepare_only or opts.serve:
         print(label+'版',path,state,flush=True)
         if opts.prepare_only:return 0

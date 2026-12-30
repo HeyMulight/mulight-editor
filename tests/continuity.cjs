@@ -89,6 +89,13 @@ async function mounted(p){await p.waitForFunction(()=>window.mlMounted===true);a
  const child=await (await tab.locator('#mtApp iframe').elementHandle()).contentFrame()
  assert.equal(await child.evaluate(()=>doc.clips.length),1)
  console.log('PASS manual project, imported file, restore')
+ const other=await fresh()
+ await other.goto(base+'resume')
+ await other.waitForFunction(()=>document.querySelector('#mtApp iframe')?.contentDocument?.querySelector('#dirty')?.innerText==='已恢复')
+ const target=await (await other.locator('#mtApp iframe').elementHandle()).contentFrame()
+ assert.deepEqual(await target.evaluate(()=>[doc.clips.length,[...assets.values()][0].file.size]),[1,fs.statSync(path.join(ws,'source.mp4')).size])
+ console.log('PASS desktop recovery in fresh profile, including media')
+ await other.close()
  const beforeFault=await health()
  fs.writeFileSync(path.join(ws,'unhealthy'),'simulate 503')
  let healthy=false

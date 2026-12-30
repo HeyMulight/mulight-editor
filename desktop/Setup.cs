@@ -54,6 +54,7 @@ class MulightSetup {
    if(waves!=600||count+1!=z.Entries.Count)throw new InvalidDataException();
   }
  }
+ static string desktopName;
  static bool Skill(string dir) {
   var py=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),@".cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe");
   if(!File.Exists(py)){
@@ -66,7 +67,18 @@ class MulightSetup {
   if(!File.Exists(py))return false;
   var opts=new ProcessStartInfo(py,"-I -B -X utf8 install.py --workspace .");
   opts.WorkingDirectory=dir;opts.UseShellExecute=false;opts.CreateNoWindow=true;
-  using(var p=Process.Start(opts)){p.WaitForExit();return p.ExitCode==0;}
+  opts.RedirectStandardOutput=true;
+  opts.StandardOutputEncoding=System.Text.Encoding.UTF8;
+  using(var p=Process.Start(opts)){
+   string line;
+   while((line=p.StandardOutput.ReadLine())!=null){
+    if(line.StartsWith("DESKTOP_SHORTCUT ")){
+     string file=line.Substring("DESKTOP_SHORTCUT ".Length);
+     if(File.Exists(file))desktopName=Path.GetFileNameWithoutExtension(file);
+    }
+   }
+   p.WaitForExit();return p.ExitCode==0;
+  }
  }
  [STAThread] static int Main(string[] args) {
   if(args.Length==2 && args[0]=="--test"){
@@ -86,6 +98,7 @@ class MulightSetup {
     try{ready=await Task.Run(()=>Skill(dest));}catch(Exception){}
     bar.Value=100;
     status.Text=ready?"安装完成":"桌面版已就绪";
+    if(ready)MessageBox.Show(desktopName==null?"Skill 已装好，桌面快捷方式未创建。可在 Codex 里说「打开沐光剪辑台」。":"桌面已添加「"+desktopName+"」。双击可在默认浏览器继续上次本机剪辑。需要自动剪辑，请在 Codex 里说「打开沐光剪辑台」。","沐光剪辑台");
     if(!ready)MessageBox.Show("剪辑台已解压，个人 Skill 未确认安装。用 Codex 打开此文件夹可使用项目版。需要 Python 3.11 或更高版本。\n"+dest,"沐光剪辑台");
     try{
      string menu=Environment.GetFolderPath(Environment.SpecialFolder.Programs);

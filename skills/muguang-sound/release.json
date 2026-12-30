@@ -1,7 +1,7 @@
 {
-  "version": "6.1-600-r8",
+  "version": "6.1-600-r9",
   "files": {
-    "SKILL.md": "10c78c5a1542aa1276c14148d354e6125f0417e9f948344dabe6290b0cb07878",
+    "SKILL.md": "ba161f64b48a87abb571730d413568172b86a851f6f1ffa81a81bdd9f4190741",
     "agents/openai.yaml": "2406ed2c9412cb7de5acc921ff65119a032914f5485a097787828735d5f54a9d",
     "assets/bank.lock.json": "0a423b4472aa3885eb24d0105e2ee97f11376c6dce5afd8dfbb8bcd5e0a25231",
     "assets/branding/favicon.svg": "cf9858f92f39d6ad5feb20afe4644d8f400207a798d727b5fc4f4198fbd591aa",
@@ -9,11 +9,11 @@
     "assets/branding/logo.png": "cfdfa368c4737b1898037e6d1177e969d7a65ba454f0ae51fbf58f1957b15c22",
     "assets/branding/mulight.ico": "439f653a9f5fde16a431a198d12f4b91962eab6f6950e5b88dd22e26a81cd118",
     "assets/codex.html": "6388fc35ef56e5d7b9e32d42b4d3f59ba02291001bb389bb4d2b93c2fd1a705b",
-    "assets/continuity/desk.js": "c266ec811f8c670279dde3a43c395c288ea0fc455d732833ddcab3ed909b21e8",
-    "assets/continuity/manual.js": "5ba9eb9fba520f6286e55a5d666731427421ce0f2cb22e9afaef0b8949e861f2",
-    "assets/continuity/offline.js": "9fcee4078a50d85eeacc40e8dcc01ed08add08139f2ffe4424dcb139160fefad",
-    "assets/continuity/reconnect.js": "aab73b6e8a92a38ed90ef43d7345b2db48af8df9f8b0a34e4324c155063c8b93",
-    "assets/continuity/resume.html": "8e026022c3a1c5bc2323037d81016e6714d7b4aa43739896301ddd7f4f38e13a",
+    "assets/continuity/desk.js": "a0d5dbbce723ec452ae3b09f5c2ec18cbc54e0227c113ed2a713c662a5f7711d",
+    "assets/continuity/manual.js": "2b0a860309fdbf25ba9560d0bfa97d01bef06972b77ac573df3680546cb42f95",
+    "assets/continuity/offline.js": "a6d515177365c99f34619613fd08703e9f1dc15f225484d5e5a99e6bc6f79627",
+    "assets/continuity/reconnect.js": "8fc3b269588ad79b81ab310378af0b519fdcd114675c7597747fcea4c093045b",
+    "assets/continuity/resume.html": "2d400ddb1e026a33ff3d97fe9c369db6814210810e6df8de740a1ea8d267e40e",
     "assets/creative/cases.json": "7eda41a4aa2aaad6b1b9f23efd4bbb1d89fe28e86ec55b3f4d77e908870c5fa4",
     "assets/creative/desk.js": "34204a028e5d0b55b59a02b1dbd8d9e577ec2711f7a609da24f79e323f46c1da",
     "assets/creative/editor.mp4": "60b3be99547cf35eb63f22d6f3c8fb8581ad41b0b5aa59f55b0642046d818968",
@@ -110,9 +110,10 @@
     "scripts/bridge.py": "9ad423532c83523886265b377e365bb0aaded0320dc0ce26499931650bde4952",
     "scripts/build_editor.py": "88c0a78f35c1eeed7e16c4e70b792636924385c777dbc80d39ca8057582026c5",
     "scripts/casebook.py": "bc12a21b5df3bb62b9af4ab8c743d4ac6625bbbcc70a30d008ff4002e0feb44a",
-    "scripts/codex_studio.py": "09964cf3b4f505984db588d5a0be6c13476ee64a988c3cc8c8dfd53dc15555f9",
+    "scripts/codex_studio.py": "6d159b000909fb09b3d0f9076e8a5dc5ee6e3af27f9262510566f24f61b60912",
     "scripts/connect.py": "7bed5f73edd5e0cb312d4b88bee81696b0500bd32f256c9fb73164cb7c8269a0",
-    "scripts/continuity.py": "81ffb41a2d4be4138aba9618f3c2ebc45b74b4c7f9e2168c100a4ad190087508",
+    "scripts/continuity.py": "c4cd00c9137644ace789ce7ea483d60b4213385f91e713e9aafa5922e32a1db5",
+    "scripts/desktop_entry.py": "cb2e2b7a865b934bb9b8f79d92d35cfd9b42c0bd3436e6c2ac21b96994853bc5",
     "scripts/director.py": "9fbb0c1bfeea06312417f142c9d283bbd53e29c3673a5b4dc745e03283e8b929",
     "scripts/draft.py": "e7283adf023342e290a640cd5de4f97b394dbaf52995e78d68655173c9ac5e10",
     "scripts/feedback.py": "5089cef1b0954947f3fea3290c562a21cf259daa7b7b6659e79e565302396ef1",
@@ -138,6 +139,6 @@
     "scripts/studio_review.py": "1c846087b61bb367fb97f87087caefc5999219ed3c3d3bd93805cbe7f26396c3",
     "scripts/visual.py": "7d7a0499ad50adc825329363697c78f37553dcee37e9fd381be1100977b4d944",
     "scripts/voices.py": "db00edf0f3ef349e81c9c5b0bad8c970709e149f21ba9890db0a716f4baa521b",
-    "scripts/welcome.py": "6c93a98edbc372de9356a3a0fa931da4b01af297f0df9bc6ae43c542f74f1393"
+    "scripts/welcome.py": "7372bdf3938da104262c0b63a2d98efea5dc79da8f38feee23c43396cb428072"
   }
 }
