@@ -9,3 +9,16 @@
 @media(max-width:1250px){#tracks .strip{padding-inline:5px}#tracks .strip .tog{gap:2px}#tracks .tog button{width:22px;height:22px}#tracks .name svg{display:none}.tools b{display:none}}
 @media(max-width:970px){#tracks .strip .name span{display:none}#tracks .strip .name{font-size:12px}#tracks .tog button{width:20px}#ml-addmark{display:none}}
 @media(max-width:650px){#tracks .strip .name{font-size:11px}#tracks .strip>.between:first-child{flex-wrap:wrap}#tracks .tog button{height:18px}#ml-guide-off{max-width:35px;overflow:hidden}}
+#ml-type-lanes{flex:none;background:#15191e}
+@media(min-width:761px){.app{grid-template-rows:minmax(0,1fr)}.app>.edit,.app>.left{min-height:0}}
+@media(min-width:761px) and (max-width:1330px){header #ml-pack-tabs{gap:4px;margin:0}header #ml-pack-tabs button{font-size:12px;padding:6px 8px}.topright button{font-size:12px;padding-inline:7px}header .identity{gap:7px}}
+@media(min-width:761px) and (max-width:1240px){.app{height:calc(100dvh - 128px)}}
+.ml-type-row{display:flex;height:34px;border-top:1px solid #30343a}
+.ml-type-row>button{flex:none;background:transparent;border:0;border-radius:0;border-right:1px solid #30343a;text-align:left;padding:0 10px;font:600 12px 'Microsoft YaHei',sans-serif;white-space:pre;color:#ffc387}
+.ml-type-track{position:relative;overflow:hidden;flex:1;min-width:0;background:#101316}
+.ml-type-track button{position:absolute;top:3px;height:27px;padding:2px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font-size:12px;background:#483023;color:#ffdab4;border:1px solid #8e6041;border-radius:4px}
+.ml-type-track button:hover{background:#65412e;color:#fff}
+.ml-type-track button.ml-create-text{background:none;color:#c5c9ce;border:0;padding:2px 12px}
+.ml-type-track i{position:absolute;height:100%;width:1px;background:#ff8058;pointer-events:none}
+@media(max-width:1240px){body header:has(#ml-pack-tabs){height:auto;min-height:78px;flex-wrap:wrap;gap:6px;padding-block:7px}header:has(#ml-pack-tabs) .topright{flex-basis:100%;overflow-x:auto;padding-bottom:1px}header:has(#ml-pack-tabs) .topright>*{flex-shrink:0}}
+@media(max-width:760px){.ml-type-row>button{padding-left:6px;font-size:11px}}

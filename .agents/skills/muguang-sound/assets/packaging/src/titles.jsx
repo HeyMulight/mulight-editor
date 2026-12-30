@@ -2,6 +2,8 @@ import React from 'react'
 import {AbsoluteFill,useCurrentFrame,useVideoConfig,staticFile,delayRender,continueRender,cancelRender,Video} from 'remotion'
 
 export const styles={split:'破风 · 双侧展开',focus:'对焦 · 切线显影',air:'留白 · 缓慢舒展',impact:'并行 · 巨字压入',end:'落款 · 收束显影'}
+styles.serif='电影 · 宋体舒展'
+styles.model='型号 · 品牌落款'
 const mid='#ff4b23', clamp=t=>Math.min(1,Math.max(0,t)), ease=t=>1-Math.pow(1-clamp(t),4), sm=t=>clamp(t)**2*(3-2*clamp(t))
 const transform=(x,y,s=1)=>'translate('+x+' '+y+') scale('+s+')'
 function useFace(font){
@@ -21,6 +23,13 @@ const line=(x,y,w,h,color,alpha=1)=><path transform={transform(x,y)} opacity={al
 function Card({c,index,frame}){
  const k=frame-c.a,r=c.b-frame, txt=c.text, chars=Array.from(txt),s=c.style, t=(k+.55)/c.enter,d=clamp(k/(c.b-c.a)),fade=sm((r-.45)/(s==='end'?18:5)),uid='od'+index
  const color=c.color||white
+ if(s==='serif'||s==='model'){
+  const base=s==='model',sz=160*c.size/100,opacity=sm(k/c.enter)*sm((r-1)/(c.exit||7))
+  return <g transform={transform(c.x*38.4,c.y*21.6+(base?0:27*(1-ease(t))))} opacity={opacity}>
+    <text fill={color} fontFamily={base?'Arial,sans-serif':'STSong,SimSun,serif'} fontWeight={400} textAnchor="middle" dominantBaseline="central" fontSize={sz} style={{letterSpacing:(base?.09:.21+.09*(1-ease(t/2.4)))*sz+'px',textShadow:'0 3px 18px #0009'}}>
+    {base&&txt.startsWith('α')?<><tspan fill="#FA7735" fontSize={sz*1.21}>α</tspan>{txt.slice(1)}</>:txt}
+    </text></g>
+ }
  let body=null,tonal=null
  if(s==='split'||s==='impact'){
   let hit=s==='impact'

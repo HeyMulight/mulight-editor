@@ -110,6 +110,8 @@ def assemble(a,p,tmp):
         headings=script_lines(a.headlines) if a.headlines else lines
         if len(headings)!=len(lines):raise ValueError('画面重点与文案行数应一致')
         render(headings,marks,footage)
+        (p/'包装').mkdir(exist_ok=True)
+        render(headings,marks,p/'包装/V1.mp4',clean=True)
     if a.original_dialogue and not info(footage)['audio']:raise ValueError('源片没有可用对白，请提供独立旁白')
     if a.bgm:
         music_len=len(audio(a.bgm))/SR
@@ -154,6 +156,16 @@ def assemble(a,p,tmp):
     if a.shots:cuts=[round(float(t)*fps) for t in m.read_json(a.shots)]
     if any(not 0<t<nf for t in cuts):raise ValueError('分镜点超出画面')
     v['shots']=sorted(set(cuts))
+    if lines:
+        folder=p/'包装';folder.mkdir(exist_ok=True)
+        titles=[];subs=[]
+        if not a.video:
+            m.write_json(folder/'分轨.json',{'clean':'V1.mp4'})
+            for i,text in enumerate(headings):
+                titles.append(dict(a=marks[i],b=marks[i+1],text=text,id=f'T{i+1}',style='serif',x=50,y=45,size=80,enter=6,color=('#D5FF66','#71E6FF','#FFB187')[i%3]))
+        for i,text in enumerate(lines):
+            subs.append(dict(a=marks[i],b=marks[i+1],text=text if a.video else '',id=f'S{i+1}',script=text))
+        m.write_json(folder/'timing.json',dict(format='mulight.remotion/1',name=st['title'],titles=titles,lines=subs,**{k:v[k] for k in ['fps','width','height','frames']}))
     if not a.video:
         plan=[]
         for i,(s,line) in enumerate(zip(marks,lines)):
@@ -192,9 +204,10 @@ def main():
     cli.add_argument('--prepare',action='store_true')
     cli.add_argument('--title')
     cli.add_argument('--style',choices=['normal','quiet','impact'],default='normal')
-    link=cli.add_mutually_exclusive_group(required=True)
-    link.add_argument('--link',action='store_true')
-    link.add_argument('--local',action='store_true')
+    link=cli.add_mutually_exclusive_group()
+    link.add_argument('--link',dest='link',action='store_true')
+    link.add_argument('--local',dest='link',action='store_false')
+    cli.set_defaults(link=None)
     a=cli.parse_args()
     if a.no_voice and (not a.video or a.script or a.starts or a.mute_source):cli.error('--no-voice 仅用于视频，不需要文案和原声选项')
     if a.headlines and a.video:cli.error('重点字卡只用于文案动效入口')

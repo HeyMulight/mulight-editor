@@ -110,7 +110,22 @@ def finished(p,st,report):
     if not (p/'制作监看.html').exists():template(p)
     info=describe(st)
     rows=items(st)
-    emit(p,5,'分轨草稿与预览已生成' if not st['linked'] else '沐光版本已生成，请在剪辑台核对剪映状态',
+    title=report.get('draft','')
+    msg='已生成独立分轨草稿，尚未导入剪映'
+    hint=st.get('delivery_hint','')
+    if hint:hint+=' 确认目录后，告诉 Codex「把这个工程同步到剪映」。'
+    if st['linked']:
+        binding=read_json(p/'联动.json') if (p/'联动.json').is_file() else {}
+        status=read_json(p/'联动状态.json') if (p/'联动状态.json').is_file() else {}
+        verified=(binding.get('ml')==st['id'] and binding.get('base')==st['rev'] and binding.get('title')==title and status.get('code')=='ok')
+        if verified:
+            msg='分轨草稿已生成 · 请打开剪映 → 首页 → 本地草稿'
+            hint='搜索「'+title+'」。若列表未刷新，请在保存当前工作后返回首页。'
+        else:
+            msg='沐光已保存，剪映写回待确认'
+            hint=status.get('message','请核对草稿绑定和版本') if status.get('code')!='ok' else '请核对剪映写回状态'
+    print(msg, title, hint,flush=True)
+    emit(p,5,msg,draftTitle=title,draftHint=hint,
         phase='done',cues=rows,total=len(rows),plan=[],signature=None,
         stats={k:report.get(k) for k in ('effects','tracks','peakDB','rebuildMaxPCM')},**info)
 

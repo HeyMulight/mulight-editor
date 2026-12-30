@@ -128,15 +128,18 @@ def initial(p,st,title,home):
     rev=revpath(p,st['rev'])
     doc=read_json(rev/title/'draft_content.json')
     require(re.fullmatch('[a-fA-F0-9-]{36}',doc['id']),'时间线 ID 无效')
-    rows=snapshot(doc,st,'V1.mp4')
+    videos=[t['id'] for t in doc['tracks'] if t['type']=='video']
+    layer=dict(main=videos[0],fx=videos[1],source=native_name(st),clean='V1.mp4',timeline=doc['id']) if len(videos)==2 else None
+    rows=snapshot(doc,st,'V1.mp4',layer)
     ids={key:str(int(v['file'].split('-',1)[0])) for key,v in rows.items()}
     require(set(ids.values())==set(signature(st)) and len(ids)==len(st['data']['clips']),'草稿与工程不对应')
     b=dict(ml=st['id'],title=title,timeline=doc['id'],ids=ids,rows=rows,local=signature(st),base=st['rev'])
+    if layer:b.update(layerMap=layer,picture='V1.mp4')
     root=resolve(p,b,home)
     docs,d,meta=documents(root,b)
     b['app_id']=meta['draft_id']
     put(p/BIND,b)
-    status(p,'ok' if snapshot(d,st,'V1.mp4')==rows else 'pending','已绑定同一剪映草稿 · '+title)
+    status(p,'ok' if snapshot(d,st,'V1.mp4',layer)==rows else 'pending','已绑定同一剪映草稿 · '+title)
     return b
 def attach(p,home):
     st=read_json(p/'工程.json')

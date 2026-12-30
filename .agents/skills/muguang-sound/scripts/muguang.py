@@ -7,6 +7,27 @@ import bridge, monitor
 def home():
     if os.getenv('MULIGHT_DRAFT_DIR'):return Path(os.environ['MULIGHT_DRAFT_DIR']).resolve()
     return Path(os.environ['LOCALAPPDATA'])/'JianyingPro'/'User Data'/'Projects'/'com.lveditor.draft'
+def destination(link):
+    """Decide before rendering. A dry run or a missing installation never writes to JY."""
+    if link is False:return False,''
+    local=os.environ.get('LOCALAPPDATA')
+    custom=os.environ.get('MULIGHT_DRAFT_DIR')
+    if (local or custom) and home().is_dir():return True,''
+    if custom:return False,'指定的剪映草稿目录不存在，请检查 MULIGHT_DRAFT_DIR。'
+    if local and (Path(local)/'JianyingPro/Apps/JianyingPro.exe').is_file():
+        return False,'检测到剪映，请先启动一次并确认本地草稿目录。'
+    return False,'未检测到剪映。可从 https://www.jianying.com/ 下载电脑专业版，安装后启动一次。'
+
+def check_media(folder,target):
+    doc=read_json(folder/'draft_content.json')
+    meta=read_json(folder/'draft_meta_info.json')
+    if meta['draft_name']!=target.name or Path(meta['draft_fold_path'])!=target:
+        raise ValueError('草稿目标与元数据不一致')
+    for kind in ('videos','audios'):
+        for mat in doc['materials'][kind]:
+            f=Path(mat['path'])
+            if f.parent!=target/'Media' or not (folder/'Media'/f.name).is_file() or not (folder/'Media'/f.name).stat().st_size:
+                raise ValueError('草稿中的媒体路径无效 '+f.name)
 def version(i):return f'v{i:03d}'
 @contextmanager
 def staging(parent):
@@ -35,6 +56,14 @@ def source(p,st,params):
     elif not (params.get('type')=='MU2' and params.get('project')==st['id'] and params.get('rev')==st['rev']):
         raise ValueError('工程或版本不一致，保留两份修改，先合并再同步')
     data=params['data']
+    if 'v1' in data:
+        pts=[0,*st['video'].get('shots',[]),st['video']['frames']]
+        if [(q['from'],q['to']) for q in data['v1']]!=list(zip(pts,pts[1:])) or any(q.get('asset') for q in data['v1']):
+            raise ValueError('画面已调整，请保留原稿，把保存的参数交给 Codex 重建分层版本')
+        data=dict(data);data.pop('v1')
+    if 'sourcePackaging' in params and (p/'包装/timing.json').is_file():
+        if params['sourcePackaging']!=read_json(p/'包装/timing.json'):
+            raise ValueError('文字包装已调整，请重建分层版本，音频提交不会代替文字更新')
     if not isinstance(data['clips'],list):raise ValueError('片段格式错误')
     before={c['id']:c for c in st['data']['clips']}
     # Only editing metadata, never accept external paths, library roots or source buffers.
@@ -80,6 +109,10 @@ def update(p,st,patch):
 
 def commit(p,st,force=False):
     single=(p/bridge.BIND).exists()
+    if not single and (st.get('linked') or st.get('delivery_hint') or ('linked' not in st and not st['rev'])):
+        st['linked'],hint=destination(True)
+        if hint:st['delivery_hint']=hint
+        else:st.pop('delivery_hint',None)
     validate(st,p)
     if (p/'工程.json').exists():
         prev=read(p)
@@ -106,6 +139,7 @@ def commit(p,st,force=False):
         scratch=Path(folder);tmp=scratch/'revision';tmp.mkdir()
         monitor.emit(p,4,'正在混音并校验分轨',cues=monitor.items(st),**monitor.describe(st))
         report=native(p,tmp,st,root,title)
+        if not single:check_media(tmp/title,root/title)
         if st.get('review',{}).get('target')==st['rev']:
             from acceptance import verify
             verify(p,tmp,st,report)
@@ -131,6 +165,7 @@ def commit(p,st,force=False):
                 for f in (tmp/title).rglob('*'):
                     if f.is_file() and (partial/f.relative_to(tmp/title)).stat().st_size!=f.stat().st_size:raise IOError(f.name)
                 if (root/title).exists():raise FileExistsError(title)
+                check_media(partial,root/title)
                 partial.rename(root/title)
         dst.parent.mkdir(exist_ok=True);tmp.rename(dst)
         for f in ('沐光剪辑台.html','工程.json','latest.js'):
@@ -143,6 +178,8 @@ def commit(p,st,force=False):
         with staging(p) as ui:
             desk(p,st,report,ui/'desk.html')
             os.replace(ui/'desk.html',p/'沐光剪辑台.html')
+    import packdesk
+    packdesk.setup(p,st['rev'])
     # A preview page is a derivative. A failed preview must not undo a committed edit.
     try:
         import screening
@@ -165,7 +202,9 @@ def apply(p,params,mode='edit',link=None,force=False):
             except Exception as exc:
                 bridge.status(p,'blocked','联动暂停 · '+str(exc)[:145]);raise
         st=read(p)
-        if link is not None:st['linked']=link
+        if link is not None:
+            st['linked']=link
+            st.pop('delivery_hint',None)
         if mode=='edit':update(p,st,params)
         elif mode=='apply':source(p,st,params)
         elif mode=='restore':
@@ -185,6 +224,7 @@ def apply(p,params,mode='edit',link=None,force=False):
             try:bridge.reconcile(p,home(),commit)
             except Exception as exc:
                 bridge.status(p,'blocked','沐光已保存，待写回 · '+str(exc)[:145]);raise
+            finally:monitor.finished(p,st,report)
         return report
 def init(args,p):
     if not getattr(args,'created',False):
@@ -198,7 +238,9 @@ def init(args,p):
         monitor.emit(p,2,'逐帧分析切镜和动作',picture=True)
         plan=analyze(p,cfg,args.style)
         monitor.emit(p,2,f"分析完成 · {cfg['frames']} 帧，{len(plan)} 个候选落点")
-        st=dict(format='MU2',id=uuid.uuid4().hex,title=safe(args.title or file.stem),rev=0,video=cfg,linked=bool(args.link),sources=[],data=dict(tracks=[dict(db=0,mute=False,solo=False) for _ in range(3)],clips=[]))
+        link,hint=destination(getattr(args,'link',None))
+        st=dict(format='MU2',id=uuid.uuid4().hex,title=safe(args.title or file.stem),rev=0,video=cfg,linked=link,sources=[],data=dict(tracks=[dict(db=0,mute=False,solo=False) for _ in range(3)],clips=[]))
+        if hint:st['delivery_hint']=hint
         if args.legacy:
             legacy(p,st,args.legacy)
             if args.lanes:
@@ -274,5 +316,8 @@ def main():
     else:
         patch=read_json(Path(args.input)) if args.command in ['plan','apply','edit'] else args.input
         apply(p,patch,args.command,args.link,args.force)
+    if args.command in ('refresh','bind','pull'):
+        import packdesk
+        packdesk.setup(p,read(p)['rev'])
 if __name__=='__main__':main()
 

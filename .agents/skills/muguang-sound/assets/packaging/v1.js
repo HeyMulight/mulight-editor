@@ -35,15 +35,47 @@ function mlVideoTime(){
  }
  return t
 }
+let mlBar=null,mlBarSig=''
+function mlTextLane(){
+ if(!mlBar||!mlItems.length)return
+ const job=mlExportJob(),seg=job.titles.concat(job.lines.filter(c=>c.text))
+ const sig=JSON.stringify([w,N,zoom,offset,seg])
+ if(sig!==mlBarSig){
+  mlBarSig=sig;mlBar.replaceChildren()
+  const keys=[['titles','T1','文字包装',1],['lines','S1','字幕',2]]
+  for(const [key,code,title,idx] of keys){
+   const list=job[key].filter(c=>c.text)
+   if(!list.length&&key==='lines')continue
+   const row=document.createElement('div'),label=document.createElement('button'),track=document.createElement('div')
+   row.className='ml-type-row';label.textContent=code+'  '+title;label.title='打开'+title
+   label.style.width=one('.labels').getBoundingClientRect().width+'px'
+   const open=()=>document.querySelectorAll('#ml-pack-tabs button')[idx]?.click()
+   label.onclick=open;track.className='ml-type-track';row.append(label,track);mlBar.append(row)
+   if(!list.length){const btn=document.createElement('button');btn.className='ml-create-text';btn.textContent='＋ 添加标题';btn.onclick=open;track.append(btn)}
+   for(const c of list){
+    const left=toX(mlF2S(c.a)),right=toX(mlF2S(c.b))
+    if(left>=w||right<=0)continue
+    const btn=document.createElement('button')
+    btn.textContent=c.text;btn.title=c.text+' · 点击编辑';btn.style.left=left+'px';btn.style.width=Math.max(3,right-left-2)+'px'
+    btn.onclick=()=>{jump(mlF2S(Math.floor((c.a+c.b)/2)));open()}
+    track.append(btn)
+   }
+   const pin=document.createElement('i');track.append(pin)
+  }
+ }
+ for(const pin of mlBar.querySelectorAll('i'))pin.style.left=toX(cur)+'px'
+}
 function mlMark(){
  if(!ready||!mlItems.length)return
  const o=mlSel()
  if(o){const f=mlS2F(cur);$('split').disabled=f<=o.start||f>=o.end;$('del').disabled=mlItems.length<2
  $('ml-split').disabled=$('split').disabled;$('ml-remove').disabled=$('del').disabled}
  mlLayer?.at(mlCurrent().at)
+ if(mlBar)for(const pin of mlBar.querySelectorAll('i'))pin.style.left=toX(cur)+'px'
 }
 function mlDraw(ht){
  if(!mlItems.length)return
+ mlTextLane()
  ctx.save();ctx.beginPath();ctx.rect(0,39,w,ht+3);ctx.clip();ctx.fillStyle='#11161b';ctx.fillRect(0,39,w,ht+3)
  for(let {c,start,end,i} of mlItems){
   let x=toX(mlF2S(start)),r=toX(mlF2S(end)),width=r-x
@@ -180,6 +212,9 @@ function mlValid(list){
 function mlMount(){
  if(!ready)return setTimeout(mlMount,100)
  const node=$('ml-layer')
+ v.removeAttribute('poster')
+ mlBar=document.createElement('div');mlBar.id='ml-type-lanes'
+ one('.timeline .lanes').after(mlBar)
  mlCards=mlRead()
  if(window.mountMulight){mlLayer=window.mountMulight(node,mlCards);setTimeout(mlMark,550)}
  mlThumbs=mlSeed.thumbs.map(x=>{const img=new Image();img.onload=paint;img.src=x;return img})
@@ -211,10 +246,10 @@ function mlMount(){
  },true)
  cnv.addEventListener('pointercancel',()=>{mlDrag=null})
  cnv.addEventListener('lostpointercapture',()=>{mlDrag=null})
- window.addEventListener('message',e=>{if(e.data?.action!=='ML_close_pack')return
-  mlCards=mlRead();mlLayer?.update(mlCards);requestAnimationFrame(mlMark)
+ window.addEventListener('message',e=>{if(e.data?.action!=='ML_close_pack'||e.source!==document.querySelector('#ml-pack-overlay')?.contentWindow)return
+  mlCards=mlRead();mlLayer?.update(mlCards);requestAnimationFrame(()=>{mlMark();mlTextLane()})
  })
- window.addEventListener('storage',e=>{if(e.key===mlKey){mlCards=mlRead();mlLayer?.update(mlCards);requestAnimationFrame(mlMark)}})
+ window.addEventListener('storage',e=>{if(e.key===mlKey){mlCards=mlRead();mlLayer?.update(mlCards);requestAnimationFrame(()=>{mlMark();mlTextLane()})}})
  try{let autosave=JSON.parse(localStorage.getItem(mlStorage))
   if(autosave&&autosave.v1&&mlValid(autosave.v1)&&autosave.clips?.every(c=>Number.isInteger(c.buf)&&sources[c.buf]&&c.s>=0&&c.e<=seed.video.n&&c.e>c.s)) {
    model=autosave;serial=Math.max(serial,...model.clips.map(c=>c.id));invalidate();mlReset();updated()

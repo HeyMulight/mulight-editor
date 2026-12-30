@@ -164,6 +164,13 @@ def handle(h,key,workspace):
             if info.get('id')==ident:
                 return h.reply(JSON,encoded(dict(waiting=True,title=info['name'])))
         if p is None:return h.send_error(404)
+        if path.startswith('包装/'):
+            if path=='包装/底片.mp4':return media(h,p/path)
+            import packdesk
+            asset=packdesk.web_asset(p,path[3:])
+            if not asset:return h.send_error(404)
+            h.package_frame=path in ('包装/编辑.html','包装/参考片库.html')
+            return h.reply(*asset)
         if MEDIA.fullmatch(path):return media(h,p/path)
         card,state,st=snapshot(p)
         if path=='snapshot':return h.reply(JSON,encoded(dict(info=card,state=state)))

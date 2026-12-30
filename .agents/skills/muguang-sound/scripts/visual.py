@@ -7,6 +7,8 @@ def inject(html,lib):
         if not a in html:raise ValueError('剪辑台界面结构变化 '+a[:38])
         html=html.replace(a,b)
     change('const seed=','let seed=')
+    import re
+    html=re.sub(r"v\.src='media/(?:picture|mu5-[0-9a-f]{24})\.mp4';v\.muted=true;", "v.src=mlSeed.master;v.muted=true;mlLoaded=mlSeed.master;",html)
     change('v.currentTime=cur/hz','v.currentTime=mlVideoTime()')
     change('let d=v.currentTime-cur/hz;', 'let d=v.currentTime-mlVideoTime();')
     change("let c=get();$('split').disabled", "mlMark();if(mlSel())return;let c=get();$('split').disabled")
