@@ -63,6 +63,8 @@ def identity(workspace=None):
     h.update((HERE/'casebook.py').read_bytes())
     book=case_index(workspace) if workspace else None
     if book:h.update(book.read_bytes())
+    for item in ['scripts/packdesk.py','scripts/visual.py','scripts/render.py','assets/packaging/v1.js','assets/packaging/hooks.html','assets/packaging/panel.js','assets/packaging/overlay.js','assets/packaging/rhythm/editor.css','assets/packaging/rhythm/editor.js','assets/desk/output.js']:
+        h.update((ASSETS.parent/item).read_bytes())
     h.update(str(bank.target.resolve()).encode())
     return h.hexdigest()
 
@@ -145,13 +147,15 @@ def serve(workspace,installed=False,monitor_id=None):
             self.send_header('Referrer-Policy','no-referrer')
             self.send_header('X-Content-Type-Options','nosniff')
             self.send_header('Cross-Origin-Resource-Policy','same-origin')
-            self.send_header('Content-Security-Policy',"frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'self' blob:")
+            frame="'self'" if getattr(self,'package_frame',False) else "'none'"
+            self.send_header('Content-Security-Policy',"frame-ancestors "+frame+"; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'self' blob:")
             self.end_headers()
             try:self.wfile.write(payload)
             except (ConnectionError,BrokenPipeError):pass
         def valid(self):
             return self.headers.get('Host')==address and self.path.startswith(token) and self.headers.get('Sec-Fetch-Site') not in ('cross-site','same-site')
         def do_GET(self):
+            self.package_frame=False
             if not self.valid():return self.send_error(404)
             key=self.path[len(token):]
             last[0]=time.monotonic()

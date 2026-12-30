@@ -109,10 +109,18 @@ $('fmt').textContent=seed.video.width+' × '+seed.video.height;
 one('footer .mono').textContent=Number(seed.video.fps.toFixed(3))+' FPS';
 $('tend').textContent=clockStr(duration);
 ['seek','start','len','fi','fo'].forEach(n=>$(n).max=String(duration));
-$('sync').textContent=local?(seed.linked?'提交修改':'生成本地稿'):'联动说明';
-$('sync').title=local?'提交沐光修改，检查剪映写回状态':'如何让 Codex 同步到剪映';
+let draftState=seed.sync||{};
+function syncLabel(){
+ const btn=$('sync'),blocked=draftState.code==='blocked';
+ btn.textContent=local&&!blocked?(seed.linked?'同步剪映':'生成本地稿'):'剪映草稿';
+ btn.title=blocked?draftState.message:(local?(seed.linked?'提交修改，检查剪映写回状态':'保存到本地工程'):'查看草稿名称、打开方法和同步说明');
+}
+syncLabel();
 $('sync').onclick=async()=>{
- if(!local){
+ if(!local||draftState.code==='blocked'){
+  let note=$('draftLocation');
+  if(!note){note=document.createElement('p');note.id='draftLocation';note.style.color='var(--mint)';$('guide').querySelector('h2').parentElement.after(note)}
+  note.textContent=seed.linked?('剪映 → 首页 → 本地草稿 → '+seed.report.draft+'。'+(draftState.code==='blocked'?draftState.message:'离线页面只供预览和保存参数，修改后交给 Codex 同步。')):'独立草稿尚未导入剪映。请告诉 Codex「把这个工程同步到剪映」。';
   $('guide').showModal();
   return
  }
@@ -120,7 +128,7 @@ $('sync').onclick=async()=>{
  if(newer)return toast('已有新版，请保存你的参数后先合并修改');
  pause();
  if(model.tracks.some(t=>t.solo)&&!confirm('当前开启了独听，其他轨道同步后将静音。确认继续？'))return;
- if(JSON.stringify(model)===JSON.stringify(seed.data))return toast('当前已是同步版本');
+ if(JSON.stringify(model)===JSON.stringify(seed.data))return toast(!seed.linked?'本地工程没有新修改':draftState.code==='ok'?'请在剪映本地草稿打开「'+seed.report.draft+'」':(draftState.message||'尚未核实写回状态'));
  barrier=1;const btn=$('sync');btn.disabled=true;btn.textContent='同步中…';
  one('.app').inert=true;
  try{
@@ -129,7 +137,7 @@ $('sync').onclick=async()=>{
    if(!res.ok)throw Error(ans.error);
    dirty=false;location.reload()
  }catch(e){toast(e.message||'连接失败，请保存参数后再试')}
- finally{one('.app').inert=false;barrier=0;btn.disabled=false;btn.textContent=seed.linked?'提交修改':'生成本地稿'}
+ finally{one('.app').inert=false;barrier=0;btn.disabled=false;syncLabel()}
 };
 function checkLatest(){
  if(!ready||barrier||newer||document.hidden)return;
@@ -149,14 +157,12 @@ async function showSync(){
  if(!local||!seed.linked||document.hidden||barrier)return;
  try{
  const state=await (await fetch('state',{cache:'no-store'})).json();
- const unsupported=state.code==='blocked'&&state.message.includes('剪映草稿格式已变化');
- $('sync').hidden=unsupported;
- $('sync').style.display=unsupported?'none':'';
+ draftState=state;syncLabel();
  const e=$('status');
  e.style.color=state.code==='ok'?'var(--mint)':'#ffc384';
  e.textContent=(JSON.stringify(model)!==JSON.stringify(seed.data)?'未提交 · ':'')+state.message;
  e.title=state.message
- }catch{ $('status').textContent='联动已断开 · 请先保存参数' }
+ }catch{ draftState={code:'blocked',message:'联动已断开 · 请先保存参数'};syncLabel();$('status').textContent=draftState.message }
 }
 boot();setInterval(checkLatest,local?1600:4500);
 if(local){showSync();setInterval(showSync,1650)}

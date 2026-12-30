@@ -13,6 +13,8 @@ const m0=(query.get('tab')==='lines'||location.hash==='#lines')?'lines':'titles'
 const restore=()=>{try{return validate(JSON.parse(localStorage.getItem(key)),start)}catch{return start}}
 const doc=restore()
 const settings={split:[50,49,100,12],focus:[71.7,32,100,12],air:[50,72,100,16],impact:[50,49,100,12],end:[50,68,100,15]}
+settings.serif=[50,50,100,12]
+settings.model=[72,56,94,14]
 function styleOf(style){
  const [x,y,size,enter]=settings[style]
  return {style,x,y,size,enter,color:style==='focus'?'#10191a':'#fffdf0'}

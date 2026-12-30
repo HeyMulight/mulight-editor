@@ -15,7 +15,14 @@ const add=(title,tab)=>{
   f.id='ml-pack-overlay'
   const u=new URL(tab==='refs'?'./包装/参考片.html':'./包装/编辑.html',location.href)
   u.searchParams.set('tab',tab)
-  if(t>.04)u.searchParams.set('at',typeof mlCurrent==='function'?mlCurrent().at/mlF:t)
+  if(t>.04){
+   let at=typeof mlCurrent==='function'?mlCurrent().at/mlF:t
+   if(tab!=='refs'&&typeof mlRead==='function'){
+    const list=mlRead()[tab]||[],hit=list.find(z=>z.a<=Math.round(at*mlF)&&z.b>Math.round(at*mlF))
+    if(hit&&Math.round(at*mlF)<=hit.a+1)at=Math.floor((hit.a+hit.b)/2)/mlF
+   }
+   u.searchParams.set('at',at)
+  }
   f.src=u.href
   const finish=e=>{if(e.source===f.contentWindow&&e.data?.action==='ML_close_pack'){
    window.removeEventListener('message',finish)
@@ -28,7 +35,7 @@ const add=(title,tab)=>{
  group.append(b)
 }
 add('找参考片','refs')
-add('包装','titles')
+add('文字包装','titles')
 add('字幕与旁白','lines')
 })()
 </script>

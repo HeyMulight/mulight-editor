@@ -15,7 +15,7 @@ def hooks(html):
     from visual import inject
     html=inject(html,lib)
     return adjust(html.replace('</body>',(lib/'hooks.html').read_text('utf8')+'\n</body>'))
-def setup(p,master,params=None,replace=False):
+def setup(p,master,params=None,replace=False,*,assets_only=False):
     state=data(p/'工程.json')
     vid=state['video']
     if not 1<=master<=state['rev']:raise ValueError('母片版本不存在')
@@ -35,13 +35,14 @@ def setup(p,master,params=None,replace=False):
     for file in ['panel.js','public/OFL.txt']:
         put(folder/Path(file).name,(lib/file).read_bytes())
     put(folder/'font.js',b"window.odfont='data:font/otf;base64,"+base64.b64encode((lib/'public/Black.otf').read_bytes())+b"';")
-    put(initial,json.dumps(job,ensure_ascii=False,indent=2))
+    if params or not initial.exists():put(initial,json.dumps(job,ensure_ascii=False,indent=2))
     put(folder/'编辑.html',page)
     put(folder/'关联.json',json.dumps(dict(master=master,project=state['id'],rev=state['rev'])))
     refs=data(folder/'参考片.json') if (folder/'参考片.json').is_file() else []
     library(p,lib,state,refs)
     from visual import init
     init(p,lib,packet)
+    if assets_only:return
     desk=p/'沐光剪辑台.html'
     page=desk.read_text('utf8')
     if 'id="ml-track-tools"' not in page:
@@ -49,6 +50,41 @@ def setup(p,master,params=None,replace=False):
         assert 'id="ml-pack-style"' in new
         put(desk,new)
     print('已接入',state['title'],'R'+str(state['rev']),len(job['titles']),len(job['lines']))
+
+def web_asset(p,key):
+    """Serve code only from installed assets, never from a project's scripts."""
+    if key in ('panel.js','overlay.js','editor.js','editor.css'):
+        path=(lib/'rhythm' if key.startswith('editor.') else lib)/key
+        return ('text/css' if key.endswith('css') else 'text/javascript'),path.read_bytes()
+    if key=='font.js':
+        return 'text/javascript',b"window.odfont='data:font/otf;base64,"+base64.b64encode((lib/'public/Black.otf').read_bytes())+b"';"
+    if key not in ('seed.js','编辑.html','参考片库.html'):return None
+    state=data(p/'工程.json');v=state['video'];rev=int(state['rev'])
+    f=p/'包装'
+    def meta(name,default):
+        path=f/name
+        if not path.is_file():return default
+        if path.resolve()!=path or path.stat().st_size>16*1024**2:raise ValueError('包装文件无效')
+        return data(path)
+    def encode(d):return json.dumps(d,ensure_ascii=False,allow_nan=False).replace('<',r'\u003c')
+    if key=='参考片库.html':
+        src=lib/'rhythm'
+        obj=dict(base=data(src/'library.json'),assets=meta('参考片.json',[]),title=state['title'],fps=v['fps'],frames=v['frames'],bounds=[0,*v.get('shots',[])],src='../revisions/v%03d/预览.mp4'%rev)
+        obj['bounds'].append(v['frames'])
+        page=(src/'library.html').read_text('utf8').replace('__LIBRARY__',encode(obj)).replace('/*ANALYZER*/',(lib.parent/'studio'/'analyze.js').read_text('utf8')).replace('/*CONTROLLER*/',(src/'library.js').read_text('utf8'))
+        return 'text/html; charset=utf-8',page.encode()
+    job=meta('timing.json',dict(format='mulight.remotion/1',name=state['title'],width=v['width'],height=v['height'],frames=v['frames'],fps=v['fps'],titles=[],lines=[]))
+    binding=meta('关联.json',{})
+    if binding.get('project',state['id'])!=state['id'] or any(job[k]!=v[k] for k in ('fps','width','height','frames')):raise ValueError('包装工程不匹配')
+    base=int(binding.get('master',rev))
+    if not 1<=base<=rev:raise ValueError('底片无效')
+    src='包装/底片.mp4' if (f/'底片.mp4').is_file() else 'revisions/v%03d/预览.mp4'%base
+    if key=='seed.js':
+        obj=dict(names=meta('镜头.json',[]),job=job,master=src,thumbs=meta('预览帧.json',[]))
+        return 'text/javascript',('window.ML_PACK='+encode(obj)+';').encode()
+    packet=dict(job=job,project=state['id'],rev=rev,desk='../沐光剪辑台.html#desk',master='../'+src)
+    page=(lib/'pack.html').read_text('utf8').replace('__SEED__',encode(packet)).replace('<script src="panel.js">','<script src="font.js"></script><script src="panel.js">')
+    return 'text/html; charset=utf-8',page.encode()
 if __name__=='__main__':
     ap=argparse.ArgumentParser()
     ap.add_argument('project',type=Path);ap.add_argument('--base',type=int)

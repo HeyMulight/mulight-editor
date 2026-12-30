@@ -24,6 +24,21 @@ def serve(p,launch=False):
             if not self.check():return self.send_error(404)
             part=unquote(urlsplit(self.path).path[len(prefix):])
             if not part:part='沐光剪辑台.html' if read(p)['rev'] else '制作监看.html'
+            if part.startswith('包装/'):
+                if part=='包装/底片.mp4':
+                    from history_panel import media
+                    return media(self,p/part)
+                import packdesk
+                asset=packdesk.web_asset(p,part[3:])
+                if not asset:return self.send_error(404)
+                kind,buf=asset
+                self.send_response(200)
+                self.send_header('Content-Type',kind)
+                self.send_header('Content-Length',str(len(buf)))
+                self.send_header('Cache-Control','no-store')
+                self.send_header('Content-Security-Policy',"frame-ancestors 'self'; base-uri 'none'; object-src 'none'")
+                self.end_headers()
+                return self.wfile.write(buf)
             if part=='state':
                 if (p/bridge.STATUS).exists():return self.reply(200,bridge.read_json(p/bridge.STATUS))
                 return self.reply(200,dict(code='local',message='本地工程'))

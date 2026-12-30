@@ -78,7 +78,7 @@ window.mlUpdate=x=>{
  if(done&&d.stats)$('qc').textContent=d.stats.tracks+' 条音轨  ·  峰值 '+d.stats.peakDB+' dBFS';
  $('review').hidden=!review;$('commit').hidden=!live;$('commit').textContent=d.linked?'写入剪映草稿':'生成本地稿';
  $('hint').textContent=review?'取消勾选即可跳过。'+(live?'提交前会核对工程和方案版本。':'离线模式可导出方案，打开「启动沐光联动」可直接提交。'):'点名称定位画面，点试听单听音源。';
- $('msg').textContent=done?(d.linked?'剪映的写回与冲突状态请在联动剪辑台查看。':'本地草稿，尚未导入剪映。'):'';
+ $('msg').textContent=done?(d.draftHint||(d.linked?'剪映的写回与冲突状态请在联动剪辑台查看。':'本地草稿，尚未导入剪映。')):'';
  $('log').replaceChildren();
  if(!d.history.length)el('div',$('log'),'此版本没有保存制作日志。可查看现有画面与音效。');d.history.slice().reverse().forEach(([t,v])=>{let line=el('div',$('log'));el('time',line,t);el('span',line,v)});
  list();cursor()

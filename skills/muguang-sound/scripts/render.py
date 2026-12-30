@@ -83,7 +83,16 @@ def native(p,tmp,st,root,name):
     stage=tmp/name
     media=stage/'Media';media.mkdir(parents=True)
     v=st['video'];fps=v['fps']
-    shutil.copyfile(p/'media'/visual(st),media/'V1.mp4')
+    import native_layers
+    job,layers=native_layers.config(p,st)
+    composite=p/'media'/visual(st)
+    clean=native_layers.inside(p/'包装',layers['clean']) if layers.get('clean') else composite
+    if clean!=composite:
+        si=info(clean)
+        if any(si[k]!=v[k] for k in ('width','height')) or abs(si['fps']-fps)>.01:raise ValueError('V1 底片规格不匹配')
+        frames=run('-i',clean,'-map','0:v:0','-vf','scale=1:1','-pix_fmt','gray','-vsync',0,'-frames:v',v['frames']+1,'-f','rawvideo','pipe:1')
+        if len(frames)!=v['frames']:raise ValueError('V1 底片时长不符')
+    shutil.copyfile(clean,media/'V1.mp4')
     shutil.copyfile(p/'media'/artwork(st,'cover.jpg'),stage/'draft_cover.jpg')
     jy=Jianying(root,stage,v,v['frames'])
     jy.track('V1 画面','video')
@@ -113,6 +122,7 @@ def native(p,tmp,st,root,name):
             v.setdefault('lanes',{})[str(c['id'])]=lane_id
             marker=(c['s']+c['mark'])/SR if tr==2 and c.get('lab')!='NAT' and 0<=c['mark']<c['e']-c['s'] else None
             marks.append([c['id'],title,cell(c['lab']),f,round(a/fps,6),round(c['s']/SR,6),round(marker,6) if marker!=None else '',round(c['e']/SR,6),round(c['_gain']*limit,6),cell(c.get('why',''))])
+    texts,graphics=native_layers.write(jy,p,job,layers)
     jy.save()
     # Reopen every actual WAV referenced by the draft. Sum at the native frame positions.
     parsed=read_json(stage/'draft_content.json')
@@ -123,6 +133,7 @@ def native(p,tmp,st,root,name):
     mats={m['id']:Path(m['path']) for m in parsed['materials']['audios']}
     recon=np.zeros(master.shape,dtype='f4');seen=set()
     for t in parsed['tracks'][1:]:
+        if t['type']!='audio':continue
         last=0
         for seg in t['segments']:
             key=seg['material_id'];f=mats[key]
@@ -141,10 +152,15 @@ def native(p,tmp,st,root,name):
         cw.writerow(['片段ID','剪映轨道','源编号','媒体文件','剪映片头秒','素材起点秒','动作落点秒','素材终点秒','最终增益倍数','用途'])
         cw.writerows(sorted(marks,key=lambda m:m[5]))
     savepcm(tmp/'混音.wav',master)
-    run('-i',media/'V1.mp4','-i',tmp/'混音.wav','-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart',tmp/'预览.mp4')
+    run('-i',composite,'-i',tmp/'混音.wav','-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart',tmp/'预览.mp4')
     assert info(tmp/'预览.mp4')['audio']
+    if layers.get('clean') and not layers.get('graphics'):
+        base=tmp/'desk-plate.mp4'
+        run('-i',media/'V1.mp4','-i',tmp/'混音.wav','-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart',base)
+        os.replace(base,p/'包装/底片.mp4')
     report=dict(revision=st['rev'],draft=name,shots=len(scenes),tracks=len(rows),clips=len(seen),effects=sum(1 for tr,row in rows if tr==2 for c in row if c.get('lab')!='NAT'),rebuildMaxPCM=diff,
                 peakDB=round(20*math.log10(max(1.,float(np.abs(recon).max()))/32768),3),gain=limit,lanes=mapids)
+    report.update(texts=texts,graphics=graphics)
     write_json(tmp/'校验.json',report)
     return report
 
@@ -180,12 +196,8 @@ def desk(p,st,report,dst):
             spec=dict(title=binding['title'],fps=v['fps'],items={cid:binding['rows'][i] for i,cid in binding['ids'].items()})
             js+='\n'+(a/'jy.js').read_text('utf8').replace('/*JY_BIND*/',json.dumps(spec,ensure_ascii=False).replace('<',r'\u003c'))
     template=template.replace('/*CODE*/',js)
-    link=p/'包装/关联.json'
-    if link.is_file() and (p/'包装/seed.js').is_file():
-        project=json.loads(link.read_text('utf8'))
-        if project.get('project')==st['id'] and project.get('rev')==st['rev']:
-            from packdesk import hooks
-            template=hooks(template)
+    from packdesk import hooks
+    template=hooks(template)
     from multi import mount
     template=mount(template)
     head,tail=template.split('/*PCM*/')

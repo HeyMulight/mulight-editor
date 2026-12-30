@@ -27,7 +27,7 @@ export function validate(j,original){
    if(typeof c.id!=='string'||ids.has(c.id)||typeof c.text!=='string'||c.text.length>300)throw Error('条目格式有误')
    ids.add(c.id)
    if(key==='titles'){
-    if(!['focus','split','air','impact','end'].includes(c.style)||!/^#[\da-f]{6}$/i.test(c.color)||!['size','enter','x','y'].every(k=>Number.isFinite(c[k])&&c[k]>=0&&c[k]<=180)||c.enter<1||c.size<1)throw Error('样式数值异常')
+    if(!['focus','split','air','impact','end','serif','model'].includes(c.style)||!/^#[\da-f]{6}$/i.test(c.color)||!['size','enter','x','y'].every(k=>Number.isFinite(c[k])&&c[k]>=0&&c[k]<=180)||c.enter<1||c.size<1)throw Error('样式数值异常')
    }else if(typeof c.script!=='string'||c.script.length>500)throw Error('旁白文稿格式有误')
   }
  }

@@ -1,5 +1,15 @@
 # 参考片、V1 和 Remotion
 
+## 画面和文字分轨
+
+新建和更新工程会自动接入可编辑 V1、参考片库、文字包装、字幕与旁白。T1 点击文字块可直接改字，S1 有字幕时出现。导出参数时保留 sourcePackaging、重新映射的 packaging 和 data.v1。浏览器暂存不会自动更改剪映。
+
+自定义片在首次提交前准备以下内容。时间采用左闭右开的帧区间。
+
+- media/picture.mp4 保存具有最终视觉效果的审片版。包装/V1.mp4 单独放无新增标题和图形的干净主画面。包装/底片.mp4 供沐光文字预览，包含图形和声音，去掉需要编辑的文字。三者要同尺寸、同帧率、同帧数。没有包装时无需准备额外文件。
+- 包装/timing.json 使用 mulight.remotion/1，写入 name、width、height、fps、frames、titles 和 lines。标题和字幕使用可读 text。lines 中 script 是独立旁白文稿，text 为空时不生成字幕。可选 serif 与 model 模板。包装/分轨.json 中 clean 为 V1.mp4，graphics 为按出现顺序排列的图形列表，每项含 file、name、a、b，可选 enter、exit。将 PNG 和有透明通道的 MOV 放在包装目录内，大小与画布一致，动画从零帧开始，按时长预裁。不同图形共用 V2 时不能重叠。
+- 对齐后运行 muguang.py plan，核验 texts、graphics、shots 和 effects。检查视频首轨只引用 V1.mp4，原生文字的 content、字号、位置和时间正确。剪映原生文字保留改字能力，复杂字形和动效可与审片版有差异。图形只作为独立素材，不能假称内部形状可在剪映逐点修改。旧版 HTML 需要 muguang.py refresh 重建，切勿把旧合成母片再叠同一组字。
+
 ## 参考片库与轨道锁
 
 用 scripts/packdesk.py 为有画面轨的多轨工程接入「参考片库」「包装」「字幕与旁白」。从多轨剪辑台打开片库可以看到当前 V1。文件模式只在浏览器本地保存数据，跨浏览器或换电脑时导出片库 JSON 再导入。只保留计时和出处，不保存外部作品画面或声音。公开计时片段的资料来源是 Cinemetrics 与 MovieShots，来源链接、时间码和镜号随片段保存。影片标签是对所选区间的编辑判断，不代表整部片风格。

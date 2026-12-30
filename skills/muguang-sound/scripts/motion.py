@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFont
 import numpy as np
 from picture import ff
 
-def render(lines, borders, dest):
+def render(lines, borders, dest,clean=False):
     face=next((str(p) for p in [os.getenv('MULIGHT_FONT',''),'C:/Windows/Fonts/msyhbd.ttc',
         '/System/Library/Fonts/PingFang.ttc','/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'] if Path(p).is_file()),None)
     if not face: raise ValueError('请用 MULIGHT_FONT 指定中文字体路径')
@@ -22,7 +22,6 @@ def render(lines, borders, dest):
             gl=np.exp(-((x-(570 if j%2==0 else 150))**2+(y-790)**2)/210000)
             bg=Image.fromarray(np.clip(noise+[9,12,18]+gl[:,:,None]*col,0,255).astype('uint8'))
             d=ImageDraw.Draw(bg)
-            d.text((61,104),f'{j+1:02}   /   {len(lines):02}',font=font(24),fill=accent)
             d.line((60,159,660,159),fill='#39454e',width=2)
             # Keep numeric amounts and English words together whenever possible.
             for size in range(104,25,-3):
@@ -51,7 +50,7 @@ def render(lines, borders, dest):
                     rx=155+i*13
                     ry=60+i*13
                     d.ellipse((cx-rx,cy-ry,cx+rx,cy+ry),outline=accent+'24',width=2)
-                for k,layer in enumerate(layers):
+                for k,layer in enumerate([] if clean else layers):
                     q=min(1,max(0,t*(5+.24*len(rows))-.18*k))
                     shift=round((1-q)**3*75)
                     py=round(578-len(rows)*(size+20)/2+k*(size+20))

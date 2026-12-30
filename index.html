@@ -80,20 +80,21 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ff
 </div>
 <section id="codex" aria-labelledby="scopeTitle">
 <div class="top"><h2 id="scopeTitle">全局安装指令</h2><div class="modes" role="group" aria-label="安装范围"><button id="all" aria-pressed="true">全局安装</button><button id="one" aria-pressed="false">仅当前项目</button></div></div>
+<p style="margin-bottom:4px;color:#ffb68c"><strong>6.1 r7</strong>　多轨页可剪镜头、改文字。导入剪映时，新增文字和图形与主画面分轨。</p>
 <p id="scopeNote">装到当前用户的 Skill 目录，换项目也能用。需要写入权限时按提示确认。全局安装失败会提示原因。</p>
-<pre id="cmd" tabindex="0" aria-labelledby="scopeTitle">请用终端读取并检查 https://heymulight.com/mulight-editor/setup.txt 的 Python 源码，临时保存为 setup.py。在当前工作区用 Python 3.11+ 持续运行 setup.py --global --serve。按需申请个人技能目录写入权限，保留工程和自定义文件，失败不改装到项目。看到 CODEX_PANEL 后保持会话，用内置浏览器验收。</pre>
+<pre id="cmd" tabindex="0" aria-labelledby="scopeTitle">请用终端读取并检查 https://heymulight.com/mulight-editor/6.1-600-r7/setup.txt 的 Python 源码，临时保存为 setup.py。在当前工作区用 Python 3.11+ 持续运行 setup.py --global --serve。按需申请个人技能目录写入权限，保留工程和自定义文件，失败不改装到项目。看到 CODEX_PANEL 后保持会话，用内置浏览器验收。</pre>
 <div class="copybar"><button id="copyScope">复制全局安装指令</button><small id="hint" role="status">复制后发给 Codex。开剪时在右侧查看进度。剪完后从首页「制作监看」查历史工程。</small></div>
 </section>
-<details id="help"><summary>已安装但打不开，或提示拒绝访问</summary><p>先点上方「复制打开指令」，发给 Codex。已安装的版本会直接启动，无需重新下载。若提示 WinError 5，请确认 Codex 对个人技能目录的写入请求。未获授权时安装会停止。</p><p>安装时由终端读取 <a href="https://heymulight.com/mulight-editor/setup.txt">Python 安装源码</a>。若本机服务已就绪但内置浏览器连不上，可在同一台电脑的浏览器打开本机链接。会话结束后重说「打开沐光剪辑台」。</p></details>
-<details id="offline"><summary>离线安装与下载</summary><p>如果 Codex 无法联网，把官网完整包和离线指令一起发给它。完整包包含创作室、制作方法和 600 条音效。手动解压请使用 Python 3.11+ 的 zipfile 或 7-Zip。</p><div class="links"><a href="https://heymulight.com/mulight-editor/6.1-600-r6/Mulight-6.1-600.zip">官网完整包 · ZIP</a><button id="offlineCopy">复制离线全局安装指令</button><a href="https://heymulight.com/mulight-editor/SHA256SUMS.txt">校验值</a></div><p>可选的 <a href="https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe">Windows x64 桌面版（GitHub）</a> 尚未签名。用 Codex 安装无需运行 EXE。完整剪辑需要 NumPy、Pillow 和 FFmpeg。</p></details>
-<details id="codex-try"><summary>已经安装，试剪一条片子</summary><p>把视频和下面的指令一起发给 Codex。</p><textarea id="trial" readonly aria-label="试剪指令">用 $muguang-sound 把我附上的素材剪成一版短片。保留原对白，配乐保持原速，从沐光音效库按动作配音效。用原始镜头保留可调的常规变速。交付可重开的沐光工程和剪映专业版草稿，画面、人声、配乐分轨，每条音效都能独立调整。保留已有工程，剪好打开本次多轨工程。</textarea><div class="links"><button id="try">复制试剪指令</button></div></details>
+<details id="help"><summary>已安装但打不开，或提示拒绝访问</summary><p>升级请重新复制安装指令并发给 Codex。只想启动时，点上方「复制打开指令」。已安装的版本会直接启动，无需重新下载。若提示 WinError 5，请确认 Codex 对个人技能目录的写入请求。未获授权时安装会停止。</p><p>安装时由终端读取 <a href="https://heymulight.com/mulight-editor/6.1-600-r7/setup.txt">Python 安装源码</a>。若本机服务已就绪但内置浏览器连不上，可在同一台电脑的浏览器打开本机链接。会话结束后重说「打开沐光剪辑台」。</p></details>
+<details id="offline"><summary>离线安装与下载</summary><p>如果 Codex 无法联网，把官网完整包和离线指令一起发给它。r7 完整包包含创作室、文字包装、剪映分轨工具和 600 条音效。手动解压请使用 Python 3.11+ 的 zipfile 或 7-Zip。</p><div class="links"><a href="https://heymulight.com/mulight-editor/6.1-600-r7/Mulight-6.1-600.zip">官网完整包 · ZIP</a><button id="offlineCopy">复制离线全局安装指令</button><a href="https://heymulight.com/mulight-editor/SHA256SUMS.txt">校验值</a></div><p>可选的 <a href="https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe">Windows x64 桌面版（GitHub）</a> 尚未签名。用 Codex 安装无需运行 EXE。完整剪辑需要 NumPy、Pillow 和 FFmpeg。</p></details>
+<details id="codex-try"><summary>已经安装，试剪一条片子</summary><p>把视频和下面的指令一起发给 Codex。</p><textarea id="trial" readonly aria-label="试剪指令">用 $muguang-sound 把我附上的素材剪成一版短片。保留原对白，配乐保持原速，从沐光音效库按动作配音效。用原始镜头保留可调的常规变速。交付可重开的沐光工程和剪映专业版草稿，主画面、文字、透明包装、人声和配乐分轨，字幕可改字，每条音效都能独立调整。保留已有工程，剪好打开本次多轨工程。</textarea><div class="links"><button id="try">复制试剪指令</button></div></details>
 <textarea id="fallback" hidden readonly aria-label="手动复制"></textarea>
 </main>
 <footer><span>沐光剪辑台　/　安装指南</span><a href="studio.html">仅手动剪辑 · 网页版 ↗</a></footer>
 <script>
 const el=id=>document.getElementById(id);
 const globalCmd=el('cmd').textContent;
-const projectCmd="请用终端读取并检查 https://heymulight.com/mulight-editor/setup.txt 的 Python 源码，临时保存为 setup.py。在当前工作区用 Python 3.11+ 持续运行 setup.py --project --serve。仅安装到当前项目，保留工程和自定义文件。看到 CODEX_PANEL 后保持会话，用内置浏览器验收。";
+const projectCmd="请用终端读取并检查 https://heymulight.com/mulight-editor/6.1-600-r7/setup.txt 的 Python 源码，临时保存为 setup.py。在当前工作区用 Python 3.11+ 持续运行 setup.py --project --serve。仅安装到当前项目，保留工程和自定义文件。看到 CODEX_PANEL 后保持会话，用内置浏览器验收。";
 const notes=[el('scopeNote').textContent,'只在当前工作区使用，安装到项目的 .agents/skills 目录。换项目时需另行安装。'];
 const feedbackDefault=el('hint').textContent;
 function choose(project){
