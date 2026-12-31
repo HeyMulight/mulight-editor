@@ -59,7 +59,7 @@ def case_index(workspace):
 
 def identity(workspace=None):
     h=hashlib.sha256()
-    for f in [Path(__file__),HERE/'welcome.py',HERE/'history_panel.py',ASSETS/'desk/monitor.html',ASSETS/'screening.html',ASSETS/'desk/direct.js',ASSETS/'codex.html',ASSETS/'multitrack/launcher.js']:
+    for f in [Path(__file__),HERE/'welcome.py',HERE/'history_panel.py',ASSETS/'desk/monitor.html',ASSETS/'screening.html',ASSETS/'desk/direct.js',ASSETS/'codex.html',ASSETS/'firstcut.html',ASSETS/'multitrack/launcher.js']:
         h.update(f.read_bytes())
     for sub in ('studio','creative','creative/posters','multitrack'):
         for f in sorted((ASSETS/sub).glob('*')):
@@ -183,6 +183,10 @@ def serve(workspace,installed=False,monitor_id=None):
                 return self.reply('application/json',json.dumps({'visible':seen is not None and time.monotonic()-seen < 4}).encode())
             if key in ('projects','follow') or key.startswith('projects/'):
                 return history_panel.handle(self,key,workspace)
+            if key=='firstcut.html':
+                # Same-origin tutorial only. Never embed the workbench or other routes.
+                self.package_frame=True
+                return self.reply('text/html; charset=utf-8',(ASSETS/'firstcut.html').read_bytes())
             if key in files:return self.reply(*files[key])
             if key=='state':return self.reply('application/json',json.dumps(status,ensure_ascii=False).encode())
             if key in sounds:

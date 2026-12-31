@@ -33,6 +33,7 @@ nav{gap:20px}.wait{color:#ffae81!important}
 <button class="accent" id="localCmd">复制「打开沐光剪辑台」</button>
 <button id="try">复制试剪指令</button>
 </div>
+<div style="margin:20px 0"><a id="examples" style="color:#ffad81;font-weight:650">新手试剪 · 先看 4 种风格 →</a><p id="sampleStyles" style="line-height:1.9"></p><details><summary style="cursor:pointer;color:#f5ede6">查看七种剪辑任务</summary><ol id="taskMenu" style="line-height:2"></ol></details></div>
 <nav aria-label="五份清单"><button>安装验收</button><button>功能清单</button><button>常用指令</button><button>音效素材</button><button>使用入口</button></nav>
 <div class="bar"><a id="file" download></a><small id="status" role="status"></small></div>
 <textarea id="fallback" readonly hidden aria-label="手动复制指令"></textarea>
@@ -48,6 +49,9 @@ nav{gap:20px}.wait{color:#ffae81!important}
 const guide=__GUIDE__, data=guide.rows, el=id=>document.getElementById(id)
 el('heading').textContent=guide.title
 el('summary').textContent=guide.summary
+el('examples').href=guide.first
+el('sampleStyles').textContent=guide.styles
+for(const value of guide.options){const li=document.createElement('li');li.textContent=value;el('taskMenu').append(li)}
 function node(tag,text){const n=document.createElement(tag);if(text!=null)n.textContent=text;return n}
 async function copy(text){
  el('fallback').hidden=true

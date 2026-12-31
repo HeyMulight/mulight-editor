@@ -26,6 +26,11 @@ LINKS = [
     ('GitHub 仓库', REPO, '查看源码、使用说明和下载校验值。'),
 ]
 OPTIONS=['发一段文案，自动制作视频','发一条视频，自动配乐和音效','发一堆素材，自动剪辑成片','发一条参考片，学习它的剪辑节奏','发甲方修改截图，逐条返修验收','打开多轨时间线，手动精剪','分轨导入剪映，继续编辑']
+STYLES='🎬 电影感 Vlog　·　🎵 音乐卡点混剪　·　🎙️ 口播精剪＋字幕　·　🌿 治愈系日常'
+def first_lines(url):
+    return [f'**[新手试剪 · 先看 4 种风格]({url}#firstcut)**',STYLES,
+            '没想好剪什么？发几段视频，让我帮你选。没素材也可以先下载练习片。']
+
 # Pair examples with capabilities so the two lists cannot drift apart.
 ACTIONS = [
     ('打开剪辑台','打开 Codex 内置剪辑台。若要继续上次的剪辑，另附工程文件或工程目录。','打开沐光剪辑台。'),
@@ -37,6 +42,7 @@ ACTIONS = [
     ('手动精剪','从空白时间线开始，也可重开 .mulight 文件，逐轨锁定、裁剪和混音。','打开沐光剪辑台，进入空白多轨时间线，不创建剪映草稿。'),
     ('按截图返修','按时间码拆成修改项，核对前后版本并标记未完成项。','按我发的修改意见截图逐条返修并验收。保留原工程，先给我看对照结果。'),
     ('分轨交付剪映','用可用的源素材分轨。首次新建草稿，后续按工程 ID 核对，精剪冲突时停止。','把本次沐光工程分轨交付剪映，画面、人声、配乐分开，每条音效单独可调。不要覆盖已有草稿。'),
+    ('新手试剪','看四种风格、下载练习片、挑选拍摄选题。','打开沐光新手试剪。我没想好剪什么，先帮我选风格。'),
 ]
 NAMES = ['01-安装验收清单.md','02-功能清单.md','03-常用指令清单.md','04-音效素材清单.csv','05-使用入口清单.md']
 HEAD = ['编号','分类','名称','用途','时长（秒）','动作落点（秒）','标签','库内路径','来源','许可标注','来源链接']
@@ -61,7 +67,7 @@ def check_ffmpeg():
 
 
 def check_environment(rows):
-    checks = [['沐光剪辑台',True,'6.1 r12 · mulight-video-editing（兼容 muguang-sound）'],
+    checks = [['沐光剪辑台',True,'6.1 r13 · mulight-video-editing（兼容 muguang-sound）'],
               ['Python',sys.version_info >= (3,11),platform.python_version()+' · 要求 3.11+']]
     for name,module in [('NumPy','numpy'),('Pillow','PIL')]:
         try:
@@ -101,6 +107,7 @@ def panel_lines(url, count, pending, installed=False):
            f'[继续上次剪辑]({url}resume) · [七项任务]({url}#tasks) · [我的清单]({url}#lists)',
            f'### 🎬 {title}', f'{count} 条专业音效已校验，{draft}。']
     if pending:lines.append('待检查项目包括'+'、'.join(pending)+'。')
+    lines.extend(first_lines(url))
     lines.extend('①②③④⑤⑥⑦'[i]+' '+s for i,s in enumerate(OPTIONS))
     if installed:lines.append('新开一个空白对话，只说「帮我剪个视频」。制作监看显示「等待素材」后即可发素材。')
     lines.append('**直接上传素材，就可以开始了。**')
@@ -131,6 +138,7 @@ def generate(root, parent=None, *, reuse=False, checked=None, panel_url=None):
         None,
         ['在 Codex 里说「打开沐光剪辑台」「打开多轨时间线」「打开配音库」，或直接发素材。','## 其他入口']+[f'- [{name}]({url})　{note}' for name,url,note in LINKS]
     ]
+    text[4].extend(first_lines(HOME+"studio.html") if not panel_url else [])
     links=LINKS
     if desktop_entry.note():text[4].insert(1,desktop_entry.note())
     if panel_url:
@@ -143,7 +151,7 @@ def generate(root, parent=None, *, reuse=False, checked=None, panel_url=None):
         text[4].insert(1,'[制作监看与历史工程]('+panel_url+'#monitor)　开剪时在 Codex 内置浏览器查看，完成后从首页再次打开。')
         links=[('打开沐光剪辑台 · Codex 工作区',panel_url,'仅限本机，断线后会尝试自动重连。')]+LINKS
     template = (SKILL/'assets/welcome.html').read_text('utf8')
-    payload = dict(title=title,summary=result,checks=checks,actions=ACTIONS,rows=rows,links=links,files=NAMES)
+    payload = dict(first=(panel_url or HOME+'studio.html')+'#firstcut',styles=STYLES,options=OPTIONS,title=title,summary=result,checks=checks,actions=ACTIONS,rows=rows,links=links,files=NAMES)
     logo = base64.b64encode((SKILL/'assets/branding/logo.png').read_bytes()).decode()
     page = template.replace('__LOGO__',logo).replace('__GUIDE__',json.dumps(payload,ensure_ascii=False).replace('<',r'\u003c'))
     folder = Path(parent or 'outputs').resolve()
@@ -176,6 +184,7 @@ def generate(root, parent=None, *, reuse=False, checked=None, panel_url=None):
     (dest/'欢迎.html').write_text(page,encoding='utf8')
     if panel_url:return dest
     print(f'\n## {title}\n{top}\n{result}')
+    print('\n'.join(first_lines(HOME+'studio.html')))
     for i,label in enumerate(OPTIONS):print('①②③④⑤⑥⑦'[i],label)
     print('直接上传素材，就可以开始了。')
     for name in ['欢迎.html',*NAMES]:

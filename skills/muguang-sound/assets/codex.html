@@ -233,7 +233,7 @@ header .brand{gap:14px}
 <g id="iris" stroke="url(#g)" fill="none" stroke-width="1.45"></g><circle r="72" fill="none" stroke="#ff9b69" stroke-width="2"/>
 <circle r="67" fill="#101113"/><path d="M-28 -19h-9v9m74 0v-9h-9M-37 10v9h9m56 0h9v-9" stroke="#ff9b69" stroke-width="2.5" fill="none"/>
 <path d="M-6 -9v18L9 0Z" fill="#ffb693"/></svg>
-<div class="cap"><small>MULIGHT　 /　 EDITOR　 6.1</small>
+<div class="cap"><button type="button" id="mlFirst" aria-haspopup="dialog" aria-controls="mlLesson"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path stroke="none" fill="currentColor" d="M8 6.3 14 10 8 13.7Z"/></svg>新手试剪<em>看 4 种风格 →</em></button>
 <h1 id="codexTitle">让 Codex 剪第一版<br><em>在剪映里精剪</em></h1>
 <span>发文案或素材，自动生成剪映草稿。<br>画面、人声、配乐和音效分轨，逐条可改。</span></div><h1 id="emptyTitle">开始审片</h1><div id="emptyText">把视频拖到这里，或打开已有工程</div><div class="row"><button class="pill" id="startAuto" aria-haspopup="dialog" aria-controls="guide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z"/><path d="m7 9 3 3-3 3m6 0h4"/></svg>交给 Codex 剪辑<svg class="toGuide" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button><button class="pill white" id="pick"><i data-i="film"></i>选择视频</button><button class="pill" id="open"><i data-i="folder"></i>打开沐光工程</button></div></div>
 </div>
@@ -262,7 +262,7 @@ header .brand{gap:14px}
 </main>
 <dialog id="guide" class="mlDialog" aria-labelledby="taskTitle">
  <div class="dhead"><div><small>CODEX　 /　 本机工作区</small><h2 id="taskTitle">交给 Codex 剪辑</h2></div><button class="dismiss" aria-label="关闭任务选择">×</button></div>
- <div class="ready" id="status"></div><div id="tasks"></div>
+ <div class="ready" id="status"></div><button id="beginFromTasks" type="button" style="display:block;margin:11px 0 5px;color:#ffad80;padding:4px 0;font-size:13px">没想好剪什么？看 4 种试剪风格 →</button><div id="tasks"></div>
  <div class="step" role="status"><b id="tip">直接把素材发到 Codex 对话就能开始。</b><p id="more">也可以先选一项，再发送「按所选任务开始」。</p><button id="resume" hidden>复制剪辑指令</button></div>
 </dialog>
 <dialog id="detail" class="mlDialog" aria-labelledby="libraryName">
@@ -450,6 +450,7 @@ load(0);
   b.append(make('b',s),make('span','›'));b.onclick=()=>choose(i+1);$('tasks').append(b)
  });
  fetch('state').then(r=>r.json()).then(d=>{if(!chosen&&d.option&&d.option<=7&&Date.now()/1000-d.at<1800)indicate(d.option)}).catch(()=>{});
+ $('beginFromTasks').onclick=()=>{guide.close();$('mlFirst').click()};
  const lists=['安装验收','功能清单','常用指令','音效素材','使用入口'];
  lists.forEach((label,i)=>{const b=make('button',label);b.onclick=()=>show(i);$('lists').append(b)});
  function stop(){aud.pause();aud.removeAttribute('src');aud.hidden=true}
@@ -475,7 +476,7 @@ load(0);
   if(i===0)for(const [n,ok,x] of cfg.checks)row(n,x,ok?'通过':'待检查');
   if(i===1||i===2)for(const [t,d,p] of cfg.actions)row(t,i===1?d:p,'复制',b=>copy(b,p));
   if(i===3)sounds();
-  if(i===4)for(const [t,d,f] of [['制作监看','实时查看当前剪辑或打开历史工程。','monitor'],['Codex 自动剪辑','选择任务，再回到对话发送素材。','tasks'],['空白时间线','逐轨剪辑并保存工程。','new'],['继续精剪','从本机打开 .mulight 文件。','file'],['配音库','选择声线和添加本地试听。','voice'],['音效库','分类搜索、试听音效、下载清单。','sounds']])row(t,d,'打开',()=>{if(f==='sounds')return show(3);dialog.close();if(f==='monitor')$('openHistory').click();else if(f==='tasks')guide.showModal();else openCut(f)});
+  if(i===4)for(const [t,d,f] of [['新手试剪','先看四种风格，选一版开始。','firstcut'],['制作监看','实时查看当前剪辑或打开历史工程。','monitor'],['Codex 自动剪辑','选择任务，再回到对话发送素材。','tasks'],['空白时间线','逐轨剪辑并保存工程。','new'],['继续精剪','从本机打开 .mulight 文件。','file'],['配音库','选择声线和添加本地试听。','voice'],['音效库','分类搜索、试听音效、下载清单。','sounds']])row(t,d,'打开',()=>{if(f==='sounds')return show(3);dialog.close();if(f==='firstcut')$('mlFirst').click();else if(f==='monitor')$('openHistory').click();else if(f==='tasks')guide.showModal();else openCut(f)});
   if(!dialog.open)dialog.showModal();$('rows').scrollTop=0
  }
 
@@ -697,4 +698,47 @@ body.intro #introTools:has(#openHistory){grid-template-columns:repeat(4,minmax(0
 })();
 </script>
 
+<style>
+#empty .cap #mlFirst{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;background:transparent;border:none;color:#ffab7b;font-size:14px;font-weight:650;line-height:20px;letter-spacing:.02em;margin:-6px 0;padding:6px 0;cursor:pointer;white-space:nowrap;z-index:2;pointer-events:auto}
+#mlFirst svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7}
+#empty .cap #mlFirst em{font-style:normal;color:#bbb5b0;font-weight:400;font-size:13px;letter-spacing:0}
+#empty .cap #mlFirst:hover,#empty .cap #mlFirst:hover em{color:#ffceb3}
+#empty .cap #mlFirst:focus-visible{outline:2px solid #ff9966;outline-offset:3px}
+#mlLesson{background:#0e0f11;color:#fff;border:0;inset:0;max-width:none;max-height:none;width:100vw;height:100vh;height:100dvh;margin:0;padding:0;overflow:hidden;border-radius:0;box-sizing:border-box}
+#mlLesson::backdrop{background:#0e0f11}
+#mlLesson iframe{display:block;position:static;width:100%;height:100%;border:0}
+body:has(#mlLesson[open]){overflow:hidden!important}
+#mlExit{position:absolute;top:16px;right:clamp(16px,4vw,56px);z-index:2;padding:8px 13px;border:1px solid #434448;border-radius:8px;background:#202125;color:#f6efeb;font:500 13px/20px "Microsoft YaHei",sans-serif;display:flex;gap:6px;align-items:center;cursor:pointer}
+#mlExit:hover{border-color:#ff9966}
+@media(max-width:870px){#mlExit{top:11px}}
+</style>
+<dialog id="mlLesson" aria-label="沐光新手试剪"><button id="mlExit" type="button">← 返回首页</button></dialog>
+<script>
+;(()=>{
+ const link=document.getElementById('mlFirst'), box=document.getElementById('mlLesson');
+ if(!link||!box)return;
+ let frame;
+ function show(){
+  if(box.open)return;
+  frame=document.createElement('iframe');
+  frame.title='新手试剪 · 四种剪辑风格';
+  frame.allowFullscreen=true;
+  frame.src='firstcut.html';
+  box.append(frame);
+  box.showModal();
+ }
+ function hide(){
+  if(box.open)box.close();
+  if(frame){frame.remove();frame=null}
+  if(location.hash==='#firstcut')history.replaceState(history.state,'',location.pathname+location.search);
+ }
+ link.onclick=e=>{e.preventDefault();e.stopPropagation();show();if(location.hash!=='#firstcut')location.hash='firstcut'};
+ box.querySelector('#mlExit').onclick=hide;
+ box.addEventListener('cancel',e=>{e.preventDefault();hide()});
+ window.addEventListener('message',e=>{if(frame&&e.source===frame.contentWindow&&e.data==='mulight:firstcut:close')hide()});
+ const route=()=>{if(location.hash==='#firstcut')show();else if(box.open)hide()};
+ window.addEventListener('hashchange',route);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',route,{once:true});else route();
+})();
+</script>
 </body></html>
