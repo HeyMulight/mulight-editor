@@ -24,12 +24,22 @@
 <summary><b>直接复制安装指令</b></summary>
 
 ~~~text
-请用终端读取并检查 https://heymulight.com/mulight-editor/6.1-600-r9/setup.txt 的 Python 源码，临时保存为 setup.py。在当前工作区用 Python 3.11+ 持续运行 setup.py --global --serve。按需申请个人技能目录写入权限，保留工程和自定义文件，失败不改装到项目。在 Windows 桌面创建沐光快捷方式，告知实际名称和双击续剪方法。看到 CODEX_PANEL 后保持会话，用内置浏览器验收。
+请在终端用 Python 3.11+ 读取检查 https://heymulight.com/mulight-editor/6.1-600-r10/setup.txt ，网络失败重试并可改用同版本镜像 https://raw.githubusercontent.com/HeyMulight/HeyMulight.github.io/main/mulight-editor/6.1-600-r10/setup.txt 。临时保存为 setup.py，在当前工作区持续运行 setup.py --global --serve。按需申请联网、写入和桌面快捷方式权限。全局安装保留自定义文件和工程，失败不改装项目。若执行环境禁止安装，直接给出 Windows 双击安装器 https://heymulight.com/mulight-editor/6.1-600-r10/Mulight-Setup.exe 。报告实际桌面入口，保持 CODEX_PANEL 会话并用内置浏览器验收。
 ~~~
 
 需要 Python 3.11+。安装时会校验剪辑组件与 600 条音效，检查 FFmpeg、NumPy、Pillow 和剪映草稿目录。升级会备份旧 Skill，保留自定义文件。Windows 桌面不可写时可改用工作区 `outputs/打开沐光剪辑台.cmd`。
 
 </details>
+
+## 6.1 r10 · 视频剪辑入口
+
+[Windows x64 离线安装器](https://heymulight.com/mulight-editor/6.1-600-r10/Mulight-Setup.exe) · [备用下载](https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe) · [官网安装选项](https://heymulight.com/mulight-editor/#codex)
+
+网络受限时，在浏览器下载安装器，核对官网 SHA-256 后双击。安装器未签名，含 600 条音效。个人版需要可写的个人目录和 Python 3.11+（可用 Codex 自带环境）。不会调整系统权限或自动改装项目版。
+
+勾选「将沐光设为默认视频剪辑工具」才会追加对应范围的 AGENTS.md，原文件会先备份。升级不勾选保留原设置。安装参数为 --default-editor，重新安装时用 --clear-default-editor 可移除未修改过的偏好区段。新入口 $mulight-video-editing 与旧入口 $muguang-sound 共用一份工程引擎和音效库。
+
+新开空白对话只发「帮我剪个视频」。确认可见的制作监看显示「等待素材」。没有发现技能时先重启 Codex。选声时在本机配音库点「本次剪辑使用」，30 分钟内回对话发文案。配音与原创配乐需可用的 Sound 及授权声线，选角预设不含个人声音。音效匹配和分轨在本机执行。剪映本地目录不可用时先交付独立草稿。
 
 ## 第一次试剪
 
@@ -49,7 +59,7 @@
 
 ## 下载与帮助
 
-[完整离线包 · 含 600 条音效](https://heymulight.com/mulight-editor/6.1-600-r9/Mulight-6.1-600.zip)　·　[Windows 便携版](downloads/Mulight-6.1-Windows-x64.zip)　·　[离线网页版](downloads/Mulight-6.1-Web.zip)　·　[校验值](downloads/SHA256SUMS.txt)
+[完整离线包 · 含 600 条音效](https://heymulight.com/mulight-editor/6.1-600-r10/Mulight-6.1-600.zip)　·　[Windows 便携版](downloads/Mulight-6.1-Windows-x64.zip)　·　[离线网页版](downloads/Mulight-6.1-Web.zip)　·　[校验值](downloads/SHA256SUMS.txt)
 
 Windows EXE 为未签名的备用安装程序。只想在线体验可直接点封面。桌面恢复适用于本机 Skill 工作区，独立网页版的工程保存在各自浏览器中。
 

@@ -89,8 +89,56 @@ def join_takes(file,lines,target):
     savepcm(target,np.concatenate(blocks))
     return starts
 
+def accents(bg,n):
+    """Detect transients from the actual A2 mix, in 10 ms steps. Never retime music."""
+    # Chunked positive spectral flux. Frame times are window centres.
+    hop=SR//100
+    win=2*hop
+    if n<4*win:return []
+    taper=np.hanning(win)
+    flux=[];prev=None
+    for start in range(0,n-win+1,hop*512):
+        x=bg[start:min(n,start+hop*513)].astype('f4').mean(axis=1)
+        if len(x)<win:break
+        windows=np.lib.stride_tricks.sliding_window_view(x,win)[::hop]
+        mag=np.sqrt(abs(np.fft.rfft(windows*taper,axis=1)))
+        prior=prev if prev is not None else np.zeros_like(mag[:1])
+        flux.extend(np.maximum(0,np.diff(mag,axis=0,prepend=prior)).sum(axis=1))
+        prev=mag[-1:]
+    if not flux or max(flux)<=0:return []
+    floor=max(np.percentile(flux,78),.075*max(flux))
+    peaks=[]
+    for i,x in enumerate(flux):
+        if x>floor and x==max(flux[max(0,i-10):i+11]):
+            peaks.append(round((i+1)*hop/SR,3))
+    return peaks
+
+def sync_effects(plan,peaks,duration,fill=False):
+    """Snap transition accents only. Preserve exact foley and hand-edited cues."""
+    hits=[]
+    for item in plan:
+        if item['why'] not in ('字卡入场','切镜','亮暗突变','转场后重音'):continue
+        orig=item['at']
+        peak=min(peaks,key=lambda t:abs(t-orig),default=None)
+        if peak is not None and abs(peak-orig)<=.120001 and peak<duration-.06:
+            item['at']=peak
+            hits.append([orig,peak])
+    if fill and not hits and peaks:
+        for peak in peaks:
+            if .08<peak<duration-.4 and all(abs(peak-x['at'])>1.5 for x in plan):
+                plan.append(dict(at=peak,sfx=[2,11,23][len(hits)%3],db=-23,why='音乐重音'))
+                hits.append([None,peak])
+                if len(hits)>=3:break
+    plan.sort(key=lambda x:x['at'])
+    return hits
+
 def assemble(a,p,tmp):
-    m.monitor.emit(p,1,'准备分镜与输入音轨')
+    import picture
+    count=soundlib.verify(picture.BANK,sounds)
+    m.monitor.emit(p,1,f'音效库已校验 · {count} 条，准备分镜与输入音轨')
+    if a.voice_role:m.monitor.emit(p,1,'本次配音角色 · '+a.voice_role)
+    if a.voice or a.takes:m.monitor.emit(p,1,'加载独立旁白 · A1')
+    if a.bgm:m.monitor.emit(p,1,'加载原速配乐 · A2')
     lines=script_lines(a.script)
     starts=m.read_json(a.starts) if a.starts else None
     if a.takes:
@@ -119,6 +167,7 @@ def assemble(a,p,tmp):
         created=True,no_voice=a.no_voice,copy_video=not a.video or bool(a.cuts),legacy=None,style=a.style,prepare=True,plan=None,link=a.link)
     m.init(args,p)
     st=m.read(p); v=st['video']; fps=v['fps']; n=v['n']; nf=v['frames']
+    if a.require_mix and music_len<n/SR-.5:raise ValueError('配乐过短，请补齐音乐后再制作')
     if ends and abs(ends[-1]-n/SR)>max(.16,len(ends)/fps):
         raise ValueError('剪辑后时长异常，核对源片范围')
     if x is not None and len(x)>n+SR*.06 and np.max(abs(x[n:].astype('i4')))>128:
@@ -175,6 +224,12 @@ def assemble(a,p,tmp):
             if n/SR-pos<.08 or (plan and pos-plan[-1]['at']<.48):continue
             plan.append(dict(at=pos,sfx=hits[0] if hits else [2,11,23,3,18,7][i%6],db={'normal':-18,'impact':-15,'quiet':-23}[a.style],why='字卡入场'))
     if a.cues:plan=m.read_json(a.cues)
+    elif a.bgm and not a.no_beat_sync:
+        peaks=accents(bg,stop)
+        hits=sync_effects(plan,peaks,n/SR,a.require_mix)
+        m.write_json(p/'音乐卡点.json',dict(peaks=peaks,effects=hits,musicSpeed=1))
+        m.monitor.emit(p,3,f'配乐分析 · {len(peaks)} 个重音，{len(hits)} 个音效对齐，原速播放')
+    if a.require_mix and not plan:raise ValueError('没有合适的音效落点，请补充 --cues，不交付空轨')
     if not isinstance(plan,list):raise ValueError('声音表应为数组')
     m.write_json(p/'拟音方案.json',plan)
     srt(p,lines,marks,fps)
@@ -196,6 +251,9 @@ def main():
     voice.add_argument('--voice',type=Path)
     voice.add_argument('--takes',type=Path)
     cli.add_argument('--headlines',type=Path)
+    cli.add_argument('--require-mix',action='store_true',help='要求真实配音、配乐和独立音效')
+    cli.add_argument('--no-beat-sync',action='store_true',help='保留检测落点，不按音乐微调')
+    cli.add_argument('--voice-role',help='本次已核对的配音角色代码，不包含声线 ID')
     cli.add_argument('--watch',action='store_true',help='打开制作监看')
     voice.add_argument('--no-voice',action='store_true',help='只保留新配乐和音效，去除原片声音')
     voice.add_argument('--original-dialogue',action='store_true')
@@ -208,7 +266,10 @@ def main():
     link.add_argument('--link',dest='link',action='store_true')
     link.add_argument('--local',dest='link',action='store_false')
     cli.set_defaults(link=None)
+    m.monitor.visibility_options(cli)
     a=cli.parse_args()
+    if a.require_mix and not ((a.voice or a.takes) and a.bgm):cli.error('完整混音需提供独立配音和配乐，缺失时先生成或确认')
+    if a.voice_role and (not re.fullmatch('[a-z]{2,3}-[mf]',a.voice_role) or not (a.voice or a.takes)):cli.error('请指定正确角色代码和配音文件')
     if a.no_voice and (not a.video or a.script or a.starts or a.mute_source):cli.error('--no-voice 仅用于视频，不需要文案和原声选项')
     if a.headlines and a.video:cli.error('重点字卡只用于文案动效入口')
     if a.takes and (a.starts or not a.script):cli.error('分句录音自动计算起点，请提供逐行文案并去掉 --starts')
@@ -216,6 +277,7 @@ def main():
     if a.starts and not a.script:cli.error('--starts 请配合 --script')
     p=a.project.resolve()
     if p.exists():cli.error('项目已存在，请用 muguang.py 更新')
+    m.monitor.before_edit(p,a)
     p.parent.mkdir(exist_ok=True,parents=True)
     p.mkdir()
     m.monitor.begin(p,a.watch)

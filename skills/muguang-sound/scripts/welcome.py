@@ -61,7 +61,7 @@ def check_ffmpeg():
 
 
 def check_environment(rows):
-    checks = [['沐光剪辑台',True,'6.1 · muguang-sound'],
+    checks = [['沐光剪辑台',True,'6.1 r10 · mulight-video-editing（兼容 muguang-sound）'],
               ['Python',sys.version_info >= (3,11),platform.python_version()+' · 要求 3.11+']]
     for name,module in [('NumPy','numpy'),('Pillow','PIL')]:
         try:
@@ -102,6 +102,7 @@ def panel_lines(url, count, pending, installed=False):
            f'### 🎬 {title}', f'{count} 条专业音效已校验，{draft}。']
     if pending:lines.append('待检查项目包括'+'、'.join(pending)+'。')
     lines.extend('①②③④⑤⑥⑦'[i]+' '+s for i,s in enumerate(OPTIONS))
+    if installed:lines.append('新开一个空白对话，只说「帮我剪个视频」。制作监看显示「等待素材」后即可发素材。')
     lines.append('**直接上传素材，就可以开始了。**')
     return lines
 
@@ -123,9 +124,9 @@ def generate(root, parent=None, *, reuse=False, checked=None, panel_url=None):
     top = '在 Codex 对话里说「打开沐光剪辑台」，进入本机工作区。新用户可查看[安装说明]('+HOME+'#codex)。'
     text = [
         [f'## {title}',result] + [f'- {"通过" if ok else "待检查"}　**{name}**　{detail}' for name,ok,detail in checks] +
-        ['只检查草稿目录存在。尚未测试剪映写入、声音生成权限或实际剪辑。'],
+        ['只检查草稿目录存在。尚未测试剪映写入、声音生成权限或实际剪辑。','## 自动调用验收（需在新对话实测）','- 新开空白对话，只发送「帮我剪个视频」，不加技能名和附件。','- 确认使用视频剪辑技能并打开制作监看，显示「等待素材」。只有链接时请检查宿主是否支持内置浏览器。','- 如未生效，重启 Codex 并检查技能列表中的 mulight-video-editing。可用 $mulight-video-editing 指定。'],
         [f'- **{name}**　{desc}' for name,desc,_ in ACTIONS],
-        ['新开 Codex 对话，附上对应素材，再发送下方任一指令。需要明确指定技能时，可在指令前加 $muguang-sound。'] +
+        ['新开 Codex 对话，附上对应素材，再发送下方任一指令。需要明确指定技能时，可在指令前加 $mulight-video-editing，原有 $muguang-sound 也能用。'] +
         [f'### {name}\n\n> {prompt}' for name,_,prompt in ACTIONS],
         None,
         ['在 Codex 里说「打开沐光剪辑台」「打开多轨时间线」「打开配音库」，或直接发素材。','## 其他入口']+[f'- [{name}]({url})　{note}' for name,url,note in LINKS]

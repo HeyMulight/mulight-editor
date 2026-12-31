@@ -31,7 +31,9 @@ def render(lines, borders, dest,clean=False):
                     if f.getlength(rows[-1]+token)>574 and rows[-1] and token not in '，。？！：、':
                         rows.append('')
                     rows[-1]+=token
-                if len(rows)*(size+20)<560 and max(map(f.getlength,rows))<610:break
+                if len(rows)*(size+20)<560 and max(map(f.getlength,rows))<610:
+                    if len(rows)>1 and len(rows[-1].rstrip('，。？！：、'))<2 and size>48:continue
+                    break
             if max(map(f.getlength,rows))>610 or len(rows)>12:raise ValueError('单句过长，请分行或改用独立画面')
             layers=[]
             for k,row in enumerate(rows):

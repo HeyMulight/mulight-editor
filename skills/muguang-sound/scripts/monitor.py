@@ -129,3 +129,47 @@ def finished(p,st,report):
         phase='done',cues=rows,total=len(rows),plan=[],signature=None,
         stats={k:report.get(k) for k in ('effects','tracks','peakDB','rebuildMaxPCM')},**info)
 
+
+def require_visible(project, *, timeout=4):
+    """Check that the correct viewer has painted a snapshot before editing."""
+    import http.client, re, sys
+    from urllib.parse import urlsplit
+    import history_panel as hp
+    p=Path(project).resolve()
+    if p.parent.name!='outputs':raise SystemExit('请指定所属工作区 outputs 下的工程。')
+    ws=p.parent.parent
+    config=ws/'work/mulight-codex/panel.json'
+    ident=hp.identifier(p)
+    url=hp.read(config).get('url','')
+    if isinstance(url,str) and re.fullmatch(r'http://127\.0\.0\.1:[1-9][0-9]{0,4}/[a-f0-9]{40}/',url):
+        link=url+'projects/'+ident+'/'
+        loc=urlsplit(link)
+        deadline=time.monotonic()+timeout
+        while True:
+            conn=None
+            try:
+                conn=http.client.HTTPConnection('127.0.0.1',loc.port,timeout=1)
+                conn.request('GET',loc.path+'visibility')
+                response=conn.getresponse()
+                if response.status!=200:break
+                if json.loads(response.read(256)).get('visible') is True:
+                    print('MONITOR_VISIBLE',p.name,flush=True)
+                    return
+            except (OSError,ValueError,AttributeError,http.client.HTTPException):break
+            finally:
+                if conn:conn.close()
+            if time.monotonic()>=deadline:break
+            time.sleep(.25)
+    print('MONITOR_REQUIRED 请先在持续会话运行以下命令，并在可见内置浏览器打开 CODEX_MONITOR 后再试。',flush=True)
+    print('"'+sys.executable+'" -B -X utf8 "'+str(Path(__file__).with_name('codex_studio.py'))+'" --serve --workspace "'+str(ws)+'" --monitor "'+str(p)+'"',flush=True)
+    raise SystemExit('未检测到本工程可见的制作监看，尚未开始剪辑。')
+
+def visibility_options(parser):
+    group=parser.add_mutually_exclusive_group()
+    group.add_argument('--require-monitor',action='store_true',help='确认本次制作监看可见后再开剪')
+    group.add_argument('--no-monitor',action='store_true',help='用户选择不显示监看或用于无界面批处理')
+
+def before_edit(p,args):
+    if args.require_monitor or (not args.no_monitor and p.parent.name=='outputs' and
+            (os.getenv('CODEX_THREAD_ID') or os.getenv('CODEX_SESSION_ID'))):
+        require_visible(p)

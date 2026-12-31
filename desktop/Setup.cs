@@ -54,7 +54,8 @@ class MulightSetup {
    if(waves!=600||count+1!=z.Entries.Count)throw new InvalidDataException();
   }
  }
- static string desktopName;
+ static string desktopName, installError;
+ static bool preferenceSaved=false, makeDefault=false;
  static bool Skill(string dir) {
   var py=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),@".cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe");
   if(!File.Exists(py)){
@@ -65,13 +66,15 @@ class MulightSetup {
    }
   }
   if(!File.Exists(py))return false;
-  var opts=new ProcessStartInfo(py,"-I -B -X utf8 install.py --workspace .");
+  var opts=new ProcessStartInfo(py,"-I -B -X utf8 install.py --global --workspace ."+(makeDefault?" --default-editor":""));
   opts.WorkingDirectory=dir;opts.UseShellExecute=false;opts.CreateNoWindow=true;
   opts.RedirectStandardOutput=true;
   opts.StandardOutputEncoding=System.Text.Encoding.UTF8;
   using(var p=Process.Start(opts)){
    string line;
    while((line=p.StandardOutput.ReadLine())!=null){
+    if(line.StartsWith("EDITOR_DEFAULT "))preferenceSaved=true;
+    if(line.Contains("未替换") || line.Contains("个人技能目录"))installError=line;
     if(line.StartsWith("DESKTOP_SHORTCUT ")){
      string file=line.Substring("DESKTOP_SHORTCUT ".Length);
      if(File.Exists(file))desktopName=Path.GetFileNameWithoutExtension(file);
@@ -86,11 +89,21 @@ class MulightSetup {
   }
   Application.EnableVisualStyles();
   string dest=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"HeyMulight","Editor-"+Guid.NewGuid().ToString("N").Substring(0,10));
-  var window=new Form{Text="沐光剪辑台   /   Windows x64",ClientSize=new Size(474,134),StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,ControlBox=false,BackColor=Color.FromArgb(22,24,28),ForeColor=Color.White};
-  var status=new Label{Text="正在展开剪辑台，校验 600 条音效…",AutoSize=true,Left=24,Top=30,Font=new Font("Microsoft YaHei UI",11)};
-  var bar=new ProgressBar{Left=24,Top=81,Width=426,Height=12};
+  var window=new Form{Text="沐光剪辑台   /   Windows x64",ClientSize=new Size(530,218),StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,ControlBox=false,BackColor=Color.FromArgb(22,24,28),ForeColor=Color.White};
+  var status=new Label{Text="沐光剪辑台  6.1 r10    /    当前用户离线安装",AutoSize=true,Left=24,Top=30,Font=new Font("Microsoft YaHei UI",11)};
+  var bar=new ProgressBar{Left=24,Top=177,Width=480,Height=10,Visible=false};
   window.Controls.Add(status);window.Controls.Add(bar);
-  window.Shown+=async delegate {
+  var pref=new CheckBox{Text="将沐光设为 Codex 默认视频剪辑工具",Checked=false,AutoSize=true,Left=24,Top=78,ForeColor=Color.White,Font=new Font("Microsoft YaHei UI",10)};
+  var note=new Label{Text="勾选后会备份并追加个人 AGENTS.md。未勾选时保留原有偏好。",AutoSize=true,Left=24,Top=112,ForeColor=Color.Silver,Font=new Font("Microsoft YaHei UI",9)};
+  var go=new Button{Text="安装到当前用户",Left=345,Top=157,Width=155,Height=39,BackColor=Color.FromArgb(255,153,102),ForeColor=Color.Black,FlatStyle=FlatStyle.Flat};
+  var cancel=new Button{Text="取消",Left=24,Top=157,Width=92,Height=39,FlatStyle=FlatStyle.Flat};
+  window.Controls.AddRange(new Control[]{pref,note,go,cancel});
+  cancel.Click+=delegate{window.Close();};
+  window.AcceptButton=go;window.CancelButton=cancel;
+  go.Click+=async delegate {
+   makeDefault=pref.Checked;
+   go.Visible=cancel.Visible=pref.Visible=note.Visible=false;
+   bar.Visible=true;status.Text="正在展开剪辑台，校验 600 条音效…";
    try{
     await Task.Run(()=>Extract(dest,i=>window.BeginInvoke(new Action(()=>bar.Value=i))));
     status.Text="正在检查 Python 和安装 Skill…";
@@ -98,8 +111,8 @@ class MulightSetup {
     try{ready=await Task.Run(()=>Skill(dest));}catch(Exception){}
     bar.Value=100;
     status.Text=ready?"安装完成":"桌面版已就绪";
-    if(ready)MessageBox.Show(desktopName==null?"Skill 已装好，桌面快捷方式未创建。可在 Codex 里说「打开沐光剪辑台」。":"桌面已添加「"+desktopName+"」。双击可在默认浏览器继续上次本机剪辑。需要自动剪辑，请在 Codex 里说「打开沐光剪辑台」。","沐光剪辑台");
-    if(!ready)MessageBox.Show("剪辑台已解压，个人 Skill 未确认安装。用 Codex 打开此文件夹可使用项目版。需要 Python 3.11 或更高版本。\n"+dest,"沐光剪辑台");
+    if(ready)MessageBox.Show((desktopName==null?"桌面快捷方式未创建。":"双击桌面「"+desktopName+"」继续上次剪辑。")+"\n"+(makeDefault?(preferenceSaved?"已添加默认视频剪辑偏好。":"偏好未更改，请检查个人 AGENTS.md。"):"保留原有默认偏好。")+"\n新开 Codex 对话，发送「帮我剪个视频」，检查制作监看。若找不到技能，请重启 Codex。","沐光剪辑台 · 安装完成");
+    if(!ready)MessageBox.Show("独立桌面版已解压，个人技能未安装。请确认本机已安装 Codex 或 Python 3.11+，并允许个人目录写入。未改装到项目。\n"+installError+"\n"+dest,"沐光剪辑台");
     try{
      string menu=Environment.GetFolderPath(Environment.SpecialFolder.Programs);
      string shortcut=Path.Combine(menu,"沐光剪辑台 "+Path.GetFileName(dest).Substring(7)+".lnk");
