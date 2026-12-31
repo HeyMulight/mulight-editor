@@ -119,9 +119,8 @@ class MulightSetup {
      dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
      dynamic link=shell.CreateShortcut(shortcut);
      link.TargetPath=Path.Combine(dest,"Mulight.exe");link.WorkingDirectory=dest;link.Save();
-    } catch(Exception){Process.Start(new ProcessStartInfo(dest){UseShellExecute=true});}
-    Process.Start(new ProcessStartInfo(Path.Combine(dest,"Mulight.exe")){WorkingDirectory=dest,UseShellExecute=true});
-    if(!ready)Process.Start(new ProcessStartInfo(dest){UseShellExecute=true});
+    } catch(Exception){MessageBox.Show("开始菜单快捷方式未创建。独立版位置为\n"+dest,"沐光剪辑台");}
+    // The standalone editor remains a manual choice from the Start menu.
    }catch(Exception ex){MessageBox.Show(ex.Message+"\n"+dest,"沐光安装未完成");}
    finally{window.Close();}
   };
