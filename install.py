@@ -29,7 +29,7 @@ def inventory(root):
 def check_layers(skill):
     import hashlib, json
     manifest=json.loads((skill/'release.json').read_text('utf8'))
-    if manifest['version']!='6.1-600-r12':
+    if manifest['version']!='6.1-600-r13':
         raise ValueError('组件版本与安装器不一致。请使用同一份完整包。')
     required={'SKILL.md','scripts/continuity.py','assets/continuity/desk.js','assets/continuity/manual.js',
               'assets/continuity/offline.js','assets/continuity/reconnect.js','assets/continuity/resume.html',
@@ -37,7 +37,7 @@ def check_layers(skill):
               'scripts/codex_studio.py','scripts/history_panel.py','scripts/visual.py',
               'assets/packaging/hooks.html','assets/packaging/v1.js','assets/packaging/panel.js',
               'assets/packaging/overlay.js','assets/creative/panel.js'}
-    required.update({'assets/branding/mulight.ico','scripts/desktop_entry.py'})
+    required.update({'assets/firstcut.html','assets/branding/mulight.ico','scripts/desktop_entry.py'})
     if not required.issubset(manifest['files']):
         raise ValueError('缺少分层剪辑组件清单。')
     for name,digest in manifest['files'].items():
@@ -57,7 +57,7 @@ def check_layers(skill):
         file=entry/name
         if file.resolve()!=file or not file.is_file() or hashlib.sha256(file.read_bytes().replace(b'\r\n',b'\n')).hexdigest()!=digest:
             raise ValueError('视频剪辑入口校验失败 '+name)
-    print('沐光 6.1 r12 · 桌面入口、断线恢复与分层剪辑组件校验通过',flush=True)
+    print('沐光 6.1 r13 · 桌面入口、断线恢复与分层剪辑组件校验通过',flush=True)
 
 
 def check(skill, workspace, welcome=False, *, quiet=False):
@@ -253,7 +253,7 @@ def main():
             return result.returncode
     if not opts.serve:print(label+'版',path,state)
     if opts.codex:
-        print('在 Codex 内置浏览器打开 CODEX_PANEL。回复从本机链接开始，保留七项任务和五份清单的链接。')
+        print('在 Codex 内置浏览器打开 CODEX_PANEL。回复从本机链接开始，给出新手试剪链接、四种风格、七项任务和五份清单的链接。')
     return 0
 
 

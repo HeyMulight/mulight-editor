@@ -1,14 +1,14 @@
 {
-  "version": "6.1-600-r12",
+  "version": "6.1-600-r13",
   "files": {
-    "SKILL.md": "2054c3d2c4537862bbb34cba0f1d014c7067d2a3f03dbe4ad57cf57f26e7d506",
+    "SKILL.md": "9614013cc587c90e2656ea724f0ecbca554e8460f8740ad98527835857be8912",
     "agents/openai.yaml": "abba8e73a8d38263551e3933e8096ea39f3252a13d0a460d4acc64b610b0f6c4",
     "assets/bank.lock.json": "0a423b4472aa3885eb24d0105e2ee97f11376c6dce5afd8dfbb8bcd5e0a25231",
     "assets/branding/favicon.svg": "cf9858f92f39d6ad5feb20afe4644d8f400207a798d727b5fc4f4198fbd591aa",
     "assets/branding/icon-512.png": "a93b82a0d6c5b2a71930edc089a34786960dae310b321134c6cdf290e474815f",
     "assets/branding/logo.png": "cfdfa368c4737b1898037e6d1177e969d7a65ba454f0ae51fbf58f1957b15c22",
     "assets/branding/mulight.ico": "439f653a9f5fde16a431a198d12f4b91962eab6f6950e5b88dd22e26a81cd118",
-    "assets/codex.html": "fd748e226093aa7ebd48bc4f1abaad5c8f721c7a1ab8eaa3c27e6bb0c6a9b39b",
+    "assets/codex.html": "43080ab19ec7aaadca8ea0cbe45ff2e8971daf8d059b82f7ee47cc28bf410e1e",
     "assets/continuity/desk.js": "a0d5dbbce723ec452ae3b09f5c2ec18cbc54e0227c113ed2a713c662a5f7711d",
     "assets/continuity/manual.js": "2b0a860309fdbf25ba9560d0bfa97d01bef06972b77ac573df3680546cb42f95",
     "assets/continuity/offline.js": "a6d515177365c99f34619613fd08703e9f1dc15f225484d5e5a99e6bc6f79627",
@@ -44,6 +44,7 @@
     "assets/desk/ui.js": "ef36614dc33ad3732156d22d115ac8c19e50b696a4a2c1b8e5e889df8c69e977",
     "assets/draft_content_template.json": "f3b9036da3a0bce68145657bb3fa9b0147e0fe39f7082e43590fb91b63f99d94",
     "assets/draft_meta_info.json": "8bbc602f00a61a31ee16059a7a4525aa5d97a06cde509930a159f0f5ed1a77f6",
+    "assets/firstcut.html": "47581f33918dbc69b82a02e17584088e8f571bf33c86fc684a5c516fd50c6ba9",
     "assets/launch.cmd": "f5aba543b1fdb499a392f58d7e19d3e5fb5116863ef45b583a0fcfbefe4a22b4",
     "assets/multitrack/delta.js": "0a951bce0b821d0f0a342af3c15577c24d120e3d95b8b12f41d9f2f5119db06b",
     "assets/multitrack/draft.js": "fd572e1778f04c869b8cad59ff8effd70953233018d3427300a6c3fcd62e1923",
@@ -89,7 +90,7 @@
     "assets/studio/film.js": "2cdb7ebc312573343ae7996917b6fc14e570f54709b9a78cd07f09e33d672328",
     "assets/studio/launch.js": "12b8c98bc70b4ebbcbd89e464d95e5a0c5d598c9838be313a8b229f74953e41b",
     "assets/studio/studio.html": "ef048d34d567948ba0ec4d8f23eef24dceda3fe22c16e5d5054789a2ec76ae68",
-    "assets/welcome.html": "6643469a6f5b82fba5b6b4fa70ac248a94f70cab765f9a2bdffbcfe2c3faee98",
+    "assets/welcome.html": "14c3ee6646970b4d9891c6f6a076c1a7b19bcb5c29f7ede198f9bd146bf4f602",
     "assets/来源.txt": "dd4b636c64a4c059733402f9e4c3db91ccb5bc32b315dc6a5e389966da01f5a6",
     "references/auto-review.md": "832f3208226e2532d42d3e34559c0c82ba910ca6dfc1dc9ebfb31d6a36dac301",
     "references/case-lessons.md": "ad167907a5a1ed611354aec234f88bd1adf922e2130b24b8b8ec05dec8a3349b",
@@ -110,7 +111,7 @@
     "scripts/bridge.py": "9ad423532c83523886265b377e365bb0aaded0320dc0ce26499931650bde4952",
     "scripts/build_editor.py": "88c0a78f35c1eeed7e16c4e70b792636924385c777dbc80d39ca8057582026c5",
     "scripts/casebook.py": "bc12a21b5df3bb62b9af4ab8c743d4ac6625bbbcc70a30d008ff4002e0feb44a",
-    "scripts/codex_studio.py": "9280b82b704f1f5c1a0820746fcbcc96b49f767554426693a1975909543c8f35",
+    "scripts/codex_studio.py": "8af2db707ad727fd88e17f262483aefae23755a3e52176448fd55a5ac9aed1b9",
     "scripts/connect.py": "7bed5f73edd5e0cb312d4b88bee81696b0500bd32f256c9fb73164cb7c8269a0",
     "scripts/continuity.py": "c4cd00c9137644ace789ce7ea483d60b4213385f91e713e9aafa5922e32a1db5",
     "scripts/desktop_entry.py": "cb2e2b7a865b934bb9b8f79d92d35cfd9b42c0bd3436e6c2ac21b96994853bc5",
@@ -139,7 +140,7 @@
     "scripts/studio_review.py": "1c846087b61bb367fb97f87087caefc5999219ed3c3d3bd93805cbe7f26396c3",
     "scripts/visual.py": "7d7a0499ad50adc825329363697c78f37553dcee37e9fd381be1100977b4d944",
     "scripts/voices.py": "db00edf0f3ef349e81c9c5b0bad8c970709e149f21ba9890db0a716f4baa521b",
-    "scripts/welcome.py": "0f0f11fdbd0142b5230afc3f3d6b6a8e9c1f88cf8561b739768753719aa6271c"
+    "scripts/welcome.py": "8f769c41e6447b1e9176d9c78154aa0fc892e2a9b37ff0198d8253ff852f5407"
   },
   "editor": {
     "SKILL.md": "5f413b0171749dd8daf5d373fa28c62eb15c46c61d163934f5f0014b6cda606d",
