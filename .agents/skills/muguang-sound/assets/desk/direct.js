@@ -41,7 +41,7 @@ if(location.hostname==='127.0.0.1'&&/^\/[a-f0-9]{40}\/projects\/[a-f0-9]{24}\//.
  const brand=document.querySelector('header .brand');brand.before(home);
  home.className='mlPanelHome';
  const css=document.createElement('style');css.textContent='@media(max-width:1050px){header .identity:has(.mlPanelHome) .brand{display:none}}@media(max-width:720px){header .identity:has(.mlPanelHome){gap:8px} header .identity .mlPanelHome{font-size:12px}}';document.head.append(css);
- link.href='./';link.removeAttribute('target');link.textContent='制作监看'
+ link.href='./';link.removeAttribute('target');link.textContent='返回制作监看'
 }
 const style=document.createElement('style');style.textContent='.identity{min-width:0}.pname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topright{flex-shrink:0}.cliptools{flex-wrap:wrap}@media(max-width:1180px){.identity .tag{display:none}.topright{gap:4px}.topright button{padding:6px}.topright button:not(.action) span{display:none}}@media(max-width:820px){.topright .ic,.identity .sep,.pname{display:none}.topright{flex-wrap:wrap;justify-content:flex-end}.topright a{font-size:12px!important}header{min-height:72px;height:auto}.brand{flex-shrink:0}}';document.head.append(style)
 })();

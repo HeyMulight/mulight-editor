@@ -61,7 +61,7 @@ def check_ffmpeg():
 
 
 def check_environment(rows):
-    checks = [['沐光剪辑台',True,'6.1 r10 · mulight-video-editing（兼容 muguang-sound）'],
+    checks = [['沐光剪辑台',True,'6.1 r11 · mulight-video-editing（兼容 muguang-sound）'],
               ['Python',sys.version_info >= (3,11),platform.python_version()+' · 要求 3.11+']]
     for name,module in [('NumPy','numpy'),('Pillow','PIL')]:
         try:

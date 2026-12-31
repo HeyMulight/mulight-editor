@@ -292,19 +292,15 @@ def main():
     action.add_argument('--start',action='store_true',help='Start a local panel in the background')
     action.add_argument('--child',action='store_true',help=argparse.SUPPRESS)
     ap.add_argument('--open-last',action='store_true',help='仅在手动运行固定入口时使用系统浏览器')
-    ap.add_argument('--reveal-monitor',action='store_true',help='无内置浏览器时，用系统浏览器显示当前工作区制作监看')
+    ap.add_argument('--reveal-monitor',action='store_true',help=argparse.SUPPRESS)
     args=ap.parse_args()
-    if args.reveal_monitor and (not args.start or args.open_last or not (args.waiting or args.monitor)):
-        ap.error('--reveal-monitor 需要 --start 和 --waiting 或 --monitor')
+    if args.reveal_monitor:
+        ap.error('请用 --serve 和 --waiting 或 --monitor，在 Codex 内置浏览器中打开 CODEX_MONITOR。')
+    if args.open_last and (args.waiting or args.monitor):ap.error('制作监看请在 Codex 内置页打开')
     if args.open_last and not args.start:ap.error('--open-last needs --start')
     if args.child:continuity.watch_parent()
     def show(info):
         report(info,args.installed,monitor_id)
-        if args.reveal_monitor:
-            import webbrowser,monitor
-            link=info['url']+'projects/'+monitor_id+'/'
-            if not webbrowser.open(link):raise SystemExit('无法打开默认浏览器，请点击 CODEX_MONITOR 链接。')
-            monitor.require_visible(project,timeout=12)
         if args.open_last:
             import webbrowser
             webbrowser.open(info['url']+'resume')
