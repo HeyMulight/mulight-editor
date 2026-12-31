@@ -1,10 +1,10 @@
-# 沐光剪辑台 Windows x64 备用安装包 · 6.1 r12
+# 沐光剪辑台 Windows x64 备用安装包 · 6.1 r13
 
-## 6.1 r12 · 视频剪辑入口
+## 6.1 r13 · 视频剪辑入口
 
 在 Codex 桌面端说「帮我剪个视频」，内置浏览器先显示制作监看。可直接进入配音库或音效库，再返回本次监看。完成后在预览上方点「打开多轨剪辑台」继续修改，时间线可返回监看。如果在后台对话中收到「排队」提示，切回这条对话，右侧即可加载监看。只有页面实际可见后才开始剪辑。没有内置浏览器时，自动流程会提示并等候。单独双击 Windows 快捷方式仍支持在系统浏览器手动续剪。
 
-[Windows x64 离线安装器](https://heymulight.com/mulight-editor/6.1-600-r12/Mulight-Setup.exe) · [备用下载](https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe) · [官网安装选项](https://heymulight.com/mulight-editor/#codex)
+[Windows x64 离线安装器](https://heymulight.com/mulight-editor/6.1-600-r13/Mulight-Setup.exe) · [备用下载](https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe) · [官网安装选项](https://heymulight.com/mulight-editor/#codex)
 
 网络受限时，在浏览器下载安装器，核对官网 SHA-256 后双击。安装器未签名，含 600 条音效。个人版需要可写的个人目录和 Python 3.11+（可用 Codex 自带环境）。不会调整系统权限或自动改装项目版。
 
