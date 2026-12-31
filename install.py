@@ -1,4 +1,4 @@
-"""Install the offline-600 distribution. No downloads, privilege changes or project writes."""
+"""Install the offline-600 distribution. No downloads. Editor preference is opt-in."""
 import argparse
 import datetime
 import os
@@ -10,6 +10,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parent
 NAME = 'muguang-sound'
+EDITOR = 'mulight-video-editing'
 SOURCE = ROOT/'.agents'/'skills'/NAME
 
 
@@ -28,7 +29,7 @@ def inventory(root):
 def check_layers(skill):
     import hashlib, json
     manifest=json.loads((skill/'release.json').read_text('utf8'))
-    if manifest['version']!='6.1-600-r9':
+    if manifest['version']!='6.1-600-r10':
         raise ValueError('组件版本与安装器不一致。请使用同一份完整包。')
     required={'SKILL.md','scripts/continuity.py','assets/continuity/desk.js','assets/continuity/manual.js',
               'assets/continuity/offline.js','assets/continuity/reconnect.js','assets/continuity/resume.html',
@@ -48,7 +49,15 @@ def check_layers(skill):
             data=data.replace(b'\r\n',b'\n')
         if hashlib.sha256(data).hexdigest()!=digest:
             raise ValueError('组件损坏或版本不一致 '+name)
-    print('沐光 6.1 r9 · 桌面入口、断线恢复与分层剪辑组件校验通过',flush=True)
+    entry=skill.parent/EDITOR
+    tracked=manifest.get('editor',{})
+    if set(tracked)!={'SKILL.md','agents/openai.yaml'} or entry.resolve()!=entry:
+        raise ValueError('视频剪辑入口不完整')
+    for name,digest in tracked.items():
+        file=entry/name
+        if file.resolve()!=file or not file.is_file() or hashlib.sha256(file.read_bytes().replace(b'\r\n',b'\n')).hexdigest()!=digest:
+            raise ValueError('视频剪辑入口校验失败 '+name)
+    print('沐光 6.1 r10 · 桌面入口、断线恢复与分层剪辑组件校验通过',flush=True)
 
 
 def check(skill, workspace, welcome=False, *, quiet=False):
@@ -64,42 +73,101 @@ def check(skill, workspace, welcome=False, *, quiet=False):
     if '600 条 WAV' not in result.stdout:raise SystemExit('完整包须通过 600 条音效校验，安装中止')
 
 
-def install_at(target, workspace):
-    if target.is_symlink() or getattr(target,'is_junction',lambda:False)():
-        raise ValueError('目标为链接，未改动。请使用项目模式。')
-    if target.resolve().is_relative_to(SOURCE) or SOURCE.is_relative_to(target.resolve()):
-        raise ValueError('请在临时目录解压，勿在原有技能中直接安装。')
-    files = list(inventory(SOURCE))
-    previous = list(inventory(target)) if target.exists() else []
-    if target.exists():
-        if not (target/'SKILL.md').is_file():
-            raise ValueError('已有同名非技能目录，未改动。')
-        if all((target/f).is_file() and same(SOURCE/f,target/f) for f in files):
-            return '现有版本完整，已复用'
-    target.parent.mkdir(parents=True,exist_ok=True)
-    stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S-')+uuid.uuid4().hex[:6]
-    stage = target.parent/('.mulight-stage-'+stamp)
-    backup = target.parent.parent/'mulight-backups'/stamp/NAME
-    for f in previous:
-        if f.parts[:2]==('assets','sounds') and (SOURCE/f).is_file() and not same(SOURCE/f,target/f):
-            raise ValueError('发现不同的同名本地音效，保留原库。'+str(f))
-    shutil.copytree(SOURCE,stage,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
-    for f in previous:
-        if not (stage/f).exists():
-            (stage/f).parent.mkdir(parents=True,exist_ok=True)
-            shutil.copy2(target/f,stage/f)
-    if not all(same(SOURCE/f,stage/f) for f in files):
-        raise OSError('复制校验未通过，原安装未变更')
-    old=target.exists()
-    if old:
-        backup.parent.mkdir(parents=True)
-        target.rename(backup)
-    try:
-        stage.rename(target)
-    except Exception:
-        if old:backup.rename(target)
-        raise
-    return '已完整备份旧版本至 '+str(backup)+'，保留额外自定义文件' if old else '新安装'
+START=b'<!-- HeyMulight video editing v1 -->'
+END=b'<!-- /HeyMulight video editing v1 -->'
+PREFERENCE='用户要求实际剪视频、剪片、视频返修或文案成片时，默认使用 $mulight-video-editing 并读取该技能。只说“帮我剪个视频”也先打开当前工作区可见的制作监看，无素材时显示等待素材，再请用户发素材。开剪前确认本工程可见。明确不要监看、指定其他工具时遵循用户选择。仅咨询、转码、总结视频或管理草稿时跳过。'
+
+def preference(folder,enable):
+    """Preserve local instructions byte-for-byte outside our opt-in block."""
+    path=folder/'AGENTS.md'
+    override=folder/'AGENTS.override.md'
+    if folder.resolve()!=folder or path.resolve()!=path or path.is_symlink():
+        raise ValueError('指令路径为链接，未更改')
+    if enable and override.exists() and override.stat().st_size:
+        raise ValueError('已有 AGENTS.override.md，请在自己的有效指令中选择剪辑技能')
+    if path.exists() and (not path.is_file() or path.stat().st_size>1048576):
+        raise ValueError('无法安全合并 AGENTS.md')
+    old=path.read_bytes() if path.is_file() else None
+    data=old or b''
+    if b'\x00' in data:raise ValueError('指令文件编码不兼容')
+    data.decode('utf-8-sig')
+    nl=b'\r\n' if b'\r\n' in data else b'\n'
+    block=nl.join((START,PREFERENCE.encode(),END,b''))
+    if START in data or END in data:
+        if data.count(START)!=1 or data.count(END)!=1 or block not in data:
+            raise ValueError('已有偏好区段经过修改，请手动核对')
+        if enable:return path
+        data=data.replace(block,b'',1)
+    elif not enable:return path
+    else:
+        data+=(nl*2 if data else b'')+block
+        if len(data)>32768:raise ValueError('指令文件偏长，请手动合并')
+    folder.mkdir(parents=True,exist_ok=True)
+    if old is None:
+        with path.open('xb') as out:out.write(data)
+    else:
+        save=folder/('AGENTS.md.mulight-'+uuid.uuid4().hex[:10]+'.bak')
+        with save.open('xb') as out:out.write(old)
+        tmp=save.with_suffix('.tmp')
+        with tmp.open('xb') as out:out.write(data)
+        if path.resolve()!=path or path.read_bytes()!=old:
+            raise OSError('指令文件发生变化，未覆盖')
+        os.replace(tmp,path)
+    return path
+
+def install_at(target,workspace):
+    parent=target.parent
+    if parent.resolve()!=parent:raise ValueError('目标目录为链接，保留原安装')
+    stamp=datetime.datetime.now().strftime('%Y%m%d-%H%M%S-')+uuid.uuid4().hex[:8]
+    backup=parent.parent/'mulight-backups'/stamp
+    if backup.resolve()!=backup:raise ValueError('备份路径为链接')
+    pending=[]
+    for source in [SOURCE,SOURCE.parent/EDITOR]:
+        dest=parent/source.name
+        if source==dest and source.parent==parent:continue
+        if dest.resolve()!=dest or dest.is_symlink() or dest.is_relative_to(source) or source.is_relative_to(dest):
+            raise ValueError('目标重叠或为链接，未替换')
+        files=list(inventory(source))
+        previous=list(inventory(dest)) if dest.exists() else []
+        if dest.exists():
+            doc=dest/'SKILL.md'
+            if not doc.is_file() or ('name: '+source.name) not in doc.read_text('utf-8-sig').splitlines()[:8]:
+                raise ValueError('保留同名非沐光目录 '+str(dest))
+            if source.name==EDITOR and 'muguang-sound' not in doc.read_text('utf8'):
+                raise ValueError('保留同名自定义技能 '+str(dest))
+            if all((dest/f).is_file() and same(source/f,dest/f) for f in files):continue
+        for f in previous:
+            if f.parts[:2]==('assets','sounds') and (source/f).is_file() and not same(source/f,dest/f):
+                raise ValueError('本地同名音效内容不同，保留原库 '+str(f))
+        pending.append((source,dest,files,previous))
+    if not pending:return '现有版本完整，已复用'
+    parent.mkdir(parents=True,exist_ok=True)
+    import tempfile
+    with tempfile.TemporaryDirectory(dir=parent,prefix='.mulight-stage-') as temp:
+        for source,dest,files,previous in pending:
+            stage=Path(temp)/dest.name
+            shutil.copytree(source,stage,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
+            for f in previous:
+                if not (stage/f).exists():
+                    (stage/f).parent.mkdir(parents=True,exist_ok=True)
+                    shutil.copy2(dest/f,stage/f)
+            if not all(same(source/f,stage/f) for f in files):
+                raise OSError('复制校验失败，未替换')
+        moved=[];saved=[]
+        try:
+            for _,dest,_,_ in pending:
+                if dest.exists():
+                    backup.mkdir(parents=True,exist_ok=True)
+                    dest.rename(backup/dest.name)
+                    saved.append(dest)
+                (Path(temp)/dest.name).rename(dest)
+                moved.append(dest)
+            check_layers(target)
+        except BaseException:
+            for dest in reversed(moved):dest.rename(Path(temp)/dest.name)
+            for dest in saved:(backup/dest.name).rename(dest)
+            raise
+    return '已备份旧版本至 '+str(backup)+'，保留额外自定义文件' if saved else '新安装'
 
 
 def main():
@@ -113,6 +181,10 @@ def main():
     panel=parser.add_mutually_exclusive_group()
     panel.add_argument('--serve',action='store_true',help='在当前持续命令会话中保持本机面板')
     panel.add_argument('--prepare-only',action='store_true',help=argparse.SUPPRESS)
+    pref=parser.add_mutually_exclusive_group()
+    pref.add_argument('--default-editor',dest='default',action='store_true',help='在对应范围的 AGENTS.md 中添加默认剪辑偏好')
+    pref.add_argument('--clear-default-editor',dest='default',action='store_false',help='只移除未更改的沐光偏好区段')
+    parser.set_defaults(default=None)
     opts=parser.parse_args()
     if (opts.serve or opts.prepare_only) and not opts.codex:parser.error('此选项需要 --codex')
     workspace=opts.workspace.resolve()
@@ -142,6 +214,15 @@ def main():
                 print('请为本次安装申请目标目录的写入权限。未更改系统权限。')
             continue
         check(path,workspace,not opts.codex,quiet=opts.codex)
+        if opts.default is not None:
+            folder=workspace if label=='项目' else Path(os.environ.get('CODEX_HOME') or Path.home()/'.codex').absolute()
+            try:
+                file=preference(folder,opts.default)
+                print('EDITOR_DEFAULT' if opts.default else 'EDITOR_DEFAULT_REMOVED',file,flush=True)
+            except (ValueError,OSError) as exc:
+                print('EDITOR_PREFERENCE_SKIPPED 安装成功，偏好未更改。',exc,flush=True)
+        else:print('EDITOR_PREFERENCE_UNCHANGED 保留当前默认剪辑偏好。',flush=True)
+        print('EDITOR_ENTRY_OK mulight-video-editing + muguang-sound。请新开对话，只说「帮我剪个视频」，确认制作监看显示等待素材。',flush=True)
         break
     else:
         if opts.user_only:

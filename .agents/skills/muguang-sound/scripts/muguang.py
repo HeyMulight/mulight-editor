@@ -278,8 +278,10 @@ def main():
     flags.add_argument('--link',dest='link',action='store_true')
     flags.add_argument('--local',dest='link',action='store_false')
     parser.set_defaults(link=None)
+    monitor.visibility_options(parser)
     args=parser.parse_args()
     p=args.project.resolve()
+    if args.command in ('new','plan','apply','edit','restore'):monitor.before_edit(p,args)
     if args.command=='new':
         if not args.video:parser.error('缺少 --video')
         init(args,p)

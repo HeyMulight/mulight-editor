@@ -1,5 +1,16 @@
 # 沐光剪辑台 6.1 · 完整离线包
 
+## 6.1 r10 · 视频剪辑入口
+
+[Windows x64 离线安装器](https://heymulight.com/mulight-editor/6.1-600-r10/Mulight-Setup.exe) · [备用下载](https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe) · [官网安装选项](https://heymulight.com/mulight-editor/#codex)
+
+网络受限时，在浏览器下载安装器，核对官网 SHA-256 后双击。安装器未签名，含 600 条音效。个人版需要可写的个人目录和 Python 3.11+（可用 Codex 自带环境）。不会调整系统权限或自动改装项目版。
+
+勾选「将沐光设为默认视频剪辑工具」才会追加对应范围的 AGENTS.md，原文件会先备份。升级不勾选保留原设置。安装参数为 --default-editor，重新安装时用 --clear-default-editor 可移除未修改过的偏好区段。新入口 $mulight-video-editing 与旧入口 $muguang-sound 共用一份工程引擎和音效库。
+
+新开空白对话只发「帮我剪个视频」。确认可见的制作监看显示「等待素材」。没有发现技能时先重启 Codex。选声时在本机配音库点「本次剪辑使用」，30 分钟内回对话发文案。配音与原创配乐需可用的 Sound 及授权声线，选角预设不含个人声音。音效匹配和分轨在本机执行。剪映本地目录不可用时先交付独立草稿。
+
+
 Windows 成功安装 Skill 后，双击桌面「沐光剪辑台」即可启动本机服务，在默认浏览器继续上次已保存的工程。需要自动剪辑时在 Codex 里说「打开沐光剪辑台」。桌面不可写时，仍可用工作区 outputs 中的「打开沐光剪辑台.cmd」。
 
 此 ZIP 使用 LZMA 压缩，请用 Python 3.11+ 的 zipfile 或 7-Zip 解压。
@@ -19,6 +30,6 @@ Windows 成功安装 Skill 后，双击桌面「沐光剪辑台」即可启动�
 
 创作室支持宣传片、口播和软件实操演示，在案例库中选择方法后，可以用自己的素材初剪。打开 https://heymulight.com/mulight-editor/studio.html#cases 观看 6 部公开成片。完整视频按需播放，九份制作经验保存在 Skill 的 references/case-lessons.md。个人案例请保留 .mlcase 备份，勿上传公共仓库。
 
-6.1 r9 · 多轨与剪映分层
+6.1 r10 · 多轨与剪映分层
 安装成功后，从本次 Codex 工作区链接进入项目。选 V1 剪镜头，点 T1 或「文字包装」改标题，在「字幕与旁白」编辑台词。修改后保存参数交给 Codex。
 新生成的剪映分层草稿将新增文字、透明图形和音频与主画面分开。旧片中已压入的文字需要原始素材。打开旧页面不会自动升级。

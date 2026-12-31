@@ -42,7 +42,7 @@ function voiceRoom(seed=''){
  '<div class="choices"><label>声线昵称或代号<input id="vname" placeholder="输入你在 Sound 中的声线名称" maxlength="64" autocomplete="off"></label><button id="vsave">绑定声线</button><button id="vremove">解除</button></div>'+
  '<div class="vrline"><button id="vadd">添加本地样音</button><audio id="vlisten" hidden controls preload="metadata"></audio><small id="vstate" role="status"></small></div>'+
  '<div class="vrline"><label for="vscript">试读文案</label><button id="vuse">带入时间线字幕</button></div><textarea id="vscript" rows="3"></textarea>'+
- '<div class="choices"><button id="vdo" class="hot">复制配音指令</button><button id="vimport">导入旁白到 A1</button></div><small>选择角色后将指令发给 Codex。生成需自己的 Sound 声线或授权录音，语言效果以试听为准。样音不会上传。</small></div>');
+ '<div class="choices"><button id="vdo" class="hot">复制配音指令</button><button id="vimport">导入旁白到 A1</button></div><small>在本机选择「本次剪辑使用」后回到 Codex 发文案，也可复制指令。生成需自己的 Sound 声线或授权录音，语言效果以试听为准。样音不会上传。</small></div>');
  const box=$('toolbox'),audioEl=$('vlisten'),input=$('vscript'),alias=$('vname');
  const hint=t=>{$('vstate').textContent=t};
  function release(){audioEl.pause();audioEl.removeAttribute('src');audioEl.hidden=true;if(url)URL.revokeObjectURL(url);url=''}
@@ -77,6 +77,22 @@ function voiceRoom(seed=''){
  audioEl.onerror=()=>{if(active&&url)hint('当前设备无法播放此格式')};
  $('vuse').onclick=()=>{if(!subtitles)return hint('请先添加字幕');input.value=subtitles;custom=true};
  $('vimport').onclick=()=>{if(doc.tracks[1].lock)return hint('请先解锁 A1');closeTool();choose(1)};
+ // Only share an explicit role choice with our same-origin loopback workspace.
+ if(parent!==window && location.href==='about:srcdoc' && document.baseURI.startsWith('http://127.0.0.1:') && parent.location.hostname==='127.0.0.1' &&
+    /^\/[a-f0-9]{40}\/$/.test(parent.location.pathname) && parent.document.getElementById('localStudio')){
+  const apply=document.createElement('button');apply.textContent='本次剪辑使用';apply.className='hot';apply.id='vapply';
+  $('vdo').classList.remove('hot');$('vdo').before(apply);
+  apply.onclick=async()=>{
+   if(alias.value.trim()!==bound)return hint('请先绑定或清空未保存昵称');
+   const choice={role:key,alias:bound};
+   apply.disabled=true;
+   try{
+    const r=await fetch(new URL('voice-choice',parent.location.href),{method:'POST',headers:{'Content-Type':'application/json','X-Mulight':'voice-choice'},body:JSON.stringify(choice)});
+    if(!r.ok)throw Error();
+    hint('已选 '+choice.role+' · 30 分钟内回到 Codex 发文案或说「按所选声音配音」。');
+   }catch{hint('未保存，请复制配音指令发给 Codex。')}finally{apply.disabled=false}
+  }
+ }
  $('vdo').onclick=async()=>{
   if(!input.value.trim())return hint('请输入配音文案');
   if(alias.value.trim()!==bound)return hint('请先绑定或清空未保存昵称');

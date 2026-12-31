@@ -2,7 +2,7 @@ interface:
   icon_small: "./assets/branding/favicon.svg"
   icon_large: "./assets/branding/icon-512.png"
   brand_color: "#FF955C"
-  display_name: "沐光剪辑台 · 6.1"
+  display_name: "沐光剪辑台 · 原版入口"
   short_description: "参考案例制作宣传片、口播和实操演示，自动审片、返修并分轨交付剪映"
   default_prompt: "用 $muguang-sound 打开沐光剪辑台。"
 policy:

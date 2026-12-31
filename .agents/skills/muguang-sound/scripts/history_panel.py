@@ -30,6 +30,11 @@ def announce(project):
     import monitor
     monitor.atom(card,encoded(dict(id=identifier(p),event=str(time.time_ns()),name=p.name)))
 
+def waiting_target(workspace):
+    """Pick a virtual monitor path without modifying any previous project."""
+    import secrets
+    return workspace/'outputs'/('等待素材 · '+secrets.token_hex(5))
+
 def target(workspace,where):
     p=Path(os.path.abspath(where))
     if p.parent!=workspace/'outputs' or not plain(p) or (p.exists() and not p.is_dir()):
