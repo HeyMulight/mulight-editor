@@ -195,7 +195,7 @@ body.intro #empty .row #newMulti{background:#ff9968;color:#21150e;border-color:#
 <div class="row"><small>CODEX　 /　 剪映专业版</small><div class="spacer"></div><button id="endGuide" aria-label="关闭" title="关闭"><i data-i="close"></i></button></div>
 <h2 id="codexGuideTitle">把指令发给 Codex</h2>
 <div class="guideSteps"><button id="installTab" aria-pressed="true">01　安装 Skill</button><button id="tryTab" aria-pressed="false">02　开始试剪</button><button id="offlineTab" aria-pressed="false">备用下载</button></div>
-<div id="offlineFiles" hidden><a href="https://heymulight.com/mulight-editor/6.1-600-r11/Mulight-6.1-600.zip" target="_blank" rel="noopener">官网完整包 · ZIP</a><a href="https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe" download="Mulight-Setup.exe" rel="noopener" target="_blank">Windows EXE · GitHub</a></div>
+<div id="offlineFiles" hidden><a href="https://heymulight.com/mulight-editor/6.1-600-r12/Mulight-6.1-600.zip" target="_blank" rel="noopener">官网完整包 · ZIP</a><a href="https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe" download="Mulight-Setup.exe" rel="noopener" target="_blank">Windows EXE · GitHub</a></div>
 <p id="recipeHint"></p><textarea readonly id="recipe" aria-label="给 Codex 的指令"></textarea>
 <div class="row"><button id="switchRecipe" class="pill">看试剪指令</button><div class="spacer"></div><button id="copyRecipe" class="pill" aria-live="polite">复制全局安装指令</button></div>
 <div class="guideHome"><span>装好后，对 Codex 说「打开沐光剪辑台」</span><a id="guideHome" href="#copy-start">复制启动口令 <span aria-hidden="true">→</span></a></div></dialog>
@@ -330,7 +330,7 @@ $('homeLink').onclick=$('goHome').onclick=()=>{
 };
 document.querySelector('header .brand').onclick=()=>{if(cur)$('homeLink').click()};
 $('startRef').onclick=()=>tool('ref');$('startEdit').onclick=()=>tool('create');
-const recipes=["请在终端用 Python 3.11+ 读取检查 https://heymulight.com/mulight-editor/6.1-600-r11/setup.txt ，网络失败重试并可改用同版本镜像 https://raw.githubusercontent.com/HeyMulight/HeyMulight.github.io/main/mulight-editor/6.1-600-r11/setup.txt 。临时保存为 setup.py，在当前工作区持续运行 setup.py --global --serve。按需申请联网、写入和桌面快捷方式权限。全局安装保留自定义文件和工程，失败不改装项目。若执行环境禁止安装，直接给出 Windows 双击安装器 https://heymulight.com/mulight-editor/6.1-600-r11/Mulight-Setup.exe 。报告实际桌面入口，保持 CODEX_PANEL 会话并用内置浏览器验收。", "用 $muguang-sound 把我附上的素材剪成一版短片。保留原对白，配乐保持原速，从沐光音效库按动作配音效。用原始镜头保留可调的常规变速。交付可重开的沐光工程和剪映专业版草稿，主画面、文字、透明包装、人声和配乐分轨，字幕可改字，每条音效都能独立调整。保留已有工程，剪好打开本次多轨工程。", "请用 Python 3.11+ 的 zipfile 解压官方完整 ZIP 到新目录，检查源码，按需申请写入权限。在持续命令会话运行 install.py --global --codex --serve --workspace \"当前工作区绝对路径\"。保留工程和自定义文件，失败不改装项目，保持 CODEX_PANEL 会话并用内置浏览器验收。"];
+const recipes=["请在终端用 Python 3.11+ 读取检查 https://heymulight.com/mulight-editor/6.1-600-r12/setup.txt ，网络失败重试并可改用同版本镜像 https://raw.githubusercontent.com/HeyMulight/HeyMulight.github.io/main/mulight-editor/6.1-600-r12/setup.txt 。临时保存为 setup.py，在当前工作区持续运行 setup.py --global --serve。按需申请联网、写入和桌面快捷方式权限。全局安装保留自定义文件和工程，失败不改装项目。若执行环境禁止安装，直接给出 Windows 双击安装器 https://heymulight.com/mulight-editor/6.1-600-r12/Mulight-Setup.exe 。报告实际桌面入口，保持 CODEX_PANEL 会话并用内置浏览器验收。", "用 $muguang-sound 把我附上的素材剪成一版短片。保留原对白，配乐保持原速，从沐光音效库按动作配音效。用原始镜头保留可调的常规变速。交付可重开的沐光工程和剪映专业版草稿，主画面、文字、透明包装、人声和配乐分轨，字幕可改字，每条音效都能独立调整。保留已有工程，剪好打开本次多轨工程。", "请用 Python 3.11+ 的 zipfile 解压官方完整 ZIP 到新目录，检查源码，按需申请写入权限。在持续命令会话运行 install.py --global --codex --serve --workspace \"当前工作区绝对路径\"。保留工程和自定义文件，失败不改装项目，保持 CODEX_PANEL 会话并用内置浏览器验收。"];
 let recipe=0;
 function guide(i){
  $('offlineFiles').hidden=i!==2;

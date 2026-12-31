@@ -130,16 +130,13 @@ def finished(p,st,report):
         stats={k:report.get(k) for k in ('effects','tracks','peakDB','rebuildMaxPCM')},**info)
 
 
-def require_visible(project, *, timeout=4):
-    """Check that the correct viewer has painted a snapshot before editing."""
-    import http.client, re, sys
+def visible(ws,ident,timeout=4):
+    """Read an actual viewer heartbeat. Never select or create a project."""
+    import http.client, re
     from urllib.parse import urlsplit
     import history_panel as hp
-    p=Path(project).resolve()
-    if p.parent.name!='outputs':raise SystemExit('请指定所属工作区 outputs 下的工程。')
-    ws=p.parent.parent
+    if not re.fullmatch('[0-9a-f]{24}',ident):return False
     config=ws/'work/mulight-codex/panel.json'
-    ident=hp.identifier(p)
     url=hp.read(config).get('url','')
     if isinstance(url,str) and re.fullmatch(r'http://127\.0\.0\.1:[1-9][0-9]{0,4}/[a-f0-9]{40}/',url):
         link=url+'projects/'+ident+'/'
@@ -153,13 +150,24 @@ def require_visible(project, *, timeout=4):
                 response=conn.getresponse()
                 if response.status!=200:break
                 if json.loads(response.read(256)).get('visible') is True:
-                    print('MONITOR_VISIBLE',p.name,flush=True)
-                    return
+                    return True
             except (OSError,ValueError,AttributeError,http.client.HTTPException):break
             finally:
                 if conn:conn.close()
             if time.monotonic()>=deadline:break
             time.sleep(.25)
+    return False
+
+def require_visible(project, *, timeout=4):
+    """Check that the correct viewer has painted a snapshot before editing."""
+    import sys
+    import history_panel as hp
+    p=Path(project).resolve()
+    if p.parent.name!='outputs':raise SystemExit('请指定所属工作区 outputs 下的工程。')
+    ws=p.parent.parent
+    if visible(ws,hp.identifier(p),timeout):
+        print('MONITOR_VISIBLE',p.name,flush=True)
+        return
     print('MONITOR_REQUIRED 请先在持续会话运行以下命令，并在可见内置浏览器打开 CODEX_MONITOR 后再试。',flush=True)
     print('"'+sys.executable+'" -B -X utf8 "'+str(Path(__file__).with_name('codex_studio.py'))+'" --serve --workspace "'+str(ws)+'" --monitor "'+str(p)+'"',flush=True)
     raise SystemExit('未检测到本工程可见的制作监看，尚未开始剪辑。')
@@ -173,3 +181,14 @@ def before_edit(p,args):
     if args.require_monitor or (not args.no_monitor and p.parent.name=='outputs' and
             (os.getenv('CODEX_THREAD_ID') or os.getenv('CODEX_SESSION_ID'))):
         require_visible(p)
+
+
+if __name__=='__main__':
+    import argparse
+    ap=argparse.ArgumentParser(description='检查 Codex 制作监看当前是否可见')
+    ap.add_argument('--workspace',type=Path,required=True)
+    ap.add_argument('--check-visible',required=True)
+    args=ap.parse_args()
+    if not visible(args.workspace.resolve(strict=True),args.check_visible):
+        raise SystemExit('MONITOR_REQUIRED 请切回本对话并显示对应的制作监看')
+    print('MONITOR_VISIBLE',args.check_visible,flush=True)
