@@ -90,7 +90,7 @@ class MulightSetup {
   Application.EnableVisualStyles();
   string dest=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"HeyMulight","Editor-"+Guid.NewGuid().ToString("N").Substring(0,10));
   var window=new Form{Text="沐光剪辑台   /   Windows x64",ClientSize=new Size(530,218),StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,ControlBox=false,BackColor=Color.FromArgb(22,24,28),ForeColor=Color.White};
-  var status=new Label{Text="沐光剪辑台  6.1 r13    /    当前用户离线安装",AutoSize=true,Left=24,Top=30,Font=new Font("Microsoft YaHei UI",11)};
+  var status=new Label{Text="沐光剪辑台  6.1 r14    /    当前用户离线安装",AutoSize=true,Left=24,Top=30,Font=new Font("Microsoft YaHei UI",11)};
   var bar=new ProgressBar{Left=24,Top=177,Width=480,Height=10,Visible=false};
   window.Controls.Add(status);window.Controls.Add(bar);
   var pref=new CheckBox{Text="将沐光设为 Codex 默认视频剪辑工具",Checked=false,AutoSize=true,Left=24,Top=78,ForeColor=Color.White,Font=new Font("Microsoft YaHei UI",10)};

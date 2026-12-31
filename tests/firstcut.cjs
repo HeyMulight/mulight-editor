@@ -36,6 +36,7 @@ const tasks=['发一段文案','发一条视频','发一堆素材','发一条参
   assert.equal(await f.locator('#tag').textContent(),styles[i])
   assert((await f.locator('#idea').innerText()).includes('→'))
   await f.locator('#choose').click()
+  if(mode==='panel')await f.getByText('查看或复制完整指令').click()
   let txt=await f.locator('#prompt').inputValue()
   assert(txt.includes('沐光剪辑台')&&txt.includes('剪映'))
   await f.locator('#send').click()
@@ -43,6 +44,7 @@ const tasks=['发一段文案','发一条视频','发一堆素材','发一条参
   await f.locator('#x').click()
   if(i===0||i===2){
    await f.locator('#practice').click()
+   if(mode==='panel')await f.getByText('手动下载练习片或复制指令').click()
    const [dl]=await Promise.all([p.waitForEvent('download'),f.locator('a.download').click()])
    let buf=fs.readFileSync(await dl.path())
    assert(buf.length>200000&&buf.toString('ascii',4,8)==='ftyp')
@@ -50,7 +52,9 @@ const tasks=['发一段文案','发一条视频','发一堆素材','发一条参
    await f.locator('#x').click()
   }
  }
- await f.locator('#guess').click();assert((await f.locator('#prompt').inputValue()).includes('时间码'));await f.locator('#x').click()
+ await f.locator('#guess').click()
+ if(mode==='panel')await f.getByText('查看或复制完整指令').click()
+ assert((await f.locator('#prompt').inputValue()).includes('时间码'));await f.locator('#x').click()
  for(let w of [880,390,320]){
   await p.setViewportSize({width:w,height:810})
   if(w===390)await photo('-lesson390')
