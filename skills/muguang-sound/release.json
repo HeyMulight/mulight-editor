@@ -1,14 +1,14 @@
 {
-  "version": "6.1-600-r10",
+  "version": "6.1-600-r11",
   "files": {
-    "SKILL.md": "41ef8c9ab0aef1462a061717b77978666724e333e1133a5988a508bd347e3544",
+    "SKILL.md": "11c77b6278e8532834bcbfbf4b04a6b855a39f2b7ab4287fdb5dd5f4f7da04b9",
     "agents/openai.yaml": "abba8e73a8d38263551e3933e8096ea39f3252a13d0a460d4acc64b610b0f6c4",
     "assets/bank.lock.json": "0a423b4472aa3885eb24d0105e2ee97f11376c6dce5afd8dfbb8bcd5e0a25231",
     "assets/branding/favicon.svg": "cf9858f92f39d6ad5feb20afe4644d8f400207a798d727b5fc4f4198fbd591aa",
     "assets/branding/icon-512.png": "a93b82a0d6c5b2a71930edc089a34786960dae310b321134c6cdf290e474815f",
     "assets/branding/logo.png": "cfdfa368c4737b1898037e6d1177e969d7a65ba454f0ae51fbf58f1957b15c22",
     "assets/branding/mulight.ico": "439f653a9f5fde16a431a198d12f4b91962eab6f6950e5b88dd22e26a81cd118",
-    "assets/codex.html": "6388fc35ef56e5d7b9e32d42b4d3f59ba02291001bb389bb4d2b93c2fd1a705b",
+    "assets/codex.html": "fd748e226093aa7ebd48bc4f1abaad5c8f721c7a1ab8eaa3c27e6bb0c6a9b39b",
     "assets/continuity/desk.js": "a0d5dbbce723ec452ae3b09f5c2ec18cbc54e0227c113ed2a713c662a5f7711d",
     "assets/continuity/manual.js": "2b0a860309fdbf25ba9560d0bfa97d01bef06972b77ac573df3680546cb42f95",
     "assets/continuity/offline.js": "a6d515177365c99f34619613fd08703e9f1dc15f225484d5e5a99e6bc6f79627",
@@ -35,9 +35,9 @@
     "assets/creative/vault.html": "17ddab4f9ea48a55e79c8afb8fbbbbd5b1642f8eb54f55a18a3f25a36ba633d3",
     "assets/creative/vault.js": "a4715b658693a4513332be744eba170a2ec2efeb793445c10fa57cf8c043323b",
     "assets/desk/desk.html": "00c1ca6a7ec50a1d806c7931dbe6339dc0a5389db76b436886972b7f1d03f928",
-    "assets/desk/direct.js": "21bb0874033616eaea5e9238991bd7449b48181799b9d03207aeca9bf7165666",
+    "assets/desk/direct.js": "44869e6d5cba378a0e0e042729e265f94e139be0eace5b7536e5740dd725e45c",
     "assets/desk/jy.js": "4b4008c290c3a6fa05397e3a5ccef01c370a8cfb4921b53cf403536271abf7bb",
-    "assets/desk/monitor.html": "008e93868848b80b9e1fa0cf0d7d9df89cc3dec61d9cb65d0aea81d185d8959f",
+    "assets/desk/monitor.html": "022350f8a381f5cc5ff088e9a27b68ba784ff32da3b1f8738b770b55315b1b7e",
     "assets/desk/output.js": "0061b51d1fc081127d50047fe5193411a60bf97dc479d661f31cfd92e24dbfc3",
     "assets/desk/review.js": "8408777da0e1515b02a1971a2f7a7d925f023772c10d3e5527a88494beef5852",
     "assets/desk/timeline.js": "813044016653f3303666082baabc1e7b3a0ac4bd713d0e8eccc75c7bdf556812",
@@ -57,7 +57,7 @@
     "assets/multitrack/timeline.js": "83cf03e485f37589d7f17556ef2cec09a24911a9839f5075d3d13c5f65edf2b8",
     "assets/multitrack/tools.css": "a6a97bb738f700f577db0802e62d20192bad7b84502843326af278b5da21bde9",
     "assets/multitrack/tools.js": "7cfa644962badc454fb074bd1b5daabf3b4baf8098041fc95585c816c6da40cf",
-    "assets/multitrack/voices.js": "c3aa0813379248dfde456d8584024650c0232355e1814fb2eb13fe5d5d68e8ae",
+    "assets/multitrack/voices.js": "aff8d6698a299680aea42164b6289a713471c51949777f80f9d95f371c45de77",
     "assets/multitrack/workbench.html": "bf7f334ccfc26d6cd81083c27cfaba387cb769ddf1a5d6f87ddd109f6933195c",
     "assets/packaging/NOTICES.md": "d6f1ba3846601907905bd2f2b36515986e295023c964780d60e2bd49a5c4537c",
     "assets/packaging/build.cjs": "089db6bf28b5971e5c49953e6667ac08485f7d64ea86f02eabd3bcd470a20efd",
@@ -110,7 +110,7 @@
     "scripts/bridge.py": "9ad423532c83523886265b377e365bb0aaded0320dc0ce26499931650bde4952",
     "scripts/build_editor.py": "88c0a78f35c1eeed7e16c4e70b792636924385c777dbc80d39ca8057582026c5",
     "scripts/casebook.py": "bc12a21b5df3bb62b9af4ab8c743d4ac6625bbbcc70a30d008ff4002e0feb44a",
-    "scripts/codex_studio.py": "133b4b729829a101c1aaa7db9f8244c9981ac34997ed747cdf8b7ce938f4e188",
+    "scripts/codex_studio.py": "c3a00639ee9cf6ede6f6266ec06c99fa884e8e13e115ea7c93071baf950ec9ba",
     "scripts/connect.py": "7bed5f73edd5e0cb312d4b88bee81696b0500bd32f256c9fb73164cb7c8269a0",
     "scripts/continuity.py": "c4cd00c9137644ace789ce7ea483d60b4213385f91e713e9aafa5922e32a1db5",
     "scripts/desktop_entry.py": "cb2e2b7a865b934bb9b8f79d92d35cfd9b42c0bd3436e6c2ac21b96994853bc5",
@@ -119,7 +119,7 @@
     "scripts/feedback.py": "5089cef1b0954947f3fea3290c562a21cf259daa7b7b6659e79e565302396ef1",
     "scripts/history_panel.py": "01e4019ad0bfeb8a09279a21274854a1d1309eab6cdb83f0e50f6e7862682c59",
     "scripts/jy_mcp.py": "bacb4c48ce05b8073d2d10d41147d3f242c006ae4454571c540d9c6e973e3244",
-    "scripts/monitor.py": "2e12970116c30a3c3daa65b96abe9ca7df3760a49f17d9380f00e5d2008082bc",
+    "scripts/monitor.py": "62eed70c0454194d20135a9e8bb46661f2eb4842350d3d35f12cff5f70e1a21d",
     "scripts/motion.py": "b07b8476f10c1e2c8b35c4a635088364dd21def06e87d001c083491348c76b34",
     "scripts/muguang.py": "86361f8b7ccf9c39a6e61981148f654767f877af6cfe25c1033985e74ee6b200",
     "scripts/multi.py": "8602e2c8a49aea762fd6dd29cf0c5b657258a7d7a38496d47fff785b8136f8d5",
@@ -139,10 +139,10 @@
     "scripts/studio_review.py": "1c846087b61bb367fb97f87087caefc5999219ed3c3d3bd93805cbe7f26396c3",
     "scripts/visual.py": "7d7a0499ad50adc825329363697c78f37553dcee37e9fd381be1100977b4d944",
     "scripts/voices.py": "db00edf0f3ef349e81c9c5b0bad8c970709e149f21ba9890db0a716f4baa521b",
-    "scripts/welcome.py": "91ec0c9b36c6eb60ce3515eef763d78f05621730747110d45250fa246abddb50"
+    "scripts/welcome.py": "69a729ed9ed03b8e8b095dcac1520e4f2ad9d7aa328c0c6fd728ecc73279696b"
   },
   "editor": {
-    "SKILL.md": "4c027271203b865f9a3fc7f4c1fb267a25bf3144eb82ddb3aa3dcc4c6b4af73e",
+    "SKILL.md": "1d10ef9f309be9590dfd0006f0a4c6e6e3f3564d51e145753ea80833afb66313",
     "agents/openai.yaml": "2195eac3c0dd6e439cbf37c0a013675db37572e48e0d63934190709c33608ff6"
   }
 }

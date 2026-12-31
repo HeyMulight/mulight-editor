@@ -47,6 +47,17 @@ class Onboarding(unittest.TestCase):
         p=self.root/'outputs'/'fresh'
         with self.assertRaises(SystemExit):monitor.require_visible(p,timeout=0)
         self.assertFalse(p.exists())
+    def test_in_app_navigation(self):
+        root=repo/'skills'/install.NAME
+        page=(root/'assets/desk/monitor.html').read_text('utf8')
+        for key in ['id="mlFinish" hidden','href="沐光剪辑台.html"','打开多轨剪辑台','href="../../#sounds"','href="../../#voices"','!x.info.edit','Number(d.rev)!==x.info.rev']:
+            self.assertIn(key,page)
+        for name in ['desk/direct.js','multitrack/voices.js','codex.html']:
+            self.assertIn('返回制作监看',(root/'assets'/name).read_text('utf8'))
+        for name in [install.NAME,install.EDITOR]:
+            text=(repo/'skills'/name/'SKILL.md').read_text('utf8')
+            self.assertNotIn('--reveal-monitor',text)
+            self.assertIn('打开多轨剪辑台',text)
     def test_release(self):
         install.check_layers(repo/'skills'/install.NAME)
 

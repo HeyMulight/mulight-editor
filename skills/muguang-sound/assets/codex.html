@@ -485,6 +485,16 @@ load(0);
   const doc=$('mtApp').querySelector('iframe').contentDocument;
   return doc?.querySelector('#toolbox[open] #vscript')?'#voices':'#multitrack'
  }
+ // The return address is always a project in this workspace, never an arbitrary URL.
+ if(location.hash==='#sounds' && location.hostname==='127.0.0.1'){
+  try{
+   const id=sessionStorage.getItem('mulight.monitor');
+   if(/^[a-f0-9]{24}$/.test(id)){
+    const btn=document.createElement('button');btn.textContent='返回制作监看';
+    btn.onclick=()=>location.assign('projects/'+id+'/');dialog.querySelector('.dismiss').before(btn)
+   }
+  }catch{}
+ }
  function restoreHash(){
   if(guide.open||dialog.open)return;
   const hash=editorHash();

@@ -90,7 +90,7 @@ class MulightSetup {
   Application.EnableVisualStyles();
   string dest=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"HeyMulight","Editor-"+Guid.NewGuid().ToString("N").Substring(0,10));
   var window=new Form{Text="沐光剪辑台   /   Windows x64",ClientSize=new Size(530,218),StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,ControlBox=false,BackColor=Color.FromArgb(22,24,28),ForeColor=Color.White};
-  var status=new Label{Text="沐光剪辑台  6.1 r10    /    当前用户离线安装",AutoSize=true,Left=24,Top=30,Font=new Font("Microsoft YaHei UI",11)};
+  var status=new Label{Text="沐光剪辑台  6.1 r11    /    当前用户离线安装",AutoSize=true,Left=24,Top=30,Font=new Font("Microsoft YaHei UI",11)};
   var bar=new ProgressBar{Left=24,Top=177,Width=480,Height=10,Visible=false};
   window.Controls.Add(status);window.Controls.Add(bar);
   var pref=new CheckBox{Text="将沐光设为 Codex 默认视频剪辑工具",Checked=false,AutoSize=true,Left=24,Top=78,ForeColor=Color.White,Font=new Font("Microsoft YaHei UI",10)};
@@ -111,7 +111,7 @@ class MulightSetup {
     try{ready=await Task.Run(()=>Skill(dest));}catch(Exception){}
     bar.Value=100;
     status.Text=ready?"安装完成":"桌面版已就绪";
-    if(ready)MessageBox.Show((desktopName==null?"桌面快捷方式未创建。":"双击桌面「"+desktopName+"」继续上次剪辑。")+"\n"+(makeDefault?(preferenceSaved?"已添加默认视频剪辑偏好。":"偏好未更改，请检查个人 AGENTS.md。"):"保留原有默认偏好。")+"\n新开 Codex 对话，发送「帮我剪个视频」，检查制作监看。若找不到技能，请重启 Codex。","沐光剪辑台 · 安装完成");
+    if(ready)MessageBox.Show((desktopName==null?"桌面快捷方式未创建。":"双击桌面「"+desktopName+"」继续上次剪辑。")+"\n"+(makeDefault?(preferenceSaved?"已添加默认视频剪辑偏好。":"偏好未更改，请检查个人 AGENTS.md。"):"保留原有默认偏好。")+"\n新开 Codex 对话，发送「帮我剪个视频」，在内置页查看监看，完成后点「打开多轨剪辑台」。若找不到技能，请重启 Codex。","沐光剪辑台 · 安装完成");
     if(!ready)MessageBox.Show("独立桌面版已解压，个人技能未安装。请确认本机已安装 Codex 或 Python 3.11+，并允许个人目录写入。未改装到项目。\n"+installError+"\n"+dest,"沐光剪辑台");
     try{
      string menu=Environment.GetFolderPath(Environment.SpecialFolder.Programs);

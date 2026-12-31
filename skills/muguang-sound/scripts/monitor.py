@@ -119,8 +119,8 @@ def finished(p,st,report):
         status=read_json(p/'联动状态.json') if (p/'联动状态.json').is_file() else {}
         verified=(binding.get('ml')==st['id'] and binding.get('base')==st['rev'] and binding.get('title')==title and status.get('code')=='ok')
         if verified:
-            msg='分轨草稿已生成 · 请打开剪映 → 首页 → 本地草稿'
-            hint='搜索「'+title+'」。若列表未刷新，请在保存当前工作后返回首页。'
+            msg='分轨草稿已写入剪映本地目录'
+            hint='在剪映首页的本地草稿中搜索「'+title+'」。若列表未刷新，请在保存当前工作后返回首页。'
         else:
             msg='沐光已保存，剪映写回待确认'
             hint=status.get('message','请核对草稿绑定和版本') if status.get('code')!='ok' else '请核对剪映写回状态'

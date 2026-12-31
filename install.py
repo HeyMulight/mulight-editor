@@ -29,7 +29,7 @@ def inventory(root):
 def check_layers(skill):
     import hashlib, json
     manifest=json.loads((skill/'release.json').read_text('utf8'))
-    if manifest['version']!='6.1-600-r10':
+    if manifest['version']!='6.1-600-r11':
         raise ValueError('组件版本与安装器不一致。请使用同一份完整包。')
     required={'SKILL.md','scripts/continuity.py','assets/continuity/desk.js','assets/continuity/manual.js',
               'assets/continuity/offline.js','assets/continuity/reconnect.js','assets/continuity/resume.html',
@@ -57,7 +57,7 @@ def check_layers(skill):
         file=entry/name
         if file.resolve()!=file or not file.is_file() or hashlib.sha256(file.read_bytes().replace(b'\r\n',b'\n')).hexdigest()!=digest:
             raise ValueError('视频剪辑入口校验失败 '+name)
-    print('沐光 6.1 r10 · 桌面入口、断线恢复与分层剪辑组件校验通过',flush=True)
+    print('沐光 6.1 r11 · 桌面入口、断线恢复与分层剪辑组件校验通过',flush=True)
 
 
 def check(skill, workspace, welcome=False, *, quiet=False):

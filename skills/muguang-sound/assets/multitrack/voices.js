@@ -82,6 +82,13 @@ function voiceRoom(seed=''){
     /^\/[a-f0-9]{40}\/$/.test(parent.location.pathname) && parent.document.getElementById('localStudio')){
   const apply=document.createElement('button');apply.textContent='本次剪辑使用';apply.className='hot';apply.id='vapply';
   $('vdo').classList.remove('hot');$('vdo').before(apply);
+  try{
+   const id=parent.sessionStorage.getItem('mulight.monitor');
+   if(/^[a-f0-9]{24}$/.test(id)){
+    const resume=document.createElement('button');resume.textContent='返回制作监看';
+    resume.onclick=()=>parent.location.assign('projects/'+id+'/');apply.after(resume);
+   }
+  }catch{}
   apply.onclick=async()=>{
    if(alias.value.trim()!==bound)return hint('请先绑定或清空未保存昵称');
    const choice={role:key,alias:bound};
