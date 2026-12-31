@@ -58,6 +58,11 @@ class Onboarding(unittest.TestCase):
             text=(repo/'skills'/name/'SKILL.md').read_text('utf8')
             self.assertNotIn('--reveal-monitor',text)
             self.assertIn('打开多轨剪辑台',text)
+            self.assertIn('open_in_codex',text)
+    def test_monitor_read_only(self):
+        self.assertFalse(monitor.visible(self.root,'../other',timeout=0))
+        self.assertFalse(monitor.visible(self.root,'a'*24,timeout=0))
+        self.assertFalse(list(self.root.iterdir()))
     def test_release(self):
         install.check_layers(repo/'skills'/install.NAME)
 

@@ -1,7 +1,7 @@
 {
-  "version": "6.1-600-r11",
+  "version": "6.1-600-r12",
   "files": {
-    "SKILL.md": "11c77b6278e8532834bcbfbf4b04a6b855a39f2b7ab4287fdb5dd5f4f7da04b9",
+    "SKILL.md": "2054c3d2c4537862bbb34cba0f1d014c7067d2a3f03dbe4ad57cf57f26e7d506",
     "agents/openai.yaml": "abba8e73a8d38263551e3933e8096ea39f3252a13d0a460d4acc64b610b0f6c4",
     "assets/bank.lock.json": "0a423b4472aa3885eb24d0105e2ee97f11376c6dce5afd8dfbb8bcd5e0a25231",
     "assets/branding/favicon.svg": "cf9858f92f39d6ad5feb20afe4644d8f400207a798d727b5fc4f4198fbd591aa",
@@ -110,7 +110,7 @@
     "scripts/bridge.py": "9ad423532c83523886265b377e365bb0aaded0320dc0ce26499931650bde4952",
     "scripts/build_editor.py": "88c0a78f35c1eeed7e16c4e70b792636924385c777dbc80d39ca8057582026c5",
     "scripts/casebook.py": "bc12a21b5df3bb62b9af4ab8c743d4ac6625bbbcc70a30d008ff4002e0feb44a",
-    "scripts/codex_studio.py": "c3a00639ee9cf6ede6f6266ec06c99fa884e8e13e115ea7c93071baf950ec9ba",
+    "scripts/codex_studio.py": "9280b82b704f1f5c1a0820746fcbcc96b49f767554426693a1975909543c8f35",
     "scripts/connect.py": "7bed5f73edd5e0cb312d4b88bee81696b0500bd32f256c9fb73164cb7c8269a0",
     "scripts/continuity.py": "c4cd00c9137644ace789ce7ea483d60b4213385f91e713e9aafa5922e32a1db5",
     "scripts/desktop_entry.py": "cb2e2b7a865b934bb9b8f79d92d35cfd9b42c0bd3436e6c2ac21b96994853bc5",
@@ -119,7 +119,7 @@
     "scripts/feedback.py": "5089cef1b0954947f3fea3290c562a21cf259daa7b7b6659e79e565302396ef1",
     "scripts/history_panel.py": "01e4019ad0bfeb8a09279a21274854a1d1309eab6cdb83f0e50f6e7862682c59",
     "scripts/jy_mcp.py": "bacb4c48ce05b8073d2d10d41147d3f242c006ae4454571c540d9c6e973e3244",
-    "scripts/monitor.py": "62eed70c0454194d20135a9e8bb46661f2eb4842350d3d35f12cff5f70e1a21d",
+    "scripts/monitor.py": "6e4f111c239bfea46f64e87372f075bef364d5a8a79c56b213a7baa09cf485f4",
     "scripts/motion.py": "b07b8476f10c1e2c8b35c4a635088364dd21def06e87d001c083491348c76b34",
     "scripts/muguang.py": "86361f8b7ccf9c39a6e61981148f654767f877af6cfe25c1033985e74ee6b200",
     "scripts/multi.py": "8602e2c8a49aea762fd6dd29cf0c5b657258a7d7a38496d47fff785b8136f8d5",
@@ -139,10 +139,10 @@
     "scripts/studio_review.py": "1c846087b61bb367fb97f87087caefc5999219ed3c3d3bd93805cbe7f26396c3",
     "scripts/visual.py": "7d7a0499ad50adc825329363697c78f37553dcee37e9fd381be1100977b4d944",
     "scripts/voices.py": "db00edf0f3ef349e81c9c5b0bad8c970709e149f21ba9890db0a716f4baa521b",
-    "scripts/welcome.py": "69a729ed9ed03b8e8b095dcac1520e4f2ad9d7aa328c0c6fd728ecc73279696b"
+    "scripts/welcome.py": "0f0f11fdbd0142b5230afc3f3d6b6a8e9c1f88cf8561b739768753719aa6271c"
   },
   "editor": {
-    "SKILL.md": "1d10ef9f309be9590dfd0006f0a4c6e6e3f3564d51e145753ea80833afb66313",
+    "SKILL.md": "5f413b0171749dd8daf5d373fa28c62eb15c46c61d163934f5f0014b6cda606d",
     "agents/openai.yaml": "2195eac3c0dd6e439cbf37c0a013675db37572e48e0d63934190709c33608ff6"
   }
 }

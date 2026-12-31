@@ -18,6 +18,8 @@ def report(state,installed=False,monitor_id=None):
     url=state['url']
     if monitor_id:
         print('CODEX_MONITOR',url+'projects/'+monitor_id+'/',flush=True)
+        print('在 Codex 当前对话用 open_in_codex 打开 CODEX_MONITOR。target.type 为 browser，target.url 取上方完整地址，placement 为 right。queued 表示等待切回本对话，勿重复开页或开剪。',flush=True)
+        print('核实可见状态', '"'+sys.executable+'" -B -X utf8 "'+str(HERE/'monitor.py')+'" --workspace "'+str(Path(state['guide']).parent.parent)+'" --check-visible '+monitor_id,flush=True)
     print('MONITOR_LIBRARY',url+'#monitor')
     lines=welcome.panel_lines(url,state['count'],state['pending'],installed)
     if desktop_entry.note():lines.insert(3,desktop_entry.note())

@@ -24,18 +24,18 @@
 <summary><b>直接复制安装指令</b></summary>
 
 ~~~text
-请在终端用 Python 3.11+ 读取检查 https://heymulight.com/mulight-editor/6.1-600-r11/setup.txt ，网络失败重试并可改用同版本镜像 https://raw.githubusercontent.com/HeyMulight/HeyMulight.github.io/main/mulight-editor/6.1-600-r11/setup.txt 。临时保存为 setup.py，在当前工作区持续运行 setup.py --global --serve。按需申请联网、写入和桌面快捷方式权限。全局安装保留自定义文件和工程，失败不改装项目。若执行环境禁止安装，直接给出 Windows 双击安装器 https://heymulight.com/mulight-editor/6.1-600-r11/Mulight-Setup.exe 。报告实际桌面入口，保持 CODEX_PANEL 会话并用内置浏览器验收。
+请在终端用 Python 3.11+ 读取检查 https://heymulight.com/mulight-editor/6.1-600-r12/setup.txt ，网络失败重试并可改用同版本镜像 https://raw.githubusercontent.com/HeyMulight/HeyMulight.github.io/main/mulight-editor/6.1-600-r12/setup.txt 。临时保存为 setup.py，在当前工作区持续运行 setup.py --global --serve。按需申请联网、写入和桌面快捷方式权限。全局安装保留自定义文件和工程，失败不改装项目。若执行环境禁止安装，直接给出 Windows 双击安装器 https://heymulight.com/mulight-editor/6.1-600-r12/Mulight-Setup.exe 。报告实际桌面入口，保持 CODEX_PANEL 会话并用内置浏览器验收。
 ~~~
 
 需要 Python 3.11+。安装时会校验剪辑组件与 600 条音效，检查 FFmpeg、NumPy、Pillow 和剪映草稿目录。升级会备份旧 Skill，保留自定义文件。Windows 桌面不可写时可改用工作区 `outputs/打开沐光剪辑台.cmd`。
 
 </details>
 
-## 6.1 r11 · 视频剪辑入口
+## 6.1 r12 · 视频剪辑入口
 
-在 Codex 桌面端说「帮我剪个视频」，内置浏览器先显示制作监看。可直接进入配音库或音效库，再返回本次监看。完成后在预览上方点「打开多轨剪辑台」继续修改，时间线可返回监看。没有内置浏览器时，自动流程会提示并等候。单独双击 Windows 快捷方式仍支持在系统浏览器手动续剪。
+在 Codex 桌面端说「帮我剪个视频」，内置浏览器先显示制作监看。可直接进入配音库或音效库，再返回本次监看。完成后在预览上方点「打开多轨剪辑台」继续修改，时间线可返回监看。如果在后台对话中收到「排队」提示，切回这条对话，右侧即可加载监看。只有页面实际可见后才开始剪辑。没有内置浏览器时，自动流程会提示并等候。单独双击 Windows 快捷方式仍支持在系统浏览器手动续剪。
 
-[Windows x64 离线安装器](https://heymulight.com/mulight-editor/6.1-600-r11/Mulight-Setup.exe) · [备用下载](https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe) · [官网安装选项](https://heymulight.com/mulight-editor/#codex)
+[Windows x64 离线安装器](https://heymulight.com/mulight-editor/6.1-600-r12/Mulight-Setup.exe) · [备用下载](https://raw.githubusercontent.com/HeyMulight/mulight-editor/windows-setup/Mulight-Setup.exe) · [官网安装选项](https://heymulight.com/mulight-editor/#codex)
 
 网络受限时，在浏览器下载安装器，核对官网 SHA-256 后双击。安装器未签名，含 600 条音效。个人版需要可写的个人目录和 Python 3.11+（可用 Codex 自带环境）。不会调整系统权限或自动改装项目版。
 
@@ -61,7 +61,7 @@
 
 ## 下载与帮助
 
-[完整离线包 · 含 600 条音效](https://heymulight.com/mulight-editor/6.1-600-r11/Mulight-6.1-600.zip)　·　[Windows 便携版](downloads/Mulight-6.1-Windows-x64.zip)　·　[离线网页版](downloads/Mulight-6.1-Web.zip)　·　[校验值](downloads/SHA256SUMS.txt)
+[完整离线包 · 含 600 条音效](https://heymulight.com/mulight-editor/6.1-600-r12/Mulight-6.1-600.zip)　·　[Windows 便携版](downloads/Mulight-6.1-Windows-x64.zip)　·　[离线网页版](downloads/Mulight-6.1-Web.zip)　·　[校验值](downloads/SHA256SUMS.txt)
 
 Windows EXE 为未签名的备用安装程序。只想在线体验可直接点封面。桌面恢复适用于本机 Skill 工作区，独立网页版的工程保存在各自浏览器中。
 
